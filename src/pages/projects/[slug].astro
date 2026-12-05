@@ -6,7 +6,7 @@ import Markdown from "@/components/common/Markdown.astro";
 import Comment from "@/components/comment/index.astro";
 import "@/styles/collections.css";
 export async function getStaticPaths(){
- const entries=(await getCollection("projects",({data})=>!data.draft)).filter(p=>!["example-project","firefly"].includes(p.id));
+ const entries=(await getCollection("projects",({data})=>!data.draft)).filter(p=>!["example-project","firefly","studyflow"].includes(p.id));
  return entries.map(project=>({params:{slug:project.id},props:{project}}));
 }
 const {project}=Astro.props;

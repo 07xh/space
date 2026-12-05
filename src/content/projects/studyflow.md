@@ -18,8 +18,6 @@ highlights:
     detail: "分别查看本机播放位置、任务状态和平台核验结果，按平台、结果或关键词查找记录。"
     state: "implemented"
 link:
-  - label: "访问产品官网"
-    value: "https://0701000.xyz/studyflow/"
   - label: "下载 Windows 测试版"
     value: "https://github.com/07xh/StudyFlow/releases/tag/v0.1.1-rc.68"
   - label: "GitHub"
