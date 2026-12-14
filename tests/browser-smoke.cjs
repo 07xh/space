@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const base = process.env.SPACE_PREVIEW_URL || "http://127.0.0.1:4321";
 const widths = [{name:"desktop",w:1440,h:900},{name:"tablet",w:820,h:1180},{name:"mobile",w:390,h:844}];
-const paths = ["/","/projects/","/projects/studyflow/","/projects/campus-connect/","/dynamic/","/list/","/posts/","/tags/","/archive/","/about/"];
+const paths = ["/","/projects/","/projects/studyflow/","/projects/campus-connect/","/projects/wechat-task-sync/","/dynamic/","/list/","/posts/","/tags/","/archive/","/about/"];
 const output="artifacts/ui-smoke";
 fs.mkdirSync(output,{recursive:true});
 async function checkHeroAutoplay(browser){
@@ -166,6 +166,15 @@ async function main(){
     }
     const h1=await page.locator("h1").count();
     assert(h1>0,device.name+" "+path+" has no H1");
+    if(path==="/projects/wechat-task-sync/"){
+     assert.equal(await page.locator(".demo-switch button").count(),2,"WeChat task sync demo must expose both notification examples");
+     assert.equal((await page.locator("#example-task").innerText()).trim(),"上传实验记录","dated example must render the extracted task");
+     await page.getByRole("button",{name:"没有明确日期"}).click();
+     assert.equal((await page.locator("#example-task").innerText()).trim(),"带上理论作业","undated example must update the task");
+     assert.equal((await page.locator("#example-due").innerText()).trim(),"未设置截止日期","undated example must not invent a due date");
+     assert((await page.locator("#example-summary").innerText()).includes("不自动补时间"),"assistant summary must preserve the missing-date boundary");
+     await page.screenshot({path:output+"/"+device.name+"-wechat-task-sync.png",fullPage:true});
+    }
     if(path==="/dynamic/"){
      assert((await page.locator(".moment-avatar__img").first().getAttribute("src")).includes("/brand/xiaohuang-avatar.webp"),"dynamic cards must use the supplied avatar too");
      const moments=await page.locator(".moment-item").count();
