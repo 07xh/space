@@ -12,7 +12,7 @@ export const publicProjects = [
     platform: "Windows 10 / 11",
     responsibility: "本地课程与学习进度管理",
     architecture: "Tauri · React · Python",
-    capabilities: ["多平台课程与进度同步", "Windows DPAPI 本机凭据保护"],
+    capabilities: ["多平台课程与进度同步", "部分平台凭据经 DPAPI 本机加密"],
   },
   {
     id: "campus-connect",

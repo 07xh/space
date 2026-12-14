@@ -188,7 +188,7 @@ async function main(){
      assert.equal(await graph.locator('[data-project-source][href="https://github.com/07xh/StudyFlow"]').count(),1,"StudyFlow must link to its public source");
      assert.equal(await graph.locator('[data-project-source][href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect"]').count(),1,"Campus Connect must link to its public source");
      assert.equal(await graph.locator('[data-project-relation="complementary"]').count(),1,"The graph must show one evidence-based complementary relationship");
-     const relationText=(await graph.locator('[data-project-relation="complementary"]').innerText()).replace(/\\s+/g," ");
+     const relationText=(await graph.locator('[data-project-relation="complementary"]').innerText()).replace(/\s+/g," ");
      assert(relationText.includes("个人学习工作流"),"The shared domain must be named");
      assert(relationText.includes("无直接代码依赖"),"The graph must not imply a direct integration");
      assert.equal(await graph.locator(".project-node__capabilities li").count(),4,"Only concise, project-specific capabilities should be shown");
