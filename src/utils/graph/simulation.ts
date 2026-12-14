@@ -69,7 +69,7 @@ function computePetalTargets(scene: Scene): Map<string, number> {
     if (sector === undefined) continue;
     const arc = Math.min(
       sectorWidth * 0.84,
-      Math.max(0.42, Math.sqrt(posts.length) * 0.18),
+      Math.max(1.15, posts.length * 0.16),
     );
     posts.forEach((post, index) => {
       const offset =
