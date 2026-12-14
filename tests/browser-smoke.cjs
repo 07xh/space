@@ -190,7 +190,7 @@ async function main(){
      assert.equal(await graph.locator('[data-project-relation="complementary"]').count(),1,"The graph must show one evidence-based complementary relationship");
      const relationText=(await graph.locator('[data-project-relation="complementary"]').innerText()).replace(/\s+/g," ");
      assert(relationText.includes("个人学习工作流"),"The shared domain must be named");
-     assert(relationText.includes("无直接代码依赖"),"The graph must not imply a direct integration");
+     assert(relationText.includes("没有直接代码依赖"),"The graph must not imply a direct integration");
      assert.equal(await graph.locator(".project-node__capabilities li").count(),4,"Only concise, project-specific capabilities should be shown");
      const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1);
      assert.equal(overflow,false,device.name+" project graph must not cause horizontal page overflow");
