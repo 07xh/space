@@ -23,7 +23,7 @@ export function computeMindmapLayout(scene: Scene): Map<string, Point> {
 
   const width = Math.max(1, scene.width);
   const height = Math.max(1, scene.height);
-  const columns = Math.max(1, Math.ceil(Math.sqrt(categories.length)));
+  const columns = width < 640 ? 1 : Math.max(1, Math.ceil(Math.sqrt(categories.length)));
   const rows = Math.ceil(categories.length / columns);
   const cellWidth = (width - PAD * 2) / columns;
   const cellHeight = (height - PAD * 2) / rows;
@@ -52,11 +52,14 @@ export function computeMindmapLayout(scene: Scene): Map<string, Point> {
         b.data.publishedAt - a.data.publishedAt ||
         a.data.name.localeCompare(b.data.name),
     );
-    const maxRadius = Math.max(34, Math.min(cellWidth, cellHeight) * 0.39);
+    const maxRadius =
+      categories.length === 1
+        ? Math.min(width, height) * 0.42
+        : Math.max(38, Math.min(cellWidth, cellHeight) * 0.4);
 
     members.forEach((post, postIndex) => {
       const angle = postIndex * GOLDEN_ANGLE;
-      const radius = Math.min(maxRadius, 24 + Math.sqrt(postIndex + 1) * 20);
+      const radius = Math.min(maxRadius, 68 + Math.sqrt(postIndex + 1) * 34);
       positions.set(post.data.id, {
         x: center.x + Math.cos(angle) * radius,
         y: center.y + Math.sin(angle) * radius * 0.82,
@@ -77,7 +80,10 @@ export function computeMindmapLayout(scene: Scene): Map<string, Point> {
     );
     const index = peers.findIndex((candidate) => candidate.data.id === post.data.id);
     const angle = Math.max(0, index) * GOLDEN_ANGLE;
-    const radius = 24 + Math.sqrt(Math.max(0, index) + 1) * 20;
+    const radius = Math.min(
+      Math.min(width, height) * 0.42,
+      68 + Math.sqrt(Math.max(0, index) + 1) * 34,
+    );
     positions.set(post.data.id, {
       x: fallback.x + Math.cos(angle) * radius,
       y: fallback.y + Math.sin(angle) * radius * 0.82,

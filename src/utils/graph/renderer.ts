@@ -32,7 +32,7 @@ const TIER_MIN_ZOOM: Record<GraphTier, number> = {
 const LABEL_MIN_ZOOM: Record<GraphTier, number> = {
 	category: 0,
 	tag: 0.7,
-	post: 0.95,
+	post: 1.35,
 	heading: 2.2,
 };
 
@@ -293,11 +293,27 @@ export function createRenderer(
 		context.globalAlpha = 1;
 	};
 
-	/** 屏幕空间网格占位，48×20px 一格。密处只留高优先级标签 */
-	const claimCell = (sx: number, sy: number): boolean => {
-		const key = `${Math.round(sx / 48)}:${Math.round(sy / 20)}`;
-		if (labelCells.has(key)) return false;
-		labelCells.add(key);
+	/** Reserve the complete screen-space footprint of each article label. */
+	const claimCell = (
+		sx: number,
+		sy: number,
+		width: number,
+		height: number,
+	): boolean => {
+		const x0 = Math.floor((sx - width / 2) / 48);
+		const x1 = Math.floor((sx + width / 2) / 48);
+		const y0 = Math.floor((sy - height / 2) / 20);
+		const y1 = Math.floor((sy + height / 2) / 20);
+		for (let x = x0; x <= x1; x++) {
+			for (let y = y0; y <= y1; y++) {
+				if (labelCells.has(`${x}:${y}`)) return false;
+			}
+		}
+		for (let x = x0; x <= x1; x++) {
+			for (let y = y0; y <= y1; y++) {
+				labelCells.add(`${x}:${y}`);
+			}
+		}
 		return true;
 	};
 
@@ -315,43 +331,41 @@ export function createRenderer(
 				const y = node.y ?? 0;
 				if (x < view.x0 || x > view.x1 || y < view.y0 || y > view.y1) continue;
 
+				const isCategory = tier === "category";
 				const focused =
-					node === anchor || (anchor?.neighbors.has(node.data.id) ?? false);
-				// 显示条件：缩放够大 / 被聚焦 / 命中搜索。
-				// 脑图模式四列分居、纵向已按带宽均分，分类/标签/文章不依赖缩放
-				// 直接显示（仍走下方占格防重叠）；标题 16px 密堆，放大后再显示
-				const byZoom =
-					scene.mode === "mindmap"
-						? tier !== "heading"
-						: transform.k >= LABEL_MIN_ZOOM[tier];
+					node === anchor ||
+					(anchor?.tier === "post" && anchor.neighbors.has(node.data.id));
+				// Category anchors stay labeled. Article titles are revealed on zoom,
+				// search, hover, or selection instead of crowding the overview.
+				const byZoom = isCategory || transform.k >= LABEL_MIN_ZOOM[tier];
 				if (!byZoom && !focused && !(searching && node.matched)) continue;
 
-				const isCategory = tier === "category";
 				const base = isCategory
-					? Math.min(44, 26 + Math.sqrt(node.data.value) * 4)
-					: tier === "tag"
-						? Math.min(17, 11 + Math.sqrt(node.data.value) * 1.9)
-						: tier === "post"
-							? 12
-							: 10.5;
-				// 字号除以 k**0.72：放大时字不等比膨胀，观感更接近 Obsidian
+					? Math.min(32, 22 + Math.sqrt(node.data.value) * 1.8)
+					: 12;
 				const size = base / transform.k ** 0.72;
 				const ty = isCategory ? y : y + node.radius + size * 0.9;
-
 				const [sx, sy] = transform.apply([x, ty]);
-				// 分类与被聚焦节点无条件占格，其余让位
-				if (!isCategory && !focused && !claimCell(sx, sy)) continue;
 
 				context.font = `${focused || isCategory ? 800 : 700} ${size}px sans-serif`;
 				context.textAlign = "center";
 				context.textBaseline = "middle";
 				context.lineJoin = "round";
 				const text = fitLabel(context, node.data.name, 170 / transform.k);
-				const alpha = focused ? 0.95 : isCategory ? 0.4 : 0.9;
-				const dim = focusAlpha(node) * easeOutCubic(node.reveal);
+				const labelWidth = context.measureText(text).width * transform.k + 12;
+				const labelHeight = size * 1.5 * transform.k + 8;
+				if (
+					!isCategory &&
+					!focused &&
+					!claimCell(sx, sy, labelWidth, labelHeight)
+				) {
+					continue;
+				}
 
+				const alpha = focused ? 0.95 : isCategory ? 0.72 : 0.9;
+				const dim = focusAlpha(node) * easeOutCubic(node.reveal);
 				context.strokeStyle = theme.surface;
-				context.lineWidth = (isCategory ? 5 : 4) / transform.k;
+				context.lineWidth = (isCategory ? 4 : 4) / transform.k;
 				context.globalAlpha = alpha * dim * 0.75;
 				context.strokeText(text, x, ty);
 

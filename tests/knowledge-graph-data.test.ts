@@ -158,6 +158,11 @@ test("category-cluster layout spreads articles in two dimensions, not a stack", 
   assert.ok(articlePositions.every(Boolean));
   assert.ok(new Set(articlePositions.map((point) => point?.x)).size > 1);
   assert.ok(new Set(articlePositions.map((point) => point?.y)).size > 1);
+  const center = positions.get("c:Python");
+  assert.ok(center);
+  const first = positions.get("p:a");
+  assert.ok(first);
+  assert.ok(Math.hypot(first.x - center.x, first.y - center.y) > 80);
 });
 
 test("cluster layout keeps article coordinates when category hubs are hidden", () => {
