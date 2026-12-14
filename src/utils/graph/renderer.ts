@@ -32,7 +32,7 @@ const TIER_MIN_ZOOM: Record<GraphTier, number> = {
 const LABEL_MIN_ZOOM: Record<GraphTier, number> = {
 	category: 0,
 	tag: 0.7,
-	post: 1.35,
+	post: 1.75,
 	heading: 2.2,
 };
 
