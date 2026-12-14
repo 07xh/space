@@ -16,4 +16,12 @@ export const publicProjects = [
     alt: "校园通 MCP 对话使用示意图",
     href: "/projects/campus-connect/",
   },
+  {
+    title: "微信任务同步",
+    status: "Windows 本地自动读取 · 滴答清单",
+    description: "把已授权微信群里的任务同步到滴答清单，再用 ChatGPT 和 Dot 查任务、做简报。",
+    image: "/project-media/promo-wechat-task-sync.svg",
+    alt: "微信任务同步流程：Windows 本地筛选、滴答清单、ChatGPT 和 Dot",
+    href: "/projects/wechat-task-sync/",
+  },
 ];
