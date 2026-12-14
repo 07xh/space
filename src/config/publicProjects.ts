@@ -28,4 +28,4 @@ export const publicProjects = [
     architecture: "Cloudflare Worker · MCP · 独立 Skill",
     capabilities: ["课程、作业与公告查询", "教师及本人作业附件解析"],
   },
-] as const;
+];
