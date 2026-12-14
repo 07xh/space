@@ -58,7 +58,7 @@ const otherProjects = projects.filter(
         </dl>
 
         <ul class="project-node__capabilities" aria-label={`${project.title} 的主要能力`}>
-          {project.capabilities.map((capability) => <li>{capability}</li>)}
+          {(project.capabilities ?? []).map((capability) => <li>{capability}</li>)}
         </ul>
 
         <a
