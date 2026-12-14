@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="校园通是用于查询学习通课程、作业和华水校园信息的独立 ChatGPT MCP 连接器。">
+  <meta name="theme-color" content="#f7f6ed">
+  <meta property="og:title" content="校园通 · 在聊天里查课程和校园信息">
+  <meta property="og:description" content="一处查询作业、课程资料、校历和校园通知。公开项目介绍，连接器仅授权账号可用。">
+  <link rel="canonical" href="https://0701000.xyz/projects/campus-connect/">
+  <title>校园通 · ChatGPT MCP 连接器</title>
+  <style>
+    :root{color-scheme:light;--paper:#f7f6ed;--ink:#192a23;--muted:#526259;--line:#c4ccc0;--dark:#123e31;--chip:#e7f0df}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+    a{color:inherit;text-underline-offset:.25em}a:focus-visible,summary:focus-visible{outline:3px solid #b0672c;outline-offset:5px}
+    .wrap{width:min(68rem,calc(100% - 3rem));margin-inline:auto}
+    .top{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1.15rem 0;border-bottom:1px solid var(--line)}
+    .brand{font-weight:800;letter-spacing:.09em}.top span:last-child,.muted{color:var(--muted);font-size:.9rem}
+    .hero{display:grid;grid-template-columns:1.18fr 1fr;gap:clamp(1.5rem,5vw,4rem);align-items:center;padding:clamp(2.5rem,8vw,6.4rem) 0}
+    h1,h2,h3,p{margin:0} h1{font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.1;letter-spacing:-.055em;max-width:10em}
+    h2{font-size:clamp(1.55rem,3vw,2.25rem);line-height:1.35}h3{font-size:1.14rem}
+    .lead{max-width:29em;margin:1.25rem 0 1.5rem;color:var(--muted);font-size:1.08rem}
+    .label{display:inline-block;margin-bottom:1rem;padding:.2rem .65rem;background:var(--chip);color:var(--dark);border:1px solid #b1c4aa;border-radius:4px;font-size:.85rem;font-weight:700}
+    .button{display:inline-block;background:var(--dark);color:white;text-decoration:none;border-radius:.35rem;padding:.65rem 1rem;font-weight:700}
+    .button:hover{background:#20543f}.disclosure{display:block;margin-top:.65rem;color:var(--muted);font-size:.9rem}
+    .demo{border:1px solid var(--dark);border-radius:.8rem;background:white;box-shadow:.4rem .4rem 0 #dce6d7;overflow:hidden}
+    .demo header{background:var(--dark);color:white;padding:.75rem 1rem;font-weight:700}
+    .demo details{margin:0;padding:.8rem 1rem;border-bottom:1px solid #d9ded7}
+    .demo details:last-of-type{border:0}summary{cursor:pointer;font-weight:680}
+    .demo details p{color:var(--muted);padding:.55rem 0 0 1.05rem;font-size:.94rem}
+    .capabilities{border-top:1px solid var(--line);padding:2rem 0 2.5rem}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem;margin-top:1.25rem}.grid article{border-top:.24rem solid #88a391;padding:.85rem .25rem 0}
+    .grid p{margin-top:.35rem;color:var(--muted)}
+    .boundary{padding:1.4rem 1.5rem;background:var(--chip);border-left:.28rem solid var(--dark)}
+    .boundary p{margin-top:.45rem;max-width:46em}
+    footer{margin-top:2.5rem;padding:1.1rem 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+    @media(max-width:46rem){.wrap{width:calc(100% - 2rem)}.hero,.grid{grid-template-columns:1fr}.hero{gap:2rem}.grid{gap:1rem}.grid article{padding:.55rem 0 0}}
+  </style>
+</head>
+<body>
+  <header class="wrap top"><span class="brand">校园通</span><span>独立 ChatGPT MCP 连接器</span></header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <span class="label">只读查询 · 华水校园与学习通</span>
+        <h1 id="title">在聊天里查课程和校园信息</h1>
+        <p class="lead">想知道哪份作业先到期、实验报告附件在哪，或学校出了什么新通知？直接问校园通，不必来回切换页面。</p>
+        <a class="button" href="https://github.com/07xh/mcp-hub#2-校园通">查看公开文档与源码 ↗</a>
+        <small class="disclosure">连接器目前为私有部署，仅授权账号可用。</small>
+      </div>
+      <section class="demo" aria-labelledby="demo-title">
+        <header id="demo-title">试试这样问 · 示例，不调用真实账号</header>
+        <details open><summary>这周还有哪些作业没交？</summary><p>查看本人待交作业与截止日期。没有确认的截止时间会明确标注，不猜一个日期。</p></details>
+        <details><summary>实验报告的老师附件有哪些？</summary><p>列出本人有权访问的教师附件，和自己的提交附件分开显示。能否解析取决于文件格式和权限。</p></details>
+        <details><summary>华水校历和考试通知去哪查？</summary><p>从学校公开栏目找原通知与附件，方便回到来源核对时间和地点。</p></details>
+      </section>
+    </section>
+    <section class="capabilities" aria-labelledby="capabilities-title">
+      <h2 id="capabilities-title">能查什么</h2>
+      <div class="grid">
+        <article><h3>课程与作业</h3><p>查看授权课程、待交作业和作业反馈；具体字段以学习平台实际展示为准。</p></article>
+        <article><h3>附件与学习资料</h3><p>查找课程资料位置，读取支持格式的作业附件。看到资料名称，不代表能读取所有文件正文。</p></article>
+        <article><h3>校园公开信息</h3><p>查询华水公告、校历和空教室。考试和上课安排以学校最新通知为准。</p></article>
+      </div>
+    </section>
+    <section class="boundary" aria-labelledby="boundary-title">
+      <h2 id="boundary-title">宣传页公开，连接器不公开</h2>
+      <p>校园通是个人开发的第三方项目，不是学校官方服务，也不是学序客户端的一部分。个人课程数据须经账号授权，只读查询，不代交作业，不修改成绩或平台进度。</p>
+    </section>
+  </main>
+  <footer class="wrap">校园通 · 07xh 的个人项目</footer>
+</body>
+</html>
