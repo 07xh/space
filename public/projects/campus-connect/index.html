@@ -1,74 +1,253 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="校园通是用于查询学习通课程、作业和华水校园信息的独立 ChatGPT MCP 连接器。">
-  <meta name="theme-color" content="#f7f6ed">
-  <meta property="og:title" content="校园通 · 在聊天里查课程和校园信息">
-  <meta property="og:description" content="一处查询作业、课程资料、校历和校园通知。公开项目介绍，连接器仅授权账号可用。">
-  <link rel="canonical" href="https://0701000.xyz/projects/campus-connect/">
-  <title>校园通 · ChatGPT MCP 连接器</title>
-  <style>
-    :root{color-scheme:light;--paper:#f7f6ed;--ink:#192a23;--muted:#526259;--line:#c4ccc0;--dark:#123e31;--chip:#e7f0df}
-    *,*::before,*::after{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
-    a{color:inherit;text-underline-offset:.25em}a:focus-visible,summary:focus-visible{outline:3px solid #b0672c;outline-offset:5px}
-    .wrap{width:min(68rem,calc(100% - 3rem));margin-inline:auto}
-    .top{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1.15rem 0;border-bottom:1px solid var(--line)}
-    .brand{font-weight:800;letter-spacing:.09em}.top span:last-child,.muted{color:var(--muted);font-size:.9rem}
-    .hero{display:grid;grid-template-columns:1.18fr 1fr;gap:clamp(1.5rem,5vw,4rem);align-items:center;padding:clamp(2.5rem,8vw,6.4rem) 0}
-    h1,h2,h3,p{margin:0} h1{font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.1;letter-spacing:-.055em;max-width:10em}
-    h2{font-size:clamp(1.55rem,3vw,2.25rem);line-height:1.35}h3{font-size:1.14rem}
-    .lead{max-width:29em;margin:1.25rem 0 1.5rem;color:var(--muted);font-size:1.08rem}
-    .label{display:inline-block;margin-bottom:1rem;padding:.2rem .65rem;background:var(--chip);color:var(--dark);border:1px solid #b1c4aa;border-radius:4px;font-size:.85rem;font-weight:700}
-    .button{display:inline-block;background:var(--dark);color:white;text-decoration:none;border-radius:.35rem;padding:.65rem 1rem;font-weight:700}
-    .button:hover{background:#20543f}.disclosure{display:block;margin-top:.65rem;color:var(--muted);font-size:.9rem}
-    .demo{border:1px solid var(--dark);border-radius:.8rem;background:white;box-shadow:.4rem .4rem 0 #dce6d7;overflow:hidden}
-    .demo header{background:var(--dark);color:white;padding:.75rem 1rem;font-weight:700}
-    .demo details{margin:0;padding:.8rem 1rem;border-bottom:1px solid #d9ded7}
-    .demo details:last-of-type{border:0}summary{cursor:pointer;font-weight:680}
-    .demo details p{color:var(--muted);padding:.55rem 0 0 1.05rem;font-size:.94rem}
-    .capabilities{border-top:1px solid var(--line);padding:2rem 0 2.5rem}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem;margin-top:1.25rem}.grid article{border-top:.24rem solid #88a391;padding:.85rem .25rem 0}
-    .grid p{margin-top:.35rem;color:var(--muted)}
-    .boundary{padding:1.4rem 1.5rem;background:var(--chip);border-left:.28rem solid var(--dark)}
-    .boundary p{margin-top:.45rem;max-width:46em}
-    footer{margin-top:2.5rem;padding:1.1rem 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
-    @media(max-width:46rem){.wrap{width:calc(100% - 2rem)}.hero,.grid{grid-template-columns:1fr}.hero{gap:2rem}.grid{gap:1rem}.grid article{padding:.55rem 0 0}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>校园通：在 ChatGPT 查课程、作业与校园通知</title>
+<meta name="description" content="校园通是独立的 ChatGPT MCP 连接器，只读查询授权的学习通课程、作业、附件，以及华水公开校园信息。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="校园通 · ChatGPT MCP 连接器">
+<meta property="og:description" content="在一个对话查课程、作业、附件和华水校园通知。">
+<meta name="theme-color" content="#f7f9fa">
+<link rel="canonical" href="https://0701000.xyz/projects/campus-connect/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d7480'/%3E%3Cpath d='M10 26 32 15l22 11-22 11zM20 31v12c7 7 17 7 24 0V31M54 26v15' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/projects/studyflow/assets/system.css">
+<link rel="stylesheet" href="/projects/studyflow/assets/ui/cards.css">
+<link rel="stylesheet" href="/projects/studyflow/assets/motion/motion.css">
+<link rel="stylesheet" href="/projects/studyflow/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/projects/studyflow/assets/layout/layout.css">
+<link rel="stylesheet" href="/projects/studyflow/assets/icons/icon.css">
+<link rel="stylesheet" href="/projects/studyflow/assets/ui/base.css">
+<link rel="stylesheet" href="/projects/studyflow/assets/ui/notify/fragment.css">
+<style>
+:root {
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Host Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-text: "Host Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<style>
+/* Same centered product window, color tokens and breakpoints as the blog’s StudyFlow showcase. */
+  /* Hero centred live desktop window (bright porcelain window on airy sky-mint mesh) */
+  .hero__window {
+    background:
+      radial-gradient(110% 70% at 80% 112%, #cde7e5 0 44%, transparent 45%),
+      radial-gradient(95% 58% at 14% 106%, #d5e6f4 0 46%, transparent 47%),
+      linear-gradient(180deg, #ddeaf2, #e7f1f2 68%, #f7f9fa);
+  }
+  .campus-window {
+    width: min(880px, calc(100% - 48px));
+    margin: 28px auto 0;
+    background: #ffffff;
+    color: #1f3038;
+    border-radius: 14px 14px 0 0;
+    border: 1px solid rgb(31 48 56 / .10);
+    box-shadow: 0 24px 56px -22px rgb(31 48 56 / .18);
+    overflow: hidden;
+    font: 400 13px/1.45 var(--font-text);
+  }
+  .campus-window__bar {
+    height: 38px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgb(31 48 56 / .08);
+    background: #f5f8f9;
+    color: #5d6b72;
+    font-size: 12.5px;
+  }
+  .campus-window__dots { display: flex; gap: 6px; }
+  .campus-window__dots i { width: 9px; height: 9px; border-radius: 50%; background: rgb(31 48 56 / .16); display: block; }
+  .campus-window__bar b { color: #1f3038; font-weight: 600; }
+  .campus-window__bar .sp { flex: 1; }
+  .campus-window__body { display: grid; grid-template-columns: 256px 1fr; min-height: 360px; }
+  .campus-window__side {
+    border-right: 1px solid rgb(31 48 56 / .08);
+    background: #fafcfd;
+    padding: 12px;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+  }
+  .campus-window__item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 2px 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    align-items: center;
+  }
+  .campus-window__item.is-on { background: rgb(13 116 128 / .08); }
+  .campus-window__item i {
+    grid-row: 1 / span 2;
+    width: 28px; height: 28px; border-radius: 7px;
+    display: grid; place-items: center;
+    font: 600 12.5px/1 var(--font-text); font-style: normal;
+    color: #1f3038;
+  }
+  .campus-window__item b { font-weight: 500; color: #1f3038; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .campus-window__item em { font-style: normal; font-family: var(--font-mono); font-size: 11.5px; color: #0d7480; font-weight: 500; }
+  .campus-window__item span { grid-column: 2 / -1; color: #5d6b72; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .campus-window__stream { padding: 16px 20px; display: grid; align-content: start; gap: 10px; }
+  .campus-window__q {
+    padding: 10px 14px; border-radius: 10px;
+    background: #f2f6f8; color: #1f3038;
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  .campus-window__q small { color: #5d6b72; font-family: var(--font-mono); white-space: nowrap; }
+  .campus-window__tool {
+    font-family: var(--font-mono); font-size: 12px; color: #0d7480;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .campus-window__tool::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #0d7480; }
+  .campus-window__ans {
+    padding: 12px 14px; border-radius: 10px;
+    background: #f8fbfc; border: 1px solid rgb(31 48 56 / .09);
+    color: #1f3038;
+  }
+  .campus-window__ans small { display: inline; margin-left: 8px; color: #5d6b72; font-family: var(--font-mono); }
+  .campus-window__acts { display: flex; gap: 8px; }
+  .campus-window__acts span {
+    height: 30px; padding: 0 13px; border-radius: 99px;
+    display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 500;
+    background: #0d7480; color: #ffffff;
+  }
+  .campus-window__acts span + span { background: #ecf0f2; color: #1f3038; }
+
+  @media (max-width: 639px) {
+    .campus-window { width: calc(100% - 24px); margin-top: 16px; }
+    .campus-window__body { grid-template-columns: 1fr; }
+    .campus-window__side, .campus-window__bar .sp ~ span, .campus-window__tool, .campus-window__ans small { display: none; }
+    .campus-window__stream { padding: 12px 14px; }
+  }
+
+
+.hero--centred h1 {max-width:18ch}
+.hero--centred .hero__window {min-height:0;padding:0 0 2.25rem;isolation:isolate}
+.hero--centred .hero__window .campus-window {position:relative;z-index:1;border-radius:14px}
+.campus-window__body {grid-template-columns:230px minmax(0,1fr);min-height:228px}
+.campus-window__item {text-align:left;appearance:none;border:0;background:transparent;cursor:pointer;font:inherit}
+.campus-window__item i {background:#e6f2f1;color:#0d7480}
+.campus-window__item b {white-space:normal}
+.campus-window__stream[hidden] {display:none}
+.campus-window__ans p {margin:.45rem 0 0;color:#52646d}
+.campus-window__q small {flex-shrink:0}
+.campus-caption {text-align:center;margin-top:.6rem;font-size:.8rem}
+.campus-feature {min-height:190px;display:grid;place-items:center;isolation:isolate;padding:1.4rem}
+.campus-note {position:relative;z-index:1;width:min(100%,360px);max-width:100%;border-radius:12px}
+.campus-access {padding-block:clamp(3rem,7vw,6.75rem)}
+.campus-access .grid {align-items:start}
+.campus-access-list {display:grid;gap:1rem;list-style:none;padding:0;margin:0}
+.campus-access-list li {border-top:1px solid currentColor;padding-top:.7rem}
+.campus-access-list p {margin:.2rem 0 0}
+.campus-note .ui-note__body {white-space:normal}
+@media (max-width:639px) {
+ .hero--centred .hero__window {padding-bottom:1.4rem}
+ .campus-window__body {grid-template-columns:1fr;min-height:auto}
+ .campus-window__side {display:flex;gap:4px;flex-wrap:wrap;border-right:0;border-bottom:1px solid #ecf0f2;padding:8px}
+ .campus-window__item {display:block;padding:.45rem .55rem}
+ .campus-window__item i,.campus-window__q small {display:none}
+ .campus-window__tool {display:flex}
+ .campus-feature {min-height:150px;padding:.65rem}
+}
+</style>
+<script src="/projects/studyflow/assets/backgrounds/backgrounds.js" defer></script>
 </head>
 <body>
-  <header class="wrap top"><span class="brand">校园通</span><span>独立 ChatGPT MCP 连接器</span></header>
-  <main class="wrap">
-    <section class="hero" aria-labelledby="title">
-      <div>
-        <span class="label">只读查询 · 华水校园与学习通</span>
-        <h1 id="title">在聊天里查课程和校园信息</h1>
-        <p class="lead">想知道哪份作业先到期、实验报告附件在哪，或学校出了什么新通知？直接问校园通，不必来回切换页面。</p>
-        <a class="button" href="https://github.com/07xh/mcp-hub#2-校园通">查看公开文档与源码 ↗</a>
-        <small class="disclosure">连接器目前为私有部署，仅授权账号可用。</small>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">跳至正文</a>
+    <a class="nav__logo" href="#top">校园通</a>
+    <nav class="nav__links" aria-label="页面导航"><div class="nav__item"><a class="nav__link" href="#example">使用示例</a></div><div class="nav__item"><a class="nav__link" href="#features">核心功能</a></div><div class="nav__item"><a class="nav__link" href="#access">访问方式</a></div></nav>
+    <div class="nav__actions"><a class="btn btn--primary" href="https://github.com/07xh/mcp-hub#2-校园通">项目文档</a></div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="打开菜单"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" aria-labelledby="hero-h">
+   <div class="wrap"><div class="hero-text">
+    <div class="hero__c">
+      <a class="pill" href="#access"><span>校园通 MCP</span><span class="muted">只读查询 · 私有部署</span></a>
+      <h1 id="hero-h">在 ChatGPT 里，查课程与校园通知</h1>
+      <p class="hero__lead">从待交作业、实验附件到华水校历，一句提问找到信息，也能回到原出处核对。</p>
+      <div class="btn-row"><a class="btn btn--primary" href="#example">试试示例<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="https://github.com/07xh/mcp-hub#2-校园通">查看公开文档</a></div>
+    </div>
+    <div class="hero__window" id="example" data-fx="gradient-mesh" data-fx-seed="42" data-fx-palette='{"bg":"#d7e7f0","surface":"#eaf3f6","ink":"#1f3038","accent":"#0d7480"}'>
+      <div class="campus-window" aria-label="校园通对话示例">
+        <div class="campus-window__bar"><span class="campus-window__dots" aria-hidden="true"><i></i><i></i><i></i></span><b>校园通</b><span>对话预览</span><span class="sp"></span><span>演示数据</span></div>
+        <div class="campus-window__body">
+          <div class="campus-window__side" aria-label="切换场景"><button type="button" class="campus-window__item is-on" aria-pressed="true" aria-controls="example-homework" data-example="homework"><i aria-hidden="true">学</i><b>课程与作业</b></button>
+<button type="button" class="campus-window__item" aria-pressed="false" aria-controls="example-files" data-example="files"><i aria-hidden="true">附</i><b>作业附件</b></button>
+<button type="button" class="campus-window__item" aria-pressed="false" aria-controls="example-notices" data-example="notices"><i aria-hidden="true">校</i><b>公告与校历</b></button></div>
+          <div aria-live="polite"><div class="campus-window__stream" id="example-homework"><div class="campus-window__q"><b>这周还有哪些作业没交？</b><small>示例提问</small></div><div class="campus-window__tool">学习通 · 本人课程</div><div class="campus-window__ans"><b>Python 程序设计</b><small>分支练习 · 待交</small><p>只显示平台返回的截止时间；没有时间就标明未提供。</p></div></div>
+<div class="campus-window__stream" id="example-files" hidden><div class="campus-window__q"><b>实验报告有哪些教师附件？</b><small>示例提问</small></div><div class="campus-window__tool">学习通 · 授权附件</div><div class="campus-window__ans"><b>实验说明.docx</b><small>教师附件 · 示例</small><p>教师附件和本人提交分开显示；能否解析取决于格式和权限。</p></div></div>
+<div class="campus-window__stream" id="example-notices" hidden><div class="campus-window__q"><b>学校最近有什么通知？</b><small>示例提问</small></div><div class="campus-window__tool">华水 · 公开来源</div><div class="campus-window__ans"><b>教务处 · 校历与通知</b><small>发布来源 · 示例</small><p>列出可查的公告、校历与公开附件，方便回到校方来源核对。</p></div></div></div>
+        </div>
       </div>
-      <section class="demo" aria-labelledby="demo-title">
-        <header id="demo-title">试试这样问 · 示例，不调用真实账号</header>
-        <details open><summary>这周还有哪些作业没交？</summary><p>查看本人待交作业与截止日期。没有确认的截止时间会明确标注，不猜一个日期。</p></details>
-        <details><summary>实验报告的老师附件有哪些？</summary><p>列出本人有权访问的教师附件，和自己的提交附件分开显示。能否解析取决于文件格式和权限。</p></details>
-        <details><summary>华水校历和考试通知去哪查？</summary><p>从学校公开栏目找原通知与附件，方便回到来源核对时间和地点。</p></details>
-      </section>
-    </section>
-    <section class="capabilities" aria-labelledby="capabilities-title">
-      <h2 id="capabilities-title">能查什么</h2>
-      <div class="grid">
-        <article><h3>课程与作业</h3><p>查看授权课程、待交作业和作业反馈；具体字段以学习平台实际展示为准。</p></article>
-        <article><h3>附件与学习资料</h3><p>查找课程资料位置，读取支持格式的作业附件。看到资料名称，不代表能读取所有文件正文。</p></article>
-        <article><h3>校园公开信息</h3><p>查询华水公告、校历和空教室。考试和上课安排以学校最新通知为准。</p></article>
-      </div>
-    </section>
-    <section class="boundary" aria-labelledby="boundary-title">
-      <h2 id="boundary-title">宣传页公开，连接器不公开</h2>
-      <p>校园通是个人开发的第三方项目，不是学校官方服务，也不是学序客户端的一部分。个人课程数据须经账号授权，只读查询，不代交作业，不修改成绩或平台进度。</p>
-    </section>
-  </main>
-  <footer class="wrap">校园通 · 07xh 的个人项目</footer>
+    </div>
+    <p class="muted campus-caption">示例可切换，不读取真实账号或作业。</p>
+   </div></div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-h"><div class="wrap"><div class="group">
+    <div class="section-head"><h2 id="features-h">查学习资料，也查校园动态。<span class="muted">两类信息，一处提问。</span></h2></div>
+    <div class="grid"><article class="card card--row card--open span-6"><h3>课程和作业</h3><p>查本人课程、待交作业、截止时间和已公开反馈。</p>
+  <div class="panel campus-feature" data-fx="fluted-glass" data-fx-seed="21" data-fx-palette='{"bg":"#cfe2ee","surface":"#e8f1f4","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+   <div class="ui ui-notify campus-note"><ul class="ui-notify__list"><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">课</span><span class="ui-note__text"><span class="ui-note__title">课程</span><span class="ui-note__body">定位到课程与作业</span></span></li><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">课</span><span class="ui-note__text"><span class="ui-note__title">截止时间</span><span class="ui-note__body">以平台返回为准</span></span></li></ul></div>
+  </div></article>
+<article class="card card--row card--open span-6"><h3>附件与资料</h3><p>区分教师附件与本人提交；课程资料按权限浏览。</p>
+  <div class="panel campus-feature" data-fx="fluted-glass" data-fx-seed="22" data-fx-palette='{"bg":"#d0e6e1","surface":"#e8f1f4","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+   <div class="ui ui-notify campus-note"><ul class="ui-notify__list"><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="2">附</span><span class="ui-note__text"><span class="ui-note__title">附件列表</span><span class="ui-note__body">分清教师文件和本人提交</span></span></li><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="2">附</span><span class="ui-note__text"><span class="ui-note__title">正文解析</span><span class="ui-note__body">取决于文件格式和权限</span></span></li></ul></div>
+  </div></article>
+<article class="card card--row card--open span-6"><h3>华水校园信息</h3><p>查校方公开公告、校历和空教室。</p>
+  <div class="panel campus-feature" data-fx="fluted-glass" data-fx-seed="23" data-fx-palette='{"bg":"#d5e4ef","surface":"#e8f1f4","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+   <div class="ui ui-notify campus-note"><ul class="ui-notify__list"><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">校</span><span class="ui-note__text"><span class="ui-note__title">官方来源</span><span class="ui-note__body">核对原公告与公开附件</span></span></li><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">校</span><span class="ui-note__text"><span class="ui-note__title">校园查询</span><span class="ui-note__body">校历、通知和空教室</span></span></li></ul></div>
+  </div></article>
+<article class="card card--row card--open span-6"><h3>与 ChatGPT 协作</h3><p>把问题交给对应的工具查，只读，不代替你操作。</p>
+  <div class="panel campus-feature" data-fx="fluted-glass" data-fx-seed="24" data-fx-palette='{"bg":"#d6e5dc","surface":"#e8f1f4","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+   <div class="ui ui-notify campus-note"><ul class="ui-notify__list"><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="4">查</span><span class="ui-note__text"><span class="ui-note__title">Skill</span><span class="ui-note__body">理解问题和组织结果</span></span></li><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="4">查</span><span class="ui-note__text"><span class="ui-note__title">MCP</span><span class="ui-note__body">只读取对应的数据</span></span></li></ul></div>
+  </div></article></div>
+  </div></div></section>
+
+  <section class="section ground-inverse campus-access" id="access" aria-labelledby="access-h"><div class="wrap">
+    <div class="grid">
+      <h2 class="span-5" id="access-h">宣传页公开。<br>连接器保持私有。</h2>
+      <div class="span-6 start-7 stack-4"><ul class="campus-access-list">
+        <li><b>谁能使用？</b><p>现阶段仅授权账号可用，不提供公开安装。</p></li>
+        <li><b>能操作个人课程吗？</b><p>个人课程须单独授权；连接器只读，不提交作业或修改成绩与课程进度。</p></li>
+        <li><b>是学校官方服务吗？</b><p>不是。校园通是个人开发项目，公告和考试信息以学校原通知为准。</p></li>
+      </ul></div>
+    </div>
+  </div></section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" aria-labelledby="close-h"><div class="wrap"><div class="closing__cta close--type">
+  <div class="section-head"><h2 id="close-h">校园通</h2><p>独立的 ChatGPT MCP 连接器 · 07xh</p></div>
+  <a class="btn btn--primary btn--xl" href="https://github.com/07xh/mcp-hub#2-校园通">查看项目文档<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+</div></div></footer>
+<script type="module" src="/projects/studyflow/assets/system.js"></script>
+<script>
+  const choices = [...document.querySelectorAll('[data-example]')];
+  for (const choice of choices) choice.addEventListener('click', () => {
+    for (const item of choices) {
+      const selected = item === choice;
+      item.classList.toggle('is-on', selected);
+      item.setAttribute('aria-pressed', String(selected));
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+    }
+  });
+</script>
 </body>
 </html>
