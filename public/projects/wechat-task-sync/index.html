@@ -1,33 +1,82 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="微信任务同步：Windows 本地筛选已授权群里的待办，同步到滴答清单，再用 ChatGPT 或 Dot 查询与提醒。">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#edf4f2">
+<meta name="description" content="在 Windows 上定时读取已授权的微信群，将待办同步到滴答清单，再通过 ChatGPT 和 Dot 查询与提醒。">
 <link rel="canonical" href="https://0701000.xyz/projects/wechat-task-sync/">
-<title>微信任务同步 · 本地读取与滴答联动</title>
+<title>微信任务同步 · 从群通知到待办</title>
 <style>
-:root{color-scheme:light;--paper:#f7f9fa;--ink:#203139;--muted:#4d626b;--teal:#0d6570;--line:#d7e4e6;--mint:#e7f2f0}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "PingFang SC","Microsoft YaHei UI",system-ui,sans-serif}h1,h2,h3,p,ol{margin:0}h1,h2,h3{line-height:1.23}a{color:inherit;text-underline-offset:.24em}a:focus-visible{outline:2px solid var(--teal);outline-offset:4px}.wrap{width:min(1000px,calc(100% - 2.5rem));margin-inline:auto}
-.top{border-bottom:1px solid var(--line)}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:60px}.top strong{font-size:1rem}.top a{font-size:.9rem;color:var(--teal)}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);align-items:center;gap:clamp(2rem,6vw,5rem);padding-block:clamp(3rem,8vw,6.6rem)}.eyebrow,.tag{color:var(--teal);font-size:.82rem;font-weight:700}.eyebrow{margin-bottom:.65rem}h1{font-size:clamp(2.4rem,5.6vw,4.65rem);letter-spacing:-.055em}h1 span{display:block}.lead{color:var(--muted);max-width:32em;margin-top:1.1rem;font-size:clamp(1rem,2vw,1.12rem)}.jump{display:inline-block;margin-top:1.3rem;color:var(--teal);font-weight:700}
-.preview{border:1px solid var(--line);border-radius:20px;background:var(--mint);padding:clamp(1.2rem,3vw,2rem);min-width:0}.preview h2{font-size:1.33rem;margin-block:.36rem 1rem}.preview p+p{margin-top:.55rem}.msg,.task{border-radius:12px;padding:.75rem .9rem;overflow-wrap:anywhere}.msg{background:#dcebf2;margin-inline-start:1.1rem}.task{background:white;margin-inline-end:1.1rem}.task b,.task small{display:block}.task small{color:var(--muted)}.preview .caption{font-size:.79rem;color:var(--muted);margin-top:.7rem}
-.section{padding-bottom:clamp(3rem,7vw,5.1rem)}.section h2,.footer h2{font-size:clamp(1.65rem,3.6vw,2.6rem);letter-spacing:-.04em;margin-bottom:.75rem}.intro{color:var(--muted);max-width:42rem}.flow{padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;margin-top:1.6rem}.flow li{border-top:2px solid var(--line);padding-top:.8rem}.flow h3{font-size:1.15rem;margin-block:.38rem .5rem}.flow p{color:var(--muted)}
-.footer{background:#203139;color:#f7f9fa;padding-block:clamp(1.8rem,5vw,3.2rem)}.footer p{max-width:50rem;color:#c9d9dc}.footer p+p{margin-top:.6rem}.footer a{display:inline-block;margin-top:1rem;font-weight:700}
-@media(max-width:720px){.wrap{width:calc(100% - 1.75rem)}.hero,.flow{grid-template-columns:minmax(0,1fr)}.hero{gap:1.65rem}.flow{gap:.9rem}}
-</style></head><body>
-<header class="top"><div class="wrap"><strong>微信任务同步</strong><a href="/projects/">返回项目目录</a></div></header>
+:root{color-scheme:light;--canvas:#edf4f2;--paper:#fff;--ink:#143631;--muted:#48635d;--teal:#125c50;--line:#b9d1c8;--wash:#f3f8f6;--font:"PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.65 var(--font)}h1,h2,h3,p,ol{margin:0}h1,h2,h3{line-height:1.15}a{color:var(--teal);text-underline-offset:.24em}a:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:4px}
+.wrap{width:min(1120px,calc(100% - 4rem));margin-inline:auto}.top{border-bottom:1px solid var(--line)}.top .wrap{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:1rem}.brand{display:flex;align-items:center;gap:.65rem;font-size:.96rem;font-weight:750}.brand svg{flex:none}.top a{font-size:.88rem;font-weight:650}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,7vw,6.8rem);align-items:center;padding-block:clamp(3.5rem,9vw,7.4rem)}.hero h1{font-size:clamp(2.65rem,5.3vw,4.9rem);letter-spacing:-.07em;font-weight:800}.hero h1 span{display:block}.lead{max-width:33ch;color:var(--muted);font-size:clamp(1rem,1.65vw,1.12rem);margin-top:1.25rem}.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.05rem;margin-top:1.5rem}.jump{display:inline-block;padding:.65rem 1rem;background:var(--teal);color:#fff;border-radius:7px;text-decoration:none;font-weight:700;font-size:.91rem}.jump:hover{background:#10483f}.subtle{font-size:.82rem;color:var(--muted)}
+.trace{min-width:0;position:relative;background:var(--paper);border:1px solid #a9c6ba;border-radius:16px 16px 6px 6px;box-shadow:7px 8px 0 #dceae4;padding:clamp(1rem,3vw,1.7rem)}.trace-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem 1rem;padding-bottom:.75rem;border-bottom:1px solid var(--line)}.trace-top h2{font-size:1.05rem}.trace-top small{font-size:.75rem;color:var(--muted)}.trace ol{list-style:none;padding:1rem 0 .25rem}.trace li{position:relative;padding:0 0 1rem 1.25rem}.trace li:last-child{padding-bottom:0}.trace li::before{content:"";position:absolute;top:.49rem;left:0;width:8px;height:8px;border-radius:50%;background:var(--teal)}.trace li:not(:last-child)::after{content:"";position:absolute;left:3.5px;top:1.03rem;bottom:0;border-left:1px solid var(--line)}.trace-label{color:var(--muted);font-size:.78rem;font-weight:700;margin-bottom:.3rem}.source{background:#e5f0ee;padding:.65rem .8rem;border-radius:3px 11px 11px;font-size:.94rem;overflow-wrap:anywhere}.task{padding:.63rem .8rem;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:4px;font-size:.94rem}.task small{display:block;color:var(--muted)}.brief{font-size:.94rem}.trace-note{margin-top:.85rem;padding-top:.65rem;border-top:1px dashed var(--line);color:var(--muted);font-size:.77rem}
+.info{background:var(--paper);border-block:1px solid var(--line);padding-block:clamp(2.7rem,7vw,5rem)}.info .wrap{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(1.3rem,7vw,5rem)}.info h2,.limits h2{font-size:clamp(1.65rem,3.2vw,2.5rem);letter-spacing:-.045em}.intro{color:var(--muted);margin-top:.8rem;max-width:30ch}.roles{list-style:none;padding:0;border-top:1px solid var(--line)}.roles li{display:grid;grid-template-columns:minmax(7.4rem,.45fr) minmax(0,1fr);gap:.8rem;padding:.93rem 0;border-bottom:1px solid var(--line)}.roles h3{line-height:1.45;font-size:.97rem}.roles p{color:var(--muted);font-size:.93rem}
+.limits{padding-block:clamp(2.5rem,7vw,4.75rem)}.limits p{color:var(--muted);margin-top:.75rem;max-width:47rem}.limits details{margin-top:1.1rem;max-width:47rem;border-top:1px solid var(--line);padding-top:.85rem}.limits summary{cursor:pointer;font-weight:750;color:var(--teal)}.limits a{display:inline-block;font-size:.92rem;font-weight:700;margin-top:1.1rem}
+@media(max-width:760px){.wrap{width:calc(100% - 2rem)}.hero,.info .wrap{grid-template-columns:minmax(0,1fr)}.hero{gap:1.9rem;padding-top:2.5rem}.lead{margin-top:.8rem}.trace{box-shadow:4px 5px 0 #dceae4}.info .wrap{gap:1.4rem}}
+@media(max-width:380px){.hero h1{font-size:2.35rem}.roles li{grid-template-columns:minmax(0,1fr);gap:.2rem}.top .wrap{min-height:56px}}
+.demo-switch{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}.demo-switch[hidden]{display:none}.demo-switch button{appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--wash);color:var(--ink);border-radius:5px;min-height:40px;padding:.3rem .65rem;font:650 .79rem/1.35 var(--font)}.demo-switch button[aria-pressed=true]{color:#fff;background:var(--teal);border-color:var(--teal)}.demo-switch button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="brand"><svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#125c50"/><path d="M8 9h14v10H15l-4 3v-3H8zm4 5h6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>微信任务同步</span><a href="/projects/">返回项目目录</a></div></header>
 <main>
 <section class="wrap hero" aria-labelledby="title">
-<div><p class="eyebrow">Windows 本地自动读取 · 滴答清单</p><h1 id="title">群里一句通知，<span>滴答一条待办。</span></h1><p class="lead">在自己的 Windows 电脑上定时读取已授权的微信群，把符合规则的作业和活动通知同步到滴答清单。想知道今天先做什么，再问 ChatGPT 或 Dot。</p><a class="jump" href="#workflow">看三步工作流 ↓</a></div>
-<aside class="preview" aria-labelledby="example"><p class="tag">虚构示例</p><h2 id="example">从群通知到待办</h2><p class="msg">周五晚上 8 点前上传实验记录。</p><p class="task"><b>上传实验记录</b><small>截止：周五 20:00</small></p><p class="caption">未给出截止时间时，标为待确认，不自行补日期。</p></aside>
+  <div>
+    <h1 id="title">群里发了通知，<span>滴答里有待办。</span></h1>
+    <p class="lead">Windows 在本机读取你选定的微信群，只把需要跟进的事项同步到滴答。想知道今天先做什么，再问 ChatGPT 或 Dot。</p>
+    <div class="hero-meta"><a class="jump" href="#workflow">查看同步流程</a><span class="subtle">本地读取，不整库上传</span></div>
+  </div>
+  <section class="trace" aria-labelledby="trace-title">
+    <div class="trace-top"><h2 id="trace-title">一条通知的去向</h2><small>演示数据 · 不连接账号</small></div>
+    <div class="demo-switch" role="group" aria-label="切换同步示例" hidden>
+      <button type="button" data-example="dated" aria-pressed="true" aria-controls="trace-example">写明截止时间</button>
+      <button type="button" data-example="undated" aria-pressed="false" aria-controls="trace-example">没写具体日期</button>
+    </div>
+    <p class="sr-only" id="example-announcement" role="status"></p>
+    <ol id="trace-example">
+      <li><p class="trace-label">微信通知 · Windows 本地筛选</p><p class="source" id="example-source">周五晚上 8 点前上传实验记录。</p></li>
+      <li><p class="trace-label">滴答清单 · 查重后同步</p><p class="task"><strong id="example-task">上传实验记录</strong><small id="example-due">周五 20:00 截止</small></p></li>
+      <li><p class="trace-label">ChatGPT / Dot · 汇总待办</p><p class="brief" id="example-brief">这周有一项实验待办：周五 20:00 前上传记录。</p></li>
+    </ol>
+    <p class="trace-note" id="example-note">原通知没写时间，就不替你猜截止日期。</p>
+  </section>
 </section>
-<section class="wrap section" id="workflow" aria-labelledby="flow-title">
-<h2 id="flow-title">各环节负责什么？</h2><p class="intro">微信是来源，滴答清单是待办入口。聊天助手不必直接读取微信聊天库。</p>
-<ol class="flow">
-<li><span class="tag">01 · Windows</span><h3>本地读取与筛选</h3><p>只检查自己选定的群，识别可能需要跟进的通知，过滤闲聊。</p></li>
-<li><span class="tag">02 · MCP 与滴答</span><h3>查重，再同步待办</h3><p>通过已授权的滴答连接查询已有任务，再同步筛选出的任务标题、摘要和明确的截止时间。</p></li>
-<li><span class="tag">03 · ChatGPT 和 Dot</span><h3>查询、汇总与提醒</h3><p>ChatGPT 通过已连接的滴答 MCP 查询待办；Dot 可以再按设定生成任务简报或发送提醒。</p></li>
-</ol>
+<section class="info" id="workflow" aria-labelledby="flow-title"><div class="wrap">
+  <div><h2 id="flow-title">读取、同步与提醒</h2><p class="intro">微信是来源，滴答是待办入口。聊天助手通过滴答查询，不直接读取微信聊天库。</p></div>
+  <ol class="roles">
+    <li><h3>Windows 本地</h3><p>定时检查你选定的群，筛出作业、活动等需要跟进的通知。</p></li>
+    <li><h3>滴答清单</h3><p>用已授权的连接查重，再同步标题、摘要和已核实的截止时间。</p></li>
+    <li><h3>ChatGPT 与 MCP</h3><p>通过已连接的滴答 MCP 读取任务，回答「今天先做什么」。</p></li>
+    <li><h3>Dot</h3><p>按你设定的安排生成简报或发送提醒。</p></li>
+  </ol>
+</div></section>
+<section class="wrap limits" aria-labelledby="limits-title">
+  <h2 id="limits-title">只同步待办需要的信息</h2>
+  <p>普通聊天不整库上传，也不自动发送微信消息。微信附件自动下载和上传仍在验收，不是已上线功能。</p>
+  <details><summary>云端会保存什么？</summary><p>云端管理组件负责设备、策略和运行状态，与写入滴答的任务内容分开。此页不展示任何真实群聊、账号信息或私有连接地址。</p></details>
+  <a href="https://github.com/07xh/wechat-cloud">查看云端管理组件源码</a>
 </section>
 </main>
-<footer class="footer"><div class="wrap"><h2>默认只同步必要信息</h2><p>普通聊天不整库上传，不自动发微信消息。云端管理组件负责设备、策略与运行状态，与滴答任务正文分开。</p><p>此页介绍的是文字通知到待办的链路。微信群附件自动下载和上传仍在验收，不作为现有功能承诺。</p><a href="https://github.com/07xh/wechat-cloud">查看云端管理组件源码 ↗</a></div></footer>
-</body></html>
+<script>
+  const group = document.querySelector('.demo-switch');
+  const buttons = [...group.querySelectorAll('button')];
+  const examples = {
+    dated: ['周五晚上 8 点前上传实验记录。', '上传实验记录', '周五 20:00 截止', '这周有一项实验待办：周五 20:00 前上传记录。', '原通知没写时间，就不替你猜截止日期。'],
+    undated: ['下次上课把理论作业带来，具体时间另行通知。', '带上理论作业', '下次上课交 · 不设置具体截止日期', '理论作业下次上课交，具体哪天还要等通知。', '保留原通知里明确的要求，不自动填日期。']
+  };
+  const fields = ['source','task','due','brief','note'].map(id => document.getElementById('example-' + id));
+  const announcement = document.getElementById('example-announcement');
+  for (const button of buttons) button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    const example = examples[button.dataset.example];
+    for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+    fields.forEach((field, index) => { field.textContent = example[index]; });
+    announcement.textContent = example[1] + '，' + example[2];
+  });
+  group.hidden = false;
+</script>
+</body>
+</html>
