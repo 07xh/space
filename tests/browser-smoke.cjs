@@ -179,8 +179,24 @@ async function main(){
      }
     }
     if(path==="/projects/"){
-     const items = await page.locator("[data-project-card]").evaluateAll(cards => cards.map(card => card.getAttribute("href")));
-     assert.deepEqual(items, ["/projects/studyflow/", "/projects/campus-connect/"], "Only the two public project cards are listed");
+     const graph=page.locator("[data-project-graph]");
+     assert.equal(await graph.count(),1,"the project relationship graph must be rendered");
+     const nodes=await graph.locator("[data-project-node]").evaluateAll(cards=>cards.map(card=>card.getAttribute("data-project-node")));
+     assert.deepEqual(nodes,["studyflow","campus-connect"],"Only the two public project nodes are listed");
+     const details=await graph.locator("a[data-project-detail]").evaluateAll(links=>links.map(link=>link.getAttribute("href")));
+     assert.deepEqual(details,["/projects/studyflow/","/projects/campus-connect/"],"Each graph node must open its existing project page");
+     assert.equal(await graph.locator('[data-project-source][href="https://github.com/07xh/StudyFlow"]').count(),1,"StudyFlow must link to its public source");
+     assert.equal(await graph.locator('[data-project-source][href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect"]').count(),1,"Campus Connect must link to its public source");
+     assert.equal(await graph.locator('[data-project-relation="complementary"]').count(),1,"The graph must show one evidence-based complementary relationship");
+     const relationText=(await graph.locator('[data-project-relation="complementary"]').innerText()).replace(/\\s+/g," ");
+     assert(relationText.includes("个人学习工作流"),"The shared domain must be named");
+     assert(relationText.includes("无直接代码依赖"),"The graph must not imply a direct integration");
+     assert.equal(await graph.locator(".project-node__capabilities li").count(),4,"Only concise, project-specific capabilities should be shown");
+     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1);
+     assert.equal(overflow,false,device.name+" project graph must not cause horizontal page overflow");
+     if(device.name==="desktop"||device.name==="mobile"){
+      await page.screenshot({path:output+"/"+device.name+"-project-relationship-graph.png",fullPage:false});
+     }
     }
     if(device.name==="mobile"&&path==="/"){
      // mmzhiku intentionally hides the desktop Navbar below 768px.

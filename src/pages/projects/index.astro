@@ -1,41 +1,15 @@
 ---
 import PageTitle from "@components/common/PageTitle.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { publicProjects } from "@/config/publicProjects";
+import ProjectRelationGraph from "@/components/widget/ProjectRelationGraph.astro";
 
 const title = "公开项目";
-const description = "学序与校园通 MCP。一个 Windows 学习工作台，一个 ChatGPT 校园查询连接器。";
+const description = "两个互补但独立运行的开源项目：本地学习进度管理与校园信息只读查询。";
 ---
 
 <MainGridLayout title={title} description={description} hasOwnH1={true}>
   <div class="card-base w-full px-4 py-7 md:px-9">
     <PageTitle title={title} description={description} eyebrow="Projects" variant="stacked" />
-    <div class="project-grid" aria-label="公开项目">
-      {publicProjects.map(project => (
-        <a class="project-card" href={project.href} data-project-card data-no-swup>
-          <img src={project.image} alt={project.alt} width="960" height="540" decoding="async" />
-          <div class="project-copy">
-            <p class="project-status">{project.status}</p>
-            <h2>{project.title}</h2>
-            <p class="project-description">{project.description}</p>
-            <span class="project-open">查看项目 <span aria-hidden="true">↗</span></span>
-          </div>
-        </a>
-      ))}
-    </div>
+    <ProjectRelationGraph />
   </div>
 </MainGridLayout>
-
-<style>
-  .project-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.9rem,2.6vw,1.5rem);margin-top:1.75rem}
-  .project-card {display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--content-meta) 28%,transparent);border-radius:var(--radius-large);color:var(--deep-text);text-decoration:none}
-  .project-card:focus-visible {outline:2px solid var(--primary);outline-offset:3px}
-  .project-card:hover {border-color:var(--primary)}
-  .project-card img {display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:contain;background:#e9f0f3}
-  .project-copy {display:grid;gap:.4rem;padding:clamp(.85rem,2vw,1.25rem);min-width:0}
-  .project-copy h2 {font-size:clamp(1.25rem,2.2vw,1.65rem);line-height:1.25;font-weight:700}
-  .project-status,.project-description {color:var(--content-meta);line-height:1.55}
-  .project-status,.project-open {font-size:.85rem}
-  .project-open {color:var(--primary);font-weight:650;margin-top:.45rem}
-  @media(max-width:639px){.project-grid{grid-template-columns:minmax(0,1fr)}}
-</style>
