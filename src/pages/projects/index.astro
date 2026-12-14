@@ -8,10 +8,17 @@ import "@/styles/collections.css";
 const title="项目";
 const description="正在制作和持续维护的软件工具，功能状态以项目介绍为准。";
 const projects=(await getCollection("projects", ({data})=>!data.draft)).filter(p=>!["example-project","firefly"].includes(p.id)).sort((a,b)=>(a.data.order??0)-(b.data.order??0));
-const enabledGroups=[{category:"个人项目",description:"真实项目和当前进度",items:projects.map(p=>({
+const projectCards=projects.map(p=>({
  name:p.data.title,url:`/projects/${encodeURIComponent(p.id)}/`,description:p.data.description,
  icon:"",status:p.data.status||"持续维护",enabled:true
-}))}].filter(group=>group.items.length>0);
+}));
+// 独立宣传页由静态路径托管，复用列表卡片，不生成重复的 Astro 详情页。
+projectCards.unshift({
+ name:"校园通",url:"/projects/campus-connect/",
+ description:"在 ChatGPT 里查学习通作业、实验附件，以及华水公告与校历。",
+ icon:"",status:"MCP · 私有部署",enabled:true
+});
+const enabledGroups=[{category:"个人项目",description:"真实项目和当前进度",items:projectCards}].filter(group=>group.items.length>0);
 const enabledApisCount=enabledGroups.reduce((sum,group)=>sum+group.items.length,0);
 ---
 
