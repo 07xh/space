@@ -10,8 +10,8 @@ export const publicProjects = [
   },
   {
     title: "校园通 MCP",
-    status: "ChatGPT 连接器 · 私有部署",
-    description: "在 ChatGPT 查询学习通作业、实验附件，以及华水公告与校历。",
+    status: "ChatGPT MCP · 可自部署",
+    description: "公开源码，可部署到自己的 ChatGPT Sites。查询课程、作业、附件与已接入的校园信息。",
     image: "/project-media/promo-campus-connect.svg",
     alt: "校园通 MCP 对话使用示意图",
     href: "/projects/campus-connect/",
