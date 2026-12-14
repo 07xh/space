@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title">
+<title id="title">微信任务同步：本地、滴答、Dot</title>
+<rect width="960" height="540" fill="#eaf1f3"/>
+<rect x="61" y="58" width="838" height="424" rx="34" fill="#f7f9fa" stroke="#cbdde0" stroke-width="2"/>
+<g font-family="system-ui, sans-serif"><text x="112" y="130" font-size="23" font-weight="700" fill="#0d6570">WECHAT TASK SYNC</text><text x="112" y="213" font-size="59" font-weight="750" fill="#203139">微信任务同步</text>
+<g fill="#e0eeec" stroke="#cfdfdf"><rect x="112" y="282" width="210" height="95" rx="18"/><rect x="375" y="282" width="210" height="95" rx="18"/><rect x="638" y="282" width="210" height="95" rx="18"/></g><path d="M334 329h26m-8-8 8 8-8 8m245-8h26m-8-8 8 8-8 8" fill="none" stroke="#0d6570" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-size="26" font-weight="700" text-anchor="middle" fill="#203139"><text x="217" y="339">本地筛选</text><text x="480" y="339">滴答清单</text><text x="743" y="339">ChatGPT / Dot</text></g><text x="112" y="426" font-size="20" fill="#4d626b">从群通知到可跟进的待办</text></g></svg>
