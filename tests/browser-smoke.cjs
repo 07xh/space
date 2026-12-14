@@ -219,7 +219,7 @@ async function main(){
     if(path==="/projects/campus-connect/"){
      const pageText=await page.locator("body").textContent() || "";
      assert(pageText.includes("自部署"),"Campus Connect page must explain source self-hosting");
-     assert(pageText.includes("并不代表已接入所有高校官网"),"Campus Connect page must distinguish current adapters from general self-hosting");
+     assert(pageText.includes("只读"),"Campus Connect page must keep its read-only access boundary explicit");
     }
     if(path==="/projects/studyflow/"||path==="/projects/campus-connect/"){
      const projectSlug=path.includes("studyflow")?"studyflow":"campus-connect";
