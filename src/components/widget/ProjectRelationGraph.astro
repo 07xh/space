@@ -1,0 +1,534 @@
+---
+import { publicProjects } from "@/config/publicProjects";
+
+const projects = publicProjects;
+const studyflow = projects.find((project) => project.id === "studyflow");
+const campus = projects.find((project) => project.id === "campus-connect");
+
+if (!studyflow || !campus) {
+  throw new Error("The project relationship graph requires StudyFlow and Campus Connect.");
+}
+
+const graphProjects = [studyflow, campus];
+const otherProjects = projects.filter(
+  (project) => project.id !== "studyflow" && project.id !== "campus-connect",
+);
+---
+
+<section class="project-map" aria-labelledby="project-map-title" data-project-graph>
+  <header class="project-map__header">
+    <div>
+      <span class="project-map__eyebrow">PROJECT RELATIONSHIP MAP</span>
+      <h2 id="project-map-title">项目关系图谱</h2>
+      <p>按公开项目的实际职责建立关系，不把技术标签堆成节点。</p>
+    </div>
+    <span class="project-map__count">02 个关系节点</span>
+  </header>
+
+  <div class="project-map__canvas" aria-label="学序与校园通 MCP 的互补关系">
+    {graphProjects.map((project, index) => (
+      <article
+        class:list={["project-node", `project-node--${project.id}`]}
+        data-project-node={project.id}
+      >
+        <div class="project-node__topline">
+          <span class="project-node__index">0{index + 1}</span>
+          <span class="project-node__status">{project.status}</span>
+        </div>
+
+        <a class="project-node__main" href={project.href} data-project-detail>
+          <h3>{project.title === "学序" ? "学序 StudyFlow" : project.title}</h3>
+          <p>{project.description}</p>
+          <span class="project-node__open">查看项目介绍 <span aria-hidden="true">↗</span></span>
+        </a>
+
+        <dl class="project-node__facts">
+          <div>
+            <dt>运行环境</dt>
+            <dd>{project.platform}</dd>
+          </div>
+          <div>
+            <dt>核心职责</dt>
+            <dd>{project.responsibility}</dd>
+          </div>
+          <div>
+            <dt>技术结构</dt>
+            <dd>{project.architecture}</dd>
+          </div>
+        </dl>
+
+        <ul class="project-node__capabilities" aria-label={`${project.title} 的主要能力`}>
+          {project.capabilities.map((capability) => <li>{capability}</li>)}
+        </ul>
+
+        <a
+          class="project-node__source"
+          href={project.repositoryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-project-source
+        >
+          查看公开源码 <span aria-hidden="true">↗</span>
+        </a>
+      </article>
+    ))}
+
+    <div class="project-bridge" data-project-relation="complementary">
+      <span class="project-bridge__eyebrow">互补关系</span>
+      <strong>个人学习工作流</strong>
+      <p>本地进度管理</p>
+      <span class="project-bridge__connector" aria-hidden="true">↔</span>
+      <p>校园信息与资料查询</p>
+      <div class="project-bridge__pills">
+        <span>职责互补</span>
+        <span>独立运行</span>
+      </div>
+      <small>没有直接代码依赖，也不宣称自动同步。</small>
+    </div>
+  </div>
+
+  {otherProjects.length > 0 && (
+    <section class="project-map__other" aria-label="其他公开项目">
+      <div class="project-map__other-heading">
+        <div>
+          <span class="project-map__eyebrow">MORE PROJECTS</span>
+          <h3>其他公开项目</h3>
+        </div>
+        <p>保留独立入口，不强行推断项目关系。</p>
+      </div>
+      <div class="project-map__other-list">
+        {otherProjects.map((project) => (
+          <article class="project-map__other-card" data-project-other={project.id}>
+            <img src={project.image} alt={project.alt} width="160" height="90" loading="lazy" />
+            <div class="project-map__other-copy">
+              <span>{project.status}</span>
+              <h4>{project.title}</h4>
+              <p>{project.description}</p>
+            </div>
+            <a href={project.href} data-project-other-link>查看项目 <span aria-hidden="true">↗</span></a>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <details class="project-map__evidence">
+    <summary>关系依据与技术边界</summary>
+    <div class="project-map__evidence-content">
+      <p>
+        学序的公开 README 将其定义为本地 Windows 多平台学习进度客户端，并说明部分平台凭据由 Windows DPAPI 保护；
+        校园通的公开 README 将其定义为部署在 Cloudflare Worker / ChatGPT Sites 上的只读 MCP 服务，
+        并明确区分 MCP 与 Skill 的职责。
+      </p>
+      <div class="project-map__evidence-links">
+        <a href="https://github.com/07xh/StudyFlow/blob/main/README.md" target="_blank" rel="noopener noreferrer">StudyFlow README ↗</a>
+        <a href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/README.md" target="_blank" rel="noopener noreferrer">Campus Connect README ↗</a>
+      </div>
+    </div>
+  </details>
+</section>
+
+<style>
+  .project-map {
+    --project-line: color-mix(in srgb, var(--content-meta) 28%, transparent);
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .project-map__header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .project-map__eyebrow {
+    color: var(--primary);
+    font-size: .68rem;
+    font-weight: 750;
+    letter-spacing: .14em;
+  }
+  .project-map__header h2 {
+    margin-top: .35rem;
+    color: var(--deep-text);
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    font-weight: 750;
+    line-height: 1.2;
+  }
+  .project-map__header p {
+    margin-top: .45rem;
+    color: var(--content-meta);
+    font-size: .9rem;
+    line-height: 1.55;
+  }
+  .project-map__count {
+    flex: none;
+    padding: .35rem .65rem;
+    border: 1px solid var(--project-line);
+    border-radius: 999px;
+    color: var(--content-meta);
+    font-size: .75rem;
+    white-space: nowrap;
+  }
+  .project-map__canvas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, .56fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(.7rem, 1.7vw, 1.25rem);
+    position: relative;
+  }
+  .project-node {
+    z-index: 1;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: clamp(1rem, 2.1vw, 1.45rem);
+    border: 1px solid var(--project-line);
+    border-radius: var(--radius-large);
+    background: color-mix(in srgb, var(--primary) 3.5%, var(--page-bg));
+  }
+  .project-node--studyflow { grid-column: 1; grid-row: 1; }
+  .project-node--campus-connect { grid-column: 3; grid-row: 1; }
+  .project-node__topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-width: 0;
+  }
+  .project-node__index {
+    color: var(--primary);
+    font-size: .75rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .project-node__status {
+    overflow: hidden;
+    color: var(--content-meta);
+    font-size: .7rem;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .project-node__main {
+    display: block;
+    margin-top: 1.15rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .project-node__main:focus-visible,
+  .project-node__source:focus-visible,
+  .project-map__evidence a:focus-visible,
+  .project-map__other-card a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+    border-radius: .25rem;
+  }
+  .project-node__main h3 {
+    color: var(--deep-text);
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    font-weight: 780;
+    line-height: 1.25;
+  }
+  .project-node__main p {
+    min-height: 3.1em;
+    margin-top: .55rem;
+    color: var(--content-meta);
+    font-size: .88rem;
+    line-height: 1.6;
+  }
+  .project-node__open {
+    display: inline-flex;
+    gap: .3rem;
+    margin-top: .65rem;
+    color: var(--primary);
+    font-size: .8rem;
+    font-weight: 700;
+  }
+  .project-node__facts {
+    display: grid;
+    gap: .7rem;
+    margin: 1.2rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--project-line);
+  }
+  .project-node__facts div {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr);
+    align-items: start;
+    gap: .55rem;
+  }
+  .project-node__facts dt {
+    color: var(--content-meta);
+    font-size: .72rem;
+  }
+  .project-node__facts dd {
+    min-width: 0;
+    color: var(--deep-text);
+    font-size: .78rem;
+    font-weight: 620;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .project-node__capabilities {
+    display: grid;
+    gap: .45rem;
+    margin: 1rem 0 1.2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .project-node__capabilities li {
+    position: relative;
+    padding-left: .9rem;
+    color: var(--content-meta);
+    font-size: .78rem;
+    line-height: 1.5;
+  }
+  .project-node__capabilities li::before {
+    position: absolute;
+    top: .58em;
+    left: .08rem;
+    width: .32rem;
+    height: .32rem;
+    border-radius: 50%;
+    background: var(--primary);
+    content: "";
+  }
+  .project-node__source {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    width: fit-content;
+    margin-top: auto;
+    padding-top: .75rem;
+    border-top: 1px solid var(--project-line);
+    color: var(--primary);
+    font-size: .8rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .project-bridge {
+    z-index: 2;
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: .9rem .35rem;
+    text-align: center;
+  }
+  .project-bridge::before,
+  .project-bridge::after {
+    position: absolute;
+    top: 50%;
+    width: calc(50% + .75rem);
+    border-top: 1px solid var(--primary);
+    opacity: .55;
+    content: "";
+    z-index: -1;
+  }
+  .project-bridge::before { right: 50%; }
+  .project-bridge::after { left: 50%; }
+  .project-bridge__eyebrow {
+    padding: .2rem .4rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: white;
+    font-size: .66rem;
+    font-weight: 750;
+  }
+  .project-bridge strong {
+    margin-top: .7rem;
+    padding: .45rem .3rem;
+    background: var(--page-bg);
+    color: var(--deep-text);
+    font-size: .88rem;
+    font-weight: 780;
+    line-height: 1.35;
+  }
+  .project-bridge p {
+    padding: .2rem .25rem;
+    background: var(--page-bg);
+    color: var(--content-meta);
+    font-size: .68rem;
+    line-height: 1.4;
+  }
+  .project-bridge__connector {
+    display: block;
+    padding: 0 .35rem;
+    background: var(--page-bg);
+    color: var(--primary);
+    font-size: 1.2rem;
+    line-height: 1.3;
+  }
+  .project-bridge__pills {
+    display: grid;
+    gap: .3rem;
+    margin-top: .55rem;
+  }
+  .project-bridge__pills span {
+    padding: .18rem .4rem;
+    border: 1px solid var(--project-line);
+    border-radius: 999px;
+    color: var(--content-meta);
+    font-size: .64rem;
+    white-space: nowrap;
+  }
+  .project-bridge small {
+    display: block;
+    max-width: 11rem;
+    margin-top: .65rem;
+    color: var(--content-meta);
+    font-size: .62rem;
+    line-height: 1.4;
+  }
+  .project-map__other {
+    display: grid;
+    gap: .8rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--project-line);
+  }
+  .project-map__other-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: .75rem;
+  }
+  .project-map__other-heading h3 {
+    margin-top: .25rem;
+    color: var(--deep-text);
+    font-size: 1rem;
+    font-weight: 730;
+  }
+  .project-map__other-heading p {
+    color: var(--content-meta);
+    font-size: .72rem;
+    text-align: right;
+  }
+  .project-map__other-list { display: grid; gap: .6rem; }
+  .project-map__other-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .9rem;
+    padding: .7rem;
+    border: 1px solid var(--project-line);
+    border-radius: .8rem;
+    background: color-mix(in srgb, var(--primary) 2.5%, var(--page-bg));
+  }
+  .project-map__other-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: .45rem;
+    object-fit: cover;
+  }
+  .project-map__other-copy { min-width: 0; }
+  .project-map__other-copy span {
+    color: var(--content-meta);
+    font-size: .68rem;
+  }
+  .project-map__other-copy h4 {
+    margin-top: .15rem;
+    color: var(--deep-text);
+    font-size: .95rem;
+    font-weight: 720;
+  }
+  .project-map__other-copy p {
+    margin-top: .15rem;
+    color: var(--content-meta);
+    font-size: .76rem;
+    line-height: 1.45;
+  }
+  .project-map__other-card > a {
+    color: var(--primary);
+    font-size: .76rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .project-map__evidence {
+    border: 1px solid var(--project-line);
+    border-radius: .8rem;
+    color: var(--content-meta);
+  }
+  .project-map__evidence summary {
+    padding: .75rem .9rem;
+    color: var(--deep-text);
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 680;
+  }
+  .project-map__evidence-content {
+    display: grid;
+    gap: .75rem;
+    padding: 0 .9rem .9rem;
+    font-size: .8rem;
+    line-height: 1.65;
+  }
+  .project-map__evidence-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem 1.2rem;
+  }
+  .project-map__evidence a {
+    color: var(--primary);
+    font-weight: 680;
+    text-decoration: none;
+  }
+  @media (max-width: 760px) {
+    .project-map__canvas {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .75rem;
+    }
+    .project-node--studyflow { grid-column: 1; grid-row: 1; }
+    .project-bridge {
+      grid-column: 1;
+      grid-row: 2;
+      padding: .45rem .5rem .65rem;
+    }
+    .project-bridge::before,
+    .project-bridge::after {
+      top: 0;
+      left: 50%;
+      width: 0;
+      height: calc(50% + .4rem);
+      border-top: 0;
+      border-left: 1px solid var(--primary);
+    }
+    .project-bridge::before { transform: translateY(-.3rem); }
+    .project-bridge::after { top: auto; bottom: 0; transform: translateY(.3rem); }
+    .project-bridge strong { margin-top: .35rem; }
+    .project-bridge__pills { display: flex; }
+    .project-bridge small { max-width: none; }
+    .project-node--campus-connect { grid-column: 1; grid-row: 3; }
+  }
+  @media (max-width: 560px) {
+    .project-map__header { align-items: start; }
+    .project-map__count { margin-top: .2rem; }
+    .project-node { padding: 1rem; }
+    .project-node__facts div { grid-template-columns: 3.8rem minmax(0, 1fr); }
+    .project-map__other-heading { align-items: start; flex-direction: column; }
+    .project-map__other-heading p { text-align: left; }
+    .project-map__other-card {
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: .55rem .75rem;
+    }
+    .project-map__other-card > a { grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .project-node,
+    .project-map__other-card {
+      transition: border-color .18s ease, background-color .18s ease;
+    }
+    .project-node:hover,
+    .project-map__other-card:hover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 6%, var(--page-bg));
+    }
+    .project-node__main:hover .project-node__open { text-decoration: underline; }
+  }
+</style>
