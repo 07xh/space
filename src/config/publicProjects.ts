@@ -1,22 +1,35 @@
-// The only projects promoted on the blog. Standalone pages live in public/projects/.
+// Public projects promoted on the blog. Standalone pages live in public/projects/.
 export const publicProjects = [
   {
+    id: "studyflow",
     title: "学序",
     status: "Windows 桌面应用",
     description: "把课程、章节和进度核验集中到一个 Windows 学习工作台。",
     image: "/project-media/promo-studyflow.svg",
     alt: "学序产品宣传图",
     href: "/projects/studyflow/",
+    repositoryUrl: "https://github.com/07xh/StudyFlow",
+    platform: "Windows 10 / 11",
+    responsibility: "本地课程与学习进度管理",
+    architecture: "Tauri · React · Python",
+    capabilities: ["多平台课程与进度同步", "部分平台凭据经 DPAPI 本机加密"],
   },
   {
+    id: "campus-connect",
     title: "校园通 MCP",
     status: "ChatGPT MCP · 可自部署",
     description: "公开源码，可部署到自己的 ChatGPT Sites。查询课程、作业、附件与已接入的校园信息。",
     image: "/project-media/promo-campus-connect.svg",
     alt: "校园通 MCP 对话使用示意图",
     href: "/projects/campus-connect/",
+    repositoryUrl: "https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect",
+    platform: "Cloudflare Worker · ChatGPT Sites",
+    responsibility: "校园信息与作业资料只读查询",
+    architecture: "Cloudflare Worker · MCP · 独立 Skill",
+    capabilities: ["课程、作业与公告查询", "教师及本人作业附件解析"],
   },
   {
+    id: "wechat-task-sync",
     title: "微信任务同步",
     status: "Windows 本地自动读取 · 滴答清单",
     description: "把已授权微信群里的任务同步到滴答清单，再用 ChatGPT 和 Dot 查任务、做简报。",

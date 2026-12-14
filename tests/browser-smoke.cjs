@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const base = process.env.SPACE_PREVIEW_URL || "http://127.0.0.1:4321";
 const widths = [{name:"desktop",w:1440,h:900},{name:"tablet",w:820,h:1180},{name:"mobile",w:390,h:844}];
-const paths = ["/","/projects/","/projects/studyflow/","/projects/campus-connect/","/dynamic/","/list/","/posts/","/tags/","/archive/","/about/"];
+const paths = ["/","/projects/","/projects/studyflow/","/projects/campus-connect/","/projects/wechat-task-sync/","/dynamic/","/list/","/posts/","/tags/","/archive/","/about/"];
 const output="artifacts/ui-smoke";
 fs.mkdirSync(output,{recursive:true});
 async function checkHeroAutoplay(browser){
@@ -88,7 +88,7 @@ async function checkHeroAutoplay(browser){
   await page.waitForFunction(()=>[...document.querySelectorAll("img.home-blinds-scene__image")].every(image=>image.complete),null,{timeout:20000});
   await page.waitForFunction(()=>getComputedStyle(document.querySelector("[data-headline-window]")).visibility==="hidden"&&getComputedStyle(document.querySelector("[data-home-blinds-scene]")).visibility==="visible",null,{timeout:12000});
   const promos=await page.locator("img.home-blinds-scene__image").evaluateAll(images=>images.map(image=>image.getAttribute("src")));
-  assert.deepEqual(promos, ["/brand/xiaohuang-live-poster.webp", "/project-media/promo-studyflow.svg", "/project-media/promo-campus-connect.svg"], "homepage must show the opening artwork and only the two public projects");
+  assert.deepEqual(promos, ["/brand/xiaohuang-live-poster.webp", "/project-media/promo-studyflow.svg", "/project-media/promo-campus-connect.svg", "/project-media/promo-wechat-task-sync.svg"], "homepage must show the opening artwork and all three public projects");
   const livePhoto=page.locator("[data-scene-video]");
   assert.equal(await livePhoto.count(),1,"the original opening frame must contain its restored live video");
   assert.equal(await livePhoto.getAttribute("src"),"/brand/xiaohuang-live.webm","the opening frame must reuse the original WebM asset");
@@ -97,9 +97,9 @@ async function checkHeroAutoplay(browser){
   await page.waitForTimeout(500);
   assert((await livePhoto.evaluate(video=>video.currentTime))>liveTime,"the live photo must advance video frames, not remain a static poster");
   await page.waitForTimeout(1500);
-  assert(await page.locator("[data-scene-card-outline]").evaluateAll(outlines=>outlines.every(outline=>Number(outline.style.getPropertyValue("--outline-left"))>0.99)),"all three frames must finish drawing their borders");
-  assert.equal(await page.locator("a[data-scene-frame][target='_blank']").count(),3,"each image must open at full size");
-  assert.equal(await page.locator("a[data-scene-frame][href^='/project-media/promo-']").count(),2,"only the two public project posters are visible");
+  assert(await page.locator("[data-scene-card-outline]").evaluateAll(outlines=>outlines.every(outline=>Number(outline.style.getPropertyValue("--outline-left"))>0.99)),"all four frames must finish drawing their borders");
+  assert.equal(await page.locator("a[data-scene-frame][target='_blank']").count(),4,"each image must open at full size");
+  assert.equal(await page.locator("a[data-scene-frame][href^='/project-media/promo-']").count(),3,"all three public project posters are visible");
   const popupPromise=page.waitForEvent("popup");
   await page.locator("a[data-scene-frame]").first().click();
   const posterPage=await popupPromise;
@@ -179,8 +179,27 @@ async function main(){
      }
     }
     if(path==="/projects/"){
-     const items = await page.locator("[data-project-card]").evaluateAll(cards => cards.map(card => card.getAttribute("href")));
-     assert.deepEqual(items, ["/projects/studyflow/", "/projects/campus-connect/"], "Only the two public project cards are listed");
+     const graph=page.locator("[data-project-graph]");
+     assert.equal(await graph.count(),1,"the project relationship graph must be rendered");
+     const nodes=await graph.locator("[data-project-node]").evaluateAll(cards=>cards.map(card=>card.getAttribute("data-project-node")));
+     assert.deepEqual(nodes,["studyflow","campus-connect"],"The relationship graph must contain only the two requested project nodes");
+     const details=await graph.locator("a[data-project-detail]").evaluateAll(links=>links.map(link=>link.getAttribute("href")));
+     assert.deepEqual(details,["/projects/studyflow/","/projects/campus-connect/"],"Each graph node must open its existing project page");
+     assert.equal(await graph.locator('[data-project-source][href="https://github.com/07xh/StudyFlow"]').count(),1,"StudyFlow must link to its public source");
+     assert.equal(await graph.locator('[data-project-source][href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect"]').count(),1,"Campus Connect must link to its public source");
+     assert.equal(await graph.locator('[data-project-relation="complementary"]').count(),1,"The graph must show one evidence-based complementary relationship");
+     const relationText=(await graph.locator('[data-project-relation="complementary"]').innerText()).replace(/\s+/g," ");
+     assert(relationText.includes("个人学习工作流"),"The shared domain must be named");
+     assert(relationText.includes("没有直接代码依赖"),"The graph must not imply a direct integration");
+     assert.equal(await graph.locator(".project-node__capabilities li").count(),4,"Only concise, project-specific capabilities should be shown");
+     const other=graph.locator('[data-project-other="wechat-task-sync"]');
+     assert.equal(await other.count(),1,"The concurrently added WeChat task-sync project must remain available outside the two-node graph");
+     assert.equal(await other.locator('[data-project-other-link][href="/projects/wechat-task-sync/"]').count(),1,"The WeChat task-sync project must retain its existing detail-page link");
+     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1);
+     assert.equal(overflow,false,device.name+" project graph must not cause horizontal page overflow");
+     if(device.name==="desktop"||device.name==="mobile"){
+      await page.screenshot({path:output+"/"+device.name+"-project-relationship-graph.png",fullPage:false});
+     }
     }
     if(device.name==="mobile"&&path==="/"){
      // mmzhiku intentionally hides the desktop Navbar below 768px.
@@ -210,7 +229,9 @@ async function main(){
     if(path==="/projects/campus-connect/"){
      const pageText=await page.locator("body").innerText();
      assert(pageText.includes("自部署"),"Campus Connect page must explain source self-hosting");
-     assert(pageText.includes("不代表所有学校都已接入"),"Campus Connect page must distinguish current adapters from general self-hosting");
+     await page.locator("#features details.scope").first().locator("summary").click();
+     const expandedText=await page.locator("body").innerText();
+     assert(expandedText.includes("不代表所有学校都已接入"),"Campus Connect page must distinguish current adapters from general self-hosting");
     }
     if(path==="/projects/studyflow/"||path==="/projects/campus-connect/"){
      const projectSlug=path.includes("studyflow")?"studyflow":"campus-connect";
