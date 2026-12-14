@@ -43,7 +43,7 @@ const items: CompassItem[] = [...baseItems, ...switchedItems.filter((item): item
 		</header>
 		<nav class="home-compass__grid" aria-label="站点页面导航">
 			{items.map((item) => (
-				<a class="home-compass__item" href={item.url} aria-label={item.name}>
+				<a class="home-compass__item" href={item.url} aria-label={item.name} data-no-swup={item.name === "项目" ? "" : undefined}>
 					<Icon name={item.icon} class="home-compass__icon" />
 					<span class="home-compass__label">{item.name}</span>
 				</a>

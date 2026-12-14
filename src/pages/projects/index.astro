@@ -12,7 +12,7 @@ const description = "学序与校园通 MCP。一个 Windows 学习工作台，�
     <PageTitle title={title} description={description} eyebrow="Projects" variant="stacked" />
     <div class="project-grid" aria-label="公开项目">
       {publicProjects.map(project => (
-        <a class="project-card" href={project.href} data-project-card>
+        <a class="project-card" href={project.href} data-project-card data-no-swup>
           <img src={project.image} alt={project.alt} width="960" height="540" decoding="async" />
           <div class="project-copy">
             <p class="project-status">{project.status}</p>

@@ -185,6 +185,7 @@ const isHomePath = Astro.url.pathname === "/" || Astro.url.pathname === "";
 							) : (
 								<a
 									href={link.external ? link.url : url(link.url)}
+									data-no-swup={!link.external && link.url === "/projects/" ? "" : undefined}
 									class="mobile-dock__menu-row"
 									target={link.external ? "_blank" : undefined}
 									rel={link.external ? "noopener noreferrer" : undefined}

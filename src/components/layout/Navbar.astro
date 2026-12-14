@@ -98,7 +98,7 @@ if (isLocalSrcLogo) {
 					/>
 					)
 				) : siteConfig.navbar.logo?.type === "image" ? (
-					<img src={url(siteConfig.navbar.logo.value)} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-6 w-6 object-contain flex-shrink-0" fetchpriority="high" />
+					<img src={url(siteConfig.navbar.logo.value)} alt={siteConfig.navbar.logo.alt || siteConfig.title} width="24" height="24" class="h-6 w-6 object-contain flex-shrink-0" fetchpriority="high" />
 				) : siteConfig.navbar.logo?.type === "url" ? (
 					<img src={siteConfig.navbar.logo.value} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-6 w-6 object-contain flex-shrink-0" fetchpriority="high" />
 				) : (

@@ -175,6 +175,23 @@ async function main(){
     if(path==="/projects/"){
      const items = await page.locator("[data-project-card]").evaluateAll(cards => cards.map(card => card.getAttribute("href")));
      assert.deepEqual(items, ["/projects/studyflow/", "/projects/campus-connect/"], "Only the two public project cards are listed");
+     for (const target of items) {
+      assert.equal(await page.locator(`[data-project-card][href="${target}"][data-no-swup]`).count(), 1, target + " must bypass Swup");
+     }
+     if (device.name === "desktop") {
+      for (const target of items) {
+       await Promise.all([
+        page.waitForURL(base + target, {waitUntil:"domcontentloaded"}),
+        page.locator(`[data-project-card][href="${target}"]`).click(),
+       ]);
+       await page.locator("main .hero h1").waitFor({state:"visible",timeout:10000});
+       const documentUrl = await page.evaluate(() => performance.getEntriesByType("navigation")[0]?.name);
+       assert.equal(new URL(documentUrl).pathname, target, "Project card should load a new document");
+       assert.equal(await page.locator("#swup-container").count(), 0, "The old blog content should not remain on the showcase");
+       await page.goBack({waitUntil:"domcontentloaded"});
+       await page.locator("[data-project-card]").first().waitFor({state:"visible",timeout:10000});
+      }
+     }
     }
     if(device.name==="mobile"&&path==="/"){
      // mmzhiku intentionally hides the desktop Navbar below 768px.

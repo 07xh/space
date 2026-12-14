@@ -48,6 +48,7 @@ const hasChildren = !!link.children && link.children.length > 0;
 		<a
 			aria-label={link.name}
 			href={link.external ? link.url : url(link.url)}
+			data-no-swup={!link.external && link.url === "/projects/" ? "" : undefined}
 			target={link.external ? "_blank" : null}
 			class="btn-plain scale-animation rounded-lg h-9 font-bold px-3 active:scale-95"
 		>
