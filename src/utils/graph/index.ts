@@ -607,7 +607,11 @@ export function mountKnowledgeGraph(
 		const prevH = scene.height;
 		renderer.measure();
 		if (prevW !== scene.width || prevH !== scene.height) {
-			simulation.resize();
+			if (scene.mode === "mindmap") {
+				relayoutMindmap(false);
+			} else {
+				simulation.resize();
+			}
 			treeStale = true;
 		}
 		requestDraw();

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildKnowledgeGraphData } from "../src/utils/knowledge-graph-data";
+import { computeMindmapLayout } from "../src/utils/graph/mindmap";
+import type { SceneNode } from "../src/utils/graph/types";
 
 const options = {
   uncategorizedName: "Uncategorized",
@@ -127,4 +129,58 @@ test("every generated edge references existing nodes", () => {
     assert.ok(nodeIds.has(link.source), `missing source node: ${link.source}`);
     assert.ok(nodeIds.has(link.target), `missing target node: ${link.target}`);
   }
+});
+
+
+test("category-cluster layout spreads articles in two dimensions, not a stack", () => {
+  const category = {
+    data: { id: "c:Python", name: "Python" },
+    filtered: true,
+  } as unknown as SceneNode;
+  const posts = ["a", "b", "c", "d"].map((id, index) => ({
+    data: {
+      id: `p:${id}`,
+      name: id,
+      categoryId: "c:Python",
+      publishedAt: index,
+    },
+    filtered: true,
+  })) as unknown as SceneNode[];
+
+  const scene = {
+    width: 1000,
+    height: 600,
+    byTier: { category: [category], post: posts, tag: [], heading: [] },
+  } as unknown as Parameters<typeof computeMindmapLayout>[0];
+  const positions = computeMindmapLayout(scene);
+  const articlePositions = posts.map((post) => positions.get(post.data.id));
+
+  assert.ok(articlePositions.every(Boolean));
+  assert.ok(new Set(articlePositions.map((point) => point?.x)).size > 1);
+  assert.ok(new Set(articlePositions.map((point) => point?.y)).size > 1);
+});
+
+test("cluster layout keeps article coordinates when category hubs are hidden", () => {
+  const category = {
+    data: { id: "c:Python", name: "Python" },
+    filtered: false,
+  } as unknown as SceneNode;
+  const post = {
+    data: {
+      id: "p:python-basics",
+      name: "Python basics",
+      categoryId: "c:Python",
+      publishedAt: 1,
+    },
+    filtered: true,
+  } as unknown as SceneNode;
+  const scene = {
+    width: 800,
+    height: 500,
+    byTier: { category: [category], post: [post], tag: [], heading: [] },
+  } as unknown as Parameters<typeof computeMindmapLayout>[0];
+
+  const positions = computeMindmapLayout(scene);
+  assert.ok(positions.has("p:python-basics"));
+  assert.equal(positions.has("c:Python"), false);
 });

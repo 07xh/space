@@ -256,8 +256,7 @@ export function defaultFilters(scene: Scene): FilterState {
  */
 export function applyFilters(scene: Scene, state: FilterState): void {
   const query = state.query.trim().toLowerCase();
-  const selectedCategories =
-    state.categories.size > 0 ? state.categories : new Set(scene.categoryIds);
+  const selectedCategories = state.categories;
   const eligibleCategories = new Set(
     scene.byTier.category
       .filter(

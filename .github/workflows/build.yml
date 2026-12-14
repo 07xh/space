@@ -25,6 +25,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Type check
         run: pnpm check
+      - name: Graph data and layout tests
+        run: pnpm test:graph
       - name: Build theme
         run: CI_SKIP_REMOTE_FONTS=1 pnpm build
       - name: Install browser smoke dependencies
