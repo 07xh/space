@@ -139,6 +139,161 @@
     background: #0d7480; color: #ffffff;
   }
   .cc-hero-win__acts span + span { background: #ecf0f2; color: #1f3038; }
+  .cc-hero-win__launch {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 26px; padding: 0 11px; border-radius: 99px;
+    background: #0d7480; color: #ffffff; border: 0; cursor: pointer;
+    font: 500 12px/1 var(--font-text); transition: background .18s ease, transform .18s ease;
+  }
+  .cc-hero-win__launch:hover { background: #095d67; transform: translateY(-1px); }
+  .cc-hero-win { cursor: pointer; transition: transform .22s ease, box-shadow .22s ease; }
+  .cc-hero-win:hover { transform: translateY(-2px); box-shadow: 0 28px 64px -20px rgb(13 116 128 / .28); }
+
+  /* Full-screen Live GPT x MCP Lab Report Studio Modal */
+  .cc-studio {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #0d161b; color: #eaf1f4;
+    display: grid; grid-template-rows: 56px minmax(0, 1fr) 44px;
+    font: 400 14px/1.6 var(--font-text);
+    opacity: 0; pointer-events: none; transition: opacity .22s ease;
+  }
+  .cc-studio.is-open { opacity: 1; pointer-events: auto; }
+  .cc-studio[hidden] { display: none; }
+  .cc-studio__top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 0 20px; background: #132027; border-bottom: 1px solid rgb(255 255 255 / .09);
+  }
+  .cc-studio__brand { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; }
+  .cc-studio__dot { width: 8px; height: 8px; border-radius: 50%; background: #2dd4bf; box-shadow: 0 0 10px #2dd4bf; }
+  .cc-studio__tag {
+    font-family: var(--font-mono); font-size: 11.5px; color: #94b4be;
+    background: rgb(255 255 255 / .06); padding: 3px 9px; border-radius: 99px;
+  }
+  .cc-studio__ctrls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cc-sbtn {
+    height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid rgb(255 255 255 / .14);
+    background: rgb(255 255 255 / .05); color: #eaf1f4; cursor: pointer;
+    font: 500 12.5px/1 var(--font-text); display: inline-flex; align-items: center; gap: 6px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .cc-sbtn:hover { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .28); }
+  .cc-sbtn--primary { background: #0d7480; border-color: #0d7480; color: #ffffff; }
+  .cc-sbtn--primary:hover { background: #118b99; border-color: #118b99; }
+  .cc-sbtn.is-active { background: rgb(45 212 191 / .18); border-color: #2dd4bf; color: #99f6e4; }
+
+  .cc-studio__main {
+    display: grid; grid-template-columns: 220px minmax(0, 1.05fr) minmax(0, 1.15fr);
+    min-height: 0; overflow: hidden;
+  }
+  .cc-studio__rail {
+    background: #101b21; border-right: 1px solid rgb(255 255 255 / .08);
+    padding: 18px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+  }
+  .cc-studio__rail-h {
+    font-size: 11.5px; color: #7e98a3; letter-spacing: .04em; padding: 0 8px 8px;
+    text-transform: uppercase; font-family: var(--font-mono);
+  }
+  .cc-step-btn {
+    text-align: left; border: 1px solid transparent; background: transparent; color: #9eb3bc;
+    padding: 10px 10px; border-radius: 10px; cursor: pointer; display: grid; gap: 2px;
+    font: 400 13px/1.35 var(--font-text); transition: background .15s ease, color .15s ease;
+  }
+  .cc-step-btn:hover { background: rgb(255 255 255 / .05); color: #eaf1f4; }
+  .cc-step-btn.is-done { color: #c7dbe2; }
+  .cc-step-btn.is-active { background: rgb(13 116 128 / .24); border-color: rgb(45 212 191 / .35); color: #ffffff; }
+  .cc-step-btn small { font-family: var(--font-mono); font-size: 11px; color: #5eead4; }
+  .cc-step-btn span { font-size: 12px; color: #7e98a3; }
+
+  .cc-studio__chat {
+    background: #132027; border-right: 1px solid rgb(255 255 255 / .08);
+    padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .cc-msg { display: grid; gap: 6px; animation: ccFadeUp .28s ease both; }
+  .cc-msg--user {
+    justify-self: end; max-width: 90%; background: #0d7480; color: #ffffff;
+    padding: 11px 15px; border-radius: 14px 14px 4px 14px; font-size: 13.5px;
+  }
+  .cc-msg--bot {
+    background: #1a2a33; border: 1px solid rgb(255 255 255 / .08);
+    padding: 13px 15px; border-radius: 12px; color: #dce8ec; font-size: 13.5px;
+  }
+  .cc-msg__role { font-size: 11.5px; font-family: var(--font-mono); color: #5eead4; display: flex; align-items: center; gap: 8px; }
+  .cc-tool-card {
+    background: #0c1419; border: 1px solid rgb(94 234 212 / .24); border-radius: 10px;
+    overflow: hidden; animation: ccFadeUp .28s ease both;
+  }
+  .cc-tool-card__head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 12px; background: rgb(13 116 128 / .18);
+    font-family: var(--font-mono); font-size: 12px; color: #99f6e4;
+  }
+  .cc-tool-card__body {
+    margin: 0; padding: 10px 12px; font-family: var(--font-mono); font-size: 11.8px;
+    line-height: 1.55; color: #b9d0d8; overflow-x: auto; white-space: pre-wrap;
+  }
+  .cc-tool-card__badge {
+    font-size: 11px; padding: 2px 7px; border-radius: 99px;
+    background: rgb(45 212 191 / .16); color: #5eead4;
+  }
+
+  .cc-studio__doc {
+    background: #f7f9fa; color: #1f3038; padding: 26px 32px; overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+  .cc-doc-sheet {
+    max-width: 720px; margin: 0 auto; background: #ffffff;
+    border: 1px solid rgb(31 48 56 / .10); border-radius: 12px;
+    padding: 28px 32px; box-shadow: 0 14px 36px -18px rgb(31 48 56 / .16);
+  }
+  .cc-doc-meta {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+    font-family: var(--font-mono); font-size: 11.5px; color: #0d7480;
+  }
+  .cc-doc-meta span { background: #e8f4f5; padding: 3px 9px; border-radius: 99px; }
+  .cc-doc-sheet h2 { font-size: 22px; line-height: 1.3; margin: 0 0 6px; color: #1f3038; }
+  .cc-doc-sub { font-size: 13px; color: #5d6b72; margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid #e5ecef; }
+  .cc-doc-sec { margin-top: 18px; animation: ccFadeUp .32s ease both; }
+  .cc-doc-sec h3 { font-size: 15px; margin: 0 0 8px; color: #0d7480; font-weight: 600; }
+  .cc-doc-sec p, .cc-doc-sec li { font-size: 13.5px; line-height: 1.65; color: #2a3d46; }
+  .cc-doc-sec ul { margin: 6px 0; padding-left: 18px; }
+  .cc-doc-code {
+    margin: 10px 0 0; padding: 14px 16px; border-radius: 8px;
+    background: #18252c; color: #e6f1f5; font-family: var(--font-mono);
+    font-size: 12px; line-height: 1.55; overflow-x: auto; white-space: pre;
+  }
+  .cc-doc-tbl { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; font-family: var(--font-mono); }
+  .cc-doc-tbl th, .cc-doc-tbl td { border: 1px solid #dce6ea; padding: 6px 10px; text-align: left; }
+  .cc-doc-tbl th { background: #f2f7f8; color: #1f3038; }
+  .cc-doc-empty {
+    min-height: 360px; display: grid; place-items: center; text-align: center;
+    color: #5d6b72; gap: 8px; padding: 32px;
+  }
+  .cc-doc-caret {
+    display: inline-block; width: 7px; height: 14px; background: #0d7480;
+    vertical-align: -2px; margin-left: 4px; animation: ccBlink 1s steps(2) infinite;
+  }
+  .cc-studio__foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 20px; background: #0b1317; border-top: 1px solid rgb(255 255 255 / .08);
+    font-size: 12px; color: #8aa3ae; font-family: var(--font-mono);
+  }
+  .cc-studio__prog { flex: 1; max-width: 320px; height: 4px; border-radius: 99px; background: rgb(255 255 255 / .1); overflow: hidden; }
+  .cc-studio__prog i { display: block; height: 100%; width: 0%; background: #2dd4bf; transition: width .35s ease; }
+
+  @keyframes ccFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes ccBlink { 50% { opacity: 0; } }
+  @media (max-width: 1023px) {
+    .cc-studio__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .cc-studio__rail { display: none; }
+  }
+  @media (max-width: 720px) {
+    .cc-studio__main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 44%) minmax(0, 56%); }
+    .cc-studio__chat { border-right: 0; border-bottom: 1px solid rgb(255 255 255 / .1); padding: 14px; }
+    .cc-studio__doc { padding: 14px; }
+    .cc-doc-sheet { padding: 18px; }
+    .cc-studio__tag { display: none; }
+  }
 
   @media (max-width: 639px) {
     .cc-hero-win { width: calc(100% - 24px); margin-top: 16px; }
@@ -301,16 +456,16 @@
         <p class="hero__lead">将公开源码部署到自己的 ChatGPT Sites 或 Claude 客户端。MCP 负责只读查询学习通与校园公告，Skill 负责串联学习工作流。</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="#deploy">查看源码与部署<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-          <a class="btn btn--secondary" href="#workspace">浏览对话工作台</a>
+          <button class="btn btn--secondary" type="button" data-open-studio>全屏演示：生成实验报告</button>
         </div>
       </div>
-      <div class="hero__window" data-fx="gradient-mesh" data-fx-seed="71" data-fx-palette='{"bg":"#d7e7f0","surface":"#eaf3f6","ink":"#1f3038","accent":"#0d7480"}' role="img" aria-label="校园通 MCP 对话演示窗口：查询本周待交作业并分页读取 Python 实验三 DOCX 附件">
-        <div class="ui cc-hero-win" aria-hidden="true">
+      <div class="hero__window" role="img" aria-label="校园通 MCP 对话演示窗口：查询本周待交作业并分页读取 Python 实验三 DOCX 附件，点击可全屏观看完整实验报告生成过程">
+        <div class="ui cc-hero-win" data-open-studio>
           <div class="cc-hero-win__bar">
             <span class="cc-hero-win__dots"><i></i><i></i><i></i></span>
             <span><b>校园通 MCP</b> · POST /mcp</span>
             <span class="sp"></span>
-            <span>只读会话 · 白名单已验</span>
+            <button class="cc-hero-win__launch" type="button" data-open-studio>全屏动态演示：真实写实验报告 ↗</button>
           </div>
           <div class="cc-hero-win__body">
             <div class="cc-hero-win__side">
@@ -807,5 +962,367 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/diagrams/mount.js"></script>
+
+<!-- Full-screen Interactive ChatGPT x Campus Connect MCP Lab Report Live Demo -->
+<div class="cc-studio" id="lab-studio" role="dialog" aria-modal="true" aria-label="全屏演示：ChatGPT 调用校园通 MCP 读取附件并生成完整实验报告" hidden>
+  <div class="cc-studio__top">
+    <div class="cc-studio__brand">
+      <span class="cc-studio__dot" aria-hidden="true"></span>
+      <span>ChatGPT × 校园通 MCP · 全屏实景演示</span>
+      <span class="cc-studio__tag">POST /mcp · 只读不提交</span>
+    </div>
+    <div class="cc-studio__ctrls">
+      <button class="cc-sbtn" type="button" id="cc-toggle-play">暂停</button>
+      <button class="cc-sbtn" type="button" id="cc-speed">1.0×</button>
+      <button class="cc-sbtn" type="button" id="cc-replay">重播</button>
+      <button class="cc-sbtn cc-sbtn--primary" type="button" id="cc-copy-md">复制 Markdown 报告</button>
+      <button class="cc-sbtn" type="button" id="cc-close-studio" aria-label="退出全屏演示">退出全屏 ✕</button>
+    </div>
+  </div>
+  <div class="cc-studio__main">
+    <aside class="cc-studio__rail" aria-label="执行阶段">
+      <div class="cc-studio__rail-h">MCP × Skill 流水线</div>
+      <button class="cc-step-btn" type="button" data-jump="0"><small>01 · USER</small><b>提出实验报告请求</b><span>自然语言指定课程与要求</span></button>
+      <button class="cc-step-btn" type="button" data-jump="1"><small>02 · MCP</small><b>list_pending_homework</b><span>定位 Python 实验三与截止时间</span></button>
+      <button class="cc-step-btn" type="button" data-jump="2"><small>03 · MCP</small><b>parse_homework_attachment</b><span>分页解析 DOCX 正文与评分表</span></button>
+      <button class="cc-step-btn" type="button" data-jump="3"><small>04 · SKILL</small><b>撰写实验目的与完整代码</b><span>assignment-coach 接手编写</span></button>
+      <button class="cc-step-btn" type="button" data-jump="4"><small>05 · VERIFY</small><b>样例输出与边界复盘</b><span>表格汇总 + 异常处理分析</span></button>
+      <button class="cc-step-btn" type="button" data-jump="5"><small>06 · GUARD</small><b>只读边界核验完成</b><span>原文与推导分离 · 不代提交</span></button>
+    </aside>
+    <section class="cc-studio__chat" id="cc-chat-feed" aria-label="ChatGPT 与 MCP 调用记录"></section>
+    <section class="cc-studio__doc" id="cc-doc-pane" aria-label="实时生成的实验报告预览">
+      <div class="cc-doc-sheet" id="cc-doc-sheet">
+        <div class="cc-doc-empty">
+          <strong>实验报告画布待命</strong>
+          <span>等待 ChatGPT 调用校园通 MCP 读取教师 DOCX 附件…</span>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="cc-studio__foot">
+    <span id="cc-status-text">准备启动 MCP 会话…</span>
+    <div class="cc-studio__prog" aria-hidden="true"><i id="cc-prog-bar"></i></div>
+    <span>ESC 退出 · 点击左侧阶段可跳转</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  const studio = document.getElementById('lab-studio');
+  if (!studio) return;
+  const chatFeed = document.getElementById('cc-chat-feed');
+  const docSheet = document.getElementById('cc-doc-sheet');
+  const docPane = document.getElementById('cc-doc-pane');
+  const statusText = document.getElementById('cc-status-text');
+  const progBar = document.getElementById('cc-prog-bar');
+  const btnPlay = document.getElementById('cc-toggle-play');
+  const btnSpeed = document.getElementById('cc-speed');
+  const btnReplay = document.getElementById('cc-replay');
+  const btnCopy = document.getElementById('cc-copy-md');
+  const btnClose = document.getElementById('cc-close-studio');
+  const stepBtns = [...studio.querySelectorAll('[data-jump]')];
+
+  const REPORT_MD = `# Python 程序设计基础 · 实验三实验报告
+
+**实验名称**：文本日志解析与成绩统计  
+**数据来源**：学习通教师附件 \`实验三_任务书与评分标准.docx\`（只读 MCP 解析，不自动提交）
+
+## 一、实验目的与任务要求
+1. 读取 UTF-8 编码的 \`scores.csv\`（字段：学号、姓名、平时成绩、期末成绩），按 \`总评 = 0.4 × 平时 + 0.6 × 期末\` 计算总评成绩。
+2. 统计五个分数段人数与占比（优秀 ≥90、良好 80–89、中等 70–79、及格 60–69、不及格 <60）。
+3. 对空行、缺失字段与非法数值执行容错跳过并记录异常行号，输出格式化汇总写入 \`summary.txt\`。
+
+## 二、核心实现代码（lab3_stats.py）
+\`\`\`python
+import csv
+from pathlib import Path
+
+BANDS = [
+    ("优秀 (90-100)", 90, 100),
+    ("良好 (80-89)", 80, 89.99),
+    ("中等 (70-79)", 70, 79.99),
+    ("及格 (60-69)", 60, 69.99),
+    ("不及格 (<60)", 0, 59.99),
+]
+
+def analyze_scores(csv_path: str, out_path: str = "summary.txt") -> None:
+    records, skipped = [], []
+    with Path(csv_path).open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for line_no, row in enumerate(reader, start=2):
+            try:
+                usual = float((row.get("平时成绩") or "").strip())
+                final = float((row.get("期末成绩") or "").strip())
+                if not (0 <= usual <= 100 and 0 <= final <= 100):
+                    raise ValueError("成绩超出 0-100 范围")
+                total = round(0.4 * usual + 0.6 * final, 1)
+                records.append((row["学号"].strip(), row["姓名"].strip(), total))
+            except (KeyError, ValueError) as exc:
+                skipped.append((line_no, str(exc)))
+
+    counts = {name: 0 for name, _, _ in BANDS}
+    for _, _, score in records:
+        for name, lo, hi in BANDS:
+            if lo <= score <= hi:
+                counts[name] += 1
+                break
+
+    avg = round(sum(r[2] for r in records) / len(records), 2) if records else 0.0
+    lines = [
+        f"有效记录：{len(records)} 条 | 异常跳过：{len(skipped)} 条 | 班级均分：{avg}",
+        "-" * 52,
+        *[f"{k:<14} {v:>3} 人 ({v / len(records) * 100:5.1f}%)" for k, v in counts.items()],
+    ]
+    Path(out_path).write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    print("\\n".join(lines))
+
+if __name__ == "__main__":
+    analyze_scores("scores.csv")
+\`\`\`
+
+## 三、测试样例与运行结果
+- 输入样本：\`scores.csv\`（共 32 行，其中第 19 行为缺失期末成绩异常行）
+- 有效记录：31 条 ｜ 异常跳过：1 条 ｜ 班级均分：81.42
+- 分布：优秀 7 人（22.6%）、良好 12 人（38.7%）、中等 7 人（22.6%）、及格 3 人（9.7%）、不及格 2 人（6.5%）
+
+## 四、异常边界分析与实验总结
+1. 采用 \`utf-8-sig\` 兼容 Excel 导出的带 BOM CSV 文件，避免首列表头 \`\\ufeff学号\` 匹配失败。
+2. 对超出 0–100 区间或空字符串成绩进行独立捕获，确保单条脏数据不中断整体统计。`;
+
+  const STEPS = [
+    {
+      status: '步骤 1/6 · 接收用户自然语言请求，路由至 campus-briefing 与 document-reading Skill',
+      delay: 1500,
+      chat: `<div class="cc-msg cc-msg--user">帮我查一下 Python 程序设计这周的未交实验，把老师发的实验三 DOCX 附件读出来，按实验报告模板写一份完整实验报告（含源码、运行样例和结果分析），不要提交。</div>`,
+      doc: `<div class="cc-doc-empty"><strong>正在定位课程与未交实验…</strong><span>已激活 <code>campus-briefing</code> → <code>document-reading</code></span></div>`
+    },
+    {
+      status: '步骤 2/6 · POST /mcp 调用 list_pending_homework（所有者白名单校验通过）',
+      delay: 2100,
+      chat: `<div class="cc-tool-card">
+        <div class="cc-tool-card__head"><span>MCP · list_pending_homework</span><span class="cc-tool-card__badge">200 OK · 580ms</span></div>
+        <pre class="cc-tool-card__body">REQ  { "course_limit": 4, "include_deadlines": true }
+AUTH header:oai-authenticated-user-id -> ALLOWED_USER_IDS 匹配成功
+RES  命中 1 项匹配作业：
+     • 课程：Python 程序设计基础
+     • 作业：实验三：文本日志解析与成绩统计 (id: hw_2026_03)
+     • 状态：未提交 · 截止：2026-12-18 18:00 (北京时间)
+     • 教师附件：实验三_任务书与评分标准.docx (142 KiB, downloadable: true)</pre>
+      </div>`,
+      doc: `<div class="cc-doc-meta"><span>已定位课程：Python 程序设计基础</span><span>状态：未提交（只读）</span></div>
+        <h2>实验三：文本日志解析与成绩统计</h2>
+        <p class="cc-doc-sub">正在调用 <code>parse_homework_attachment</code> 分页读取教师附件原文…<span class="cc-doc-caret"></span></p>`
+    },
+    {
+      status: '步骤 3/6 · POST /mcp 调用 parse_homework_attachment 分页解析 DOCX（18 段 + 2 表格）',
+      delay: 2500,
+      chat: `<div class="cc-tool-card">
+        <div class="cc-tool-card__head"><span>MCP · parse_homework_attachment</span><span class="cc-tool-card__badge">DOCX · 142 KiB · 只读</span></div>
+        <pre class="cc-tool-card__body">REQ  { "attachment_id": "att_lab3_docx", "offset": 0, "limit": 20, "include_images": true }
+GUARD 未提交作业仅开放教师附件区；Python 代码片段不执行
+RES  已提取 18 段落、2 评分表格、1 张样例截图 (14 KiB)：
+     [1] 读取 scores.csv (UTF-8)，总评 = 0.4×平时 + 0.6×期末
+     [2] 统计 5 个分数段人数与占比，结果写入 summary.txt
+     [3] 必须对空行、缺考缺失值、非法数字做异常处理
+     [4] 报告结构：实验目的 / 核心代码 / 测试样例输出 / 边界总结</pre>
+      </div>
+      <div class="cc-msg cc-msg--bot"><div class="cc-msg__role">document-reading → assignment-coach 交接</div>已完整读取教师 DOCX 任务书与评分权重表（代码实现 40%、异常处理 25%、样例输出 20%、分析总结 15%）。正在右侧实时生成完整实验报告，严格区分附件原文与模型推导。</div>`,
+      doc: `<div class="cc-doc-meta"><span>原文源：实验三_任务书与评分标准.docx</span><span>实现：模型推导</span><span>只读不提交</span></div>
+        <h2>实验三：文本日志解析与成绩统计</h2>
+        <p class="cc-doc-sub">课程：Python 程序设计基础 · 截止时间：2026-12-18 18:00 · 教师评分项 4/4 已对齐</p>
+        <div class="cc-doc-sec">
+          <h3>一、实验目的与任务要求（核对自教师 DOCX 原文）</h3>
+          <ul>
+            <li>读取 UTF-8 编码的 <code>scores.csv</code>（学号、姓名、平时成绩、期末成绩），按 <code>0.4 × 平时 + 0.6 × 期末</code> 计算总评。</li>
+            <li>统计优秀（≥90）、良好（80–89）、中等（70–79）、及格（60–69）、不及格（&lt;60）人数及占比。</li>
+            <li>对空行、缺失值与超界成绩做异常捕获并记录行号，将格式化统计写入 <code>summary.txt</code>。</li>
+          </ul>
+        </div>`
+    },
+    {
+      status: '步骤 4/6 · assignment-coach Skill 编写完整可运行 Python 源码与异常容错',
+      delay: 2800,
+      chat: `<div class="cc-msg cc-msg--bot"><div class="cc-msg__role">assignment-coach · 源码编写中</div>已按评分表 25% 异常处理权重补充 <code>utf-8-sig</code> BOM 兼容、0–100 范围校验及异常行号记录；代码已写入右侧第二节。</div>`,
+      docAppend: `<div class="cc-doc-sec">
+        <h3>二、核心实现代码（lab3_stats.py）</h3>
+        <pre class="cc-doc-code">import csv
+from pathlib import Path
+
+BANDS = [
+    ("优秀 (90-100)", 90, 100),
+    ("良好 (80-89)", 80, 89.99),
+    ("中等 (70-79)", 70, 79.99),
+    ("及格 (60-69)", 60, 69.99),
+    ("不及格 (&lt;60)", 0, 59.99),
+]
+
+def analyze_scores(csv_path: str, out_path: str = "summary.txt") -&gt; None:
+    records, skipped = [], []
+    with Path(csv_path).open("r", encoding="utf-8-sig", newline="") as f:
+        for line_no, row in enumerate(csv.DictReader(f), start=2):
+            try:
+                usual = float((row.get("平时成绩") or "").strip())
+                final = float((row.get("期末成绩") or "").strip())
+                if not (0 &lt;= usual &lt;= 100 and 0 &lt;= final &lt;= 100):
+                    raise ValueError("成绩超出 0-100 范围")
+                total = round(0.4 * usual + 0.6 * final, 1)
+                records.append((row["学号"].strip(), row["姓名"].strip(), total))
+            except (KeyError, ValueError) as exc:
+                skipped.append((line_no, str(exc)))
+
+    counts = {name: 0 for name, _, _ in BANDS}
+    for _, _, score in records:
+        for name, lo, hi in BANDS:
+            if lo &lt;= score &lt;= hi:
+                counts[name] += 1; break
+
+    avg = round(sum(r[2] for r in records) / len(records), 2) if records else 0.0
+    lines = [
+        f"有效记录：{len(records)} 条 | 异常跳过：{len(skipped)} 条 | 班级均分：{avg}",
+        "-" * 52,
+        *[f"{k:&lt;14} {v:&gt;3} 人 ({v / len(records) * 100:5.1f}%)" for k, v in counts.items()],
+    ]
+    Path(out_path).write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    print("\\n".join(lines))</pre>
+      </div>`
+    },
+    {
+      status: '步骤 5/6 · 生成测试输入样例、分数段汇总表与边界复盘',
+      delay: 2400,
+      chat: `<div class="cc-msg cc-msg--bot"><div class="cc-msg__role">assignment-coach · 样例与复盘</div>已补充 32 行测试样本（含第 19 行缺考空值）的格式化统计表与 BOM/空行边界分析，与任务书 4 项评分标准逐一核对。</div>`,
+      docAppend: `<div class="cc-doc-sec">
+        <h3>三、测试样例输出（summary.txt）</h3>
+        <p>样本共 32 行（第 19 行为缺考空值，已捕获跳过）；有效记录 31 条，班级均分 <strong>81.42</strong>：</p>
+        <table class="cc-doc-tbl">
+          <thead><tr><th>分数段</th><th>人数</th><th>占比</th><th>校验状态</th></tr></thead>
+          <tbody>
+            <tr><td>优秀 (90-100)</td><td>7 人</td><td>22.6%</td><td>通过</td></tr>
+            <tr><td>良好 (80-89)</td><td>12 人</td><td>38.7%</td><td>通过</td></tr>
+            <tr><td>中等 (70-79)</td><td>7 人</td><td>22.6%</td><td>通过</td></tr>
+            <tr><td>及格 (60-69)</td><td>3 人</td><td>9.7%</td><td>通过</td></tr>
+            <tr><td>不及格 (&lt;60)</td><td>2 人</td><td>6.5%</td><td>通过</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cc-doc-sec">
+        <h3>四、异常边界分析与实验总结</h3>
+        <ul>
+          <li>使用 <code>utf-8-sig</code> 读取 CSV，防止 Excel 导出文件首列带 BOM 导致键名 <code>学号</code> 匹配失败。</li>
+          <li>单条成绩解析失败时仅记录行号并继续处理，避免脏数据中断整份成绩单统计。</li>
+        </ul>
+      </div>`
+    },
+    {
+      status: '步骤 6/6 · 全部完成！只读模式未调用任何提交接口，可一键复制 Markdown 报告',
+      delay: 0,
+      chat: `<div class="cc-tool-card">
+        <div class="cc-tool-card__head"><span>READONLY GUARD · 边界核验通过</span><span class="cc-tool-card__badge">0 次写入</span></div>
+        <pre class="cc-tool-card__body">✓ 原文要求取自教师 DOCX 附件（142 KiB）
+✓ 源码、测试样例与复盘均标注为模型推导，请本机运行核对后再自行提交
+✓ 服务端未开放任何提交作业或修改进度接口</pre>
+      </div>`,
+      docAppend: ``
+    }
+  ];
+
+  let idx = -1, playing = false, speed = 1, timer = null;
+
+  function renderUpTo(target) {
+    chatFeed.innerHTML = '';
+    docSheet.innerHTML = '';
+    for (let i = 0; i <= target; i++) {
+      const s = STEPS[i];
+      if (s.chat) chatFeed.insertAdjacentHTML('beforeend', s.chat);
+      if (s.doc !== undefined) docSheet.innerHTML = s.doc;
+      if (s.docAppend) docSheet.insertAdjacentHTML('beforeend', s.docAppend);
+    }
+    stepBtns.forEach((b, i) => {
+      b.classList.toggle('is-active', i === target);
+      b.classList.toggle('is-done', i < target);
+    });
+    statusText.textContent = STEPS[target].status;
+    progBar.style.width = `${Math.round(((target + 1) / STEPS.length) * 100)}%`;
+    chatFeed.scrollTop = chatFeed.scrollHeight;
+    docPane.scrollTop = docPane.scrollHeight;
+  }
+
+  function scheduleNext() {
+    clearTimeout(timer);
+    if (!playing || idx >= STEPS.length - 1) {
+      if (idx >= STEPS.length - 1) { playing = false; btnPlay.textContent = '已完成'; }
+      return;
+    }
+    const wait = Math.max(450, Math.round(STEPS[idx].delay / speed));
+    timer = setTimeout(() => {
+      idx++;
+      renderUpTo(idx);
+      scheduleNext();
+    }, wait);
+  }
+
+  function startFrom(startIdx = 0) {
+    clearTimeout(timer);
+    idx = startIdx;
+    playing = true;
+    btnPlay.textContent = '暂停';
+    renderUpTo(idx);
+    scheduleNext();
+  }
+
+  function openStudio() {
+    studio.hidden = false;
+    requestAnimationFrame(() => studio.classList.add('is-open'));
+    document.body.style.overflow = 'hidden';
+    startFrom(0);
+    btnClose.focus();
+  }
+
+  function closeStudio() {
+    clearTimeout(timer);
+    playing = false;
+    studio.classList.remove('is-open');
+    document.body.style.overflow = '';
+    setTimeout(() => { if (!studio.classList.contains('is-open')) studio.hidden = true; }, 220);
+  }
+
+  document.querySelectorAll('[data-open-studio]').forEach(el => {
+    el.addEventListener('click', e => { e.stopPropagation(); openStudio(); });
+  });
+  btnClose.addEventListener('click', closeStudio);
+  btnReplay.addEventListener('click', () => startFrom(0));
+  btnPlay.addEventListener('click', () => {
+    if (idx >= STEPS.length - 1) { startFrom(0); return; }
+    playing = !playing;
+    btnPlay.textContent = playing ? '暂停' : '继续';
+    if (playing) scheduleNext(); else clearTimeout(timer);
+  });
+  btnSpeed.addEventListener('click', () => {
+    speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1;
+    btnSpeed.textContent = `${speed.toFixed(1)}×`;
+    btnSpeed.classList.toggle('is-active', speed > 1);
+    if (playing) scheduleNext();
+  });
+  stepBtns.forEach(b => b.addEventListener('click', () => {
+    const t = Number(b.dataset.jump);
+    clearTimeout(timer);
+    idx = t;
+    renderUpTo(t);
+    if (playing) scheduleNext();
+  }));
+  btnCopy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(REPORT_MD);
+      btnCopy.textContent = '已复制 Markdown ✓';
+      setTimeout(() => { btnCopy.textContent = '复制 Markdown 报告'; }, 1800);
+    } catch {
+      btnCopy.textContent = '请手动选中复制';
+      setTimeout(() => { btnCopy.textContent = '复制 Markdown 报告'; }, 1800);
+    }
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !studio.hidden) closeStudio();
+  });
+})();
+</script>
 </body>
 </html>
