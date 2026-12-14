@@ -66,11 +66,11 @@ export type ThemeColors = {
 
 export type FilterState = {
 	tiers: Record<GraphTier, boolean>;
-	/** 选中的分类节点 id；空集视为全选 */
+	/** 选中的分类节点 id；空集表示不显示任何分类 */
 	categories: Set<string>;
 	query: string;
+	tag: string;
 	minPosts: number;
-	showCooccurrence: boolean;
 	particles: boolean;
 };
 

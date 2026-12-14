@@ -428,6 +428,7 @@ enum I18nKey {
 	kgTierPost = "kgTierPost",
 	kgTierHeading = "kgTierHeading",
 	kgSearch = "kgSearch",
+	kgAllTags = "kgAllTags",
 	kgMinPosts = "kgMinPosts",
 	kgShowCooccurrence = "kgShowCooccurrence",
 	kgParticles = "kgParticles",

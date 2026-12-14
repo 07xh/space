@@ -435,9 +435,8 @@ export const ru: Translation = {
 	// ===== 页面级描述 =====
 	[Key.archiveDescription]:
 		"Просматривайте все статьи по дате публикации, используйте категории, теги и фильтры для поиска тем и возвращайтесь к истории материалов сайта.",
-	[Key.tagGraphPageTitle]: "Граф тегов",
-	[Key.tagGraphPageDescription]:
-		"Изучайте статьи сайта через граф категорий и тегов, находите интересующие темы, связанные материалы и удобные пути для дальнейшего чтения.",
+	[Key.tagGraphPageTitle]: "Граф связей статей",
+	[Key.tagGraphPageDescription]: "Статьи сгруппированы по категориям; связи серий следуют заданному порядку. Теги используются только для фильтрации.",
 	[Key.categoryExplorerTitle]: "Категории и теги",
 	[Key.categoryExplorerViewPosts]: "Все статьи",
 	[Key.categoryExplorerAria]: "Обзор категорий и тегов",
@@ -596,11 +595,10 @@ export const ru: Translation = {
 	[Key.gbMoreTools]: "Больше действий",
 	[Key.gbCollapseInput]: "Свернуть поле ввода",
 
-	[Key.tagGraphAccessible]:
-		"Граф связей тегов: {tags} тегов и {links} связей. Выберите тег стрелками, откройте клавишей Enter.",
-	[Key.tagGraphEmpty]: "Связей тегов пока нет",
-	[Key.tagGraphPreparing]: "Подготовка графа…",
-	[Key.tagGraphFailed]: "Не удалось загрузить граф",
+	[Key.tagGraphAccessible]: "Граф статей: {posts} статей в {categories} категориях. Выберите узел стрелками и нажмите Enter, чтобы открыть.",
+	[Key.tagGraphEmpty]: "Нет опубликованных статей для отображения",
+	[Key.tagGraphPreparing]: "Подготовка связей статей…",
+	[Key.tagGraphFailed]: "Не удалось загрузить граф связей статей",
 	[Key.kgDetailTitle]: "Сведения об узле",
 	[Key.kgSectionsCount]: "{count} разделов",
 	[Key.kgPanelTitle]: "Управление графом",
@@ -611,14 +609,15 @@ export const ru: Translation = {
 	[Key.kgTierPost]: "Статьи",
 	[Key.kgTierHeading]: "Заголовки",
 	[Key.kgSearch]: "Поиск узлов…",
+	[Key.kgAllTags]: "Все теги",
 	[Key.kgMinPosts]: "Минимум статей",
 	[Key.kgShowCooccurrence]: "Связи совстречаемости тегов",
 	[Key.kgParticles]: "Движущиеся частицы",
 	[Key.kgPlay]: "Воспроизвести",
 	[Key.kgPause]: "Пауза",
 	[Key.kgResetView]: "Сбросить вид",
-	[Key.kgLayoutMindmap]: "Переключить на минд-карту",
-	[Key.kgLayoutForce]: "Переключить на силовой граф",
+	[Key.kgLayoutMindmap]: "Переключить на кластерную раскладку по категориям",
+	[Key.kgLayoutForce]: "Переключить на свободную силовую раскладку",
 	[Key.postNavBack]: "Назад",
 	[Key.archiveMotto]:
 		"Время не оборачивается, но все пройденные дороги оставляет здесь.",

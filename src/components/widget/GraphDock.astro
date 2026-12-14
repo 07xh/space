@@ -9,32 +9,20 @@ interface Props {
 
 const { meta } = Astro.props;
 
-// 层级开关：标题层默认关 —— 179 个节点一上来就铺开会糊成一片
+// 只保留分类与文章两种核心节点；标签改为筛选条件。
 const tiers = [
-	{
-		key: "category",
-		label: i18n(I18nKey.kgTierCategory),
-		count: meta.counts.category,
-		on: true,
-	},
-	{
-		key: "tag",
-		label: i18n(I18nKey.kgTierTag),
-		count: meta.counts.tag,
-		on: true,
-	},
-	{
-		key: "post",
-		label: i18n(I18nKey.kgTierPost),
-		count: meta.counts.post,
-		on: true,
-	},
-	{
-		key: "heading",
-		label: i18n(I18nKey.kgTierHeading),
-		count: meta.counts.heading,
-		on: false,
-	},
+  {
+    key: "category",
+    label: i18n(I18nKey.kgTierCategory),
+    count: meta.counts.category,
+    on: true,
+  },
+  {
+    key: "post",
+    label: i18n(I18nKey.kgTierPost),
+    count: meta.counts.post,
+    on: true,
+  },
 ];
 
 const maxPosts = Math.max(1, ...meta.categories.map((c) => c.postCount));
@@ -45,7 +33,7 @@ const statsTemplate = i18n(I18nKey.kgStats);
     两者是兄弟而非嵌套：弹窗嵌进竖条会变成 flex item，还得跟 overflow 搏斗；
     仓库既有做法是独立定位元素 + JS 量测（见 navbar-dropdown-controller.ts:78）。
 
-    高频动作（布局切换、共现连线、流动粒子、播放）直接摊成按钮，低频的
+    高频动作（布局切换、视图重置、流动粒子、播放）直接摊成按钮，低频的
     搜索与勾选收进弹窗。aria-pressed 初值必须和 scene.ts 的 defaultFilters()
     对齐，否则按钮点亮态和画布实际状态会反着。
 
@@ -53,80 +41,36 @@ const statsTemplate = i18n(I18nKey.kgStats);
     写内联样式，这里只给静态结构。控件全部构建期渲染，交互只切属性，
     零 DOM 创建 —— 与原面板一致 */}
 <nav class="kg-dock" data-kg-dock aria-label={i18n(I18nKey.kgPanelTitle)}>
-  <button
-    type="button"
-    class="kg-dock__btn"
-    data-kg-action="toggle-popover"
-    data-kg-popover-trigger
-    aria-expanded="false"
-    aria-controls="kg-filter-popover"
-    data-tooltip={i18n(I18nKey.kgSectionFilters)}
-    aria-label={i18n(I18nKey.kgSectionFilters)}
-  >
-    {/* 漏斗：原来那三条递减横线太容易被读成「列表」，筛选语义不直给 */}
+  <button type="button" class="kg-dock__btn" data-kg-action="toggle-popover"
+    data-kg-popover-trigger aria-expanded="false" aria-controls="kg-filter-popover"
+    data-tooltip={i18n(I18nKey.kgSectionFilters)} aria-label={i18n(I18nKey.kgSectionFilters)}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 5.5h16l-6.2 7.3v5.4l-3.6 2.1v-7.5z" />
       </g>
     </svg>
   </button>
-  <button
-    type="button"
-    class="kg-dock__btn"
-    data-kg-action="toggle-layout"
-    aria-pressed="false"
-    data-tooltip={i18n(I18nKey.kgLayoutMindmap)}
-    aria-label={i18n(I18nKey.kgLayoutMindmap)}
-  >
-    {/* 一颗按钮两态换图：力导向下显示脑图图标（切过去），脑图下反过来。
-        切换由 graph-dock.css 的 [aria-pressed="true"] 规则负责，JS 只写状态 */}
+  <button type="button" class="kg-dock__btn" data-kg-action="toggle-layout"
+    aria-pressed="false" data-tooltip={i18n(I18nKey.kgLayoutMindmap)}
+    aria-label={i18n(I18nKey.kgLayoutMindmap)}>
     <svg class="kg-dock__icon kg-dock__icon--mindmap" viewBox="0 0 24 24" aria-hidden="true">
       <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
         <path d="M7 12h3.2M10.2 12c2.7 0 2.5-7 6.1-7M10.2 12c2.7 0 2.5 7 6.1 7M10.2 12h6.1" />
-        <circle cx="5" cy="12" r="1.9" />
-        <circle cx="18.3" cy="5" r="1.9" />
-        <circle cx="18.3" cy="12" r="1.9" />
-        <circle cx="18.3" cy="19" r="1.9" />
+        <circle cx="5" cy="12" r="1.9" /><circle cx="18.3" cy="5" r="1.9" />
+        <circle cx="18.3" cy="12" r="1.9" /><circle cx="18.3" cy="19" r="1.9" />
       </g>
     </svg>
     <svg class="kg-dock__icon kg-dock__icon--force" viewBox="0 0 24 24" aria-hidden="true">
       <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
         <path d="M12 12 6 6.8M12 12l7 2.6M12 12l-3 6.8" />
-        <circle cx="12" cy="12" r="2.2" />
-        <circle cx="6" cy="6.8" r="1.6" />
-        <circle cx="19" cy="14.6" r="1.6" />
-        <circle cx="9" cy="18.8" r="1.6" />
+        <circle cx="12" cy="12" r="2.2" /><circle cx="6" cy="6.8" r="1.6" />
+        <circle cx="19" cy="14.6" r="1.6" /><circle cx="9" cy="18.8" r="1.6" />
       </g>
     </svg>
   </button>
-  <button
-    type="button"
-    class="kg-dock__btn"
-    data-kg-action="reset-view"
-    data-tooltip={i18n(I18nKey.kgResetView)}
-    aria-label={i18n(I18nKey.kgResetView)}
-  >
+  <button type="button" class="kg-dock__btn" data-kg-action="reset-view"
+    data-tooltip={i18n(I18nKey.kgResetView)} aria-label={i18n(I18nKey.kgResetView)}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
-  </button>
-  <button
-    type="button"
-    class="kg-dock__btn"
-    data-kg-action="toggle-cooccurrence"
-    aria-pressed="false"
-    data-tooltip={i18n(I18nKey.kgShowCooccurrence)}
-    aria-label={i18n(I18nKey.kgShowCooccurrence)}
-  >
-    {/* 三个标签节点两两连成一个闭环 —— 这个开关加的就是 tag-tag 边，
-        图标直接画它打开后画布上多出来的那种东西。线段端点按节点半径外扩留了
-        间隙，不会戳进圆里 */}
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-        <path d="M8.5 7h7M7.02 9.58l3.46 5.84M16.98 9.58l-3.46 5.84" />
-        <circle cx="5.5" cy="7" r="2.4" />
-        <circle cx="18.5" cy="7" r="2.4" />
-        <circle cx="12" cy="18" r="2.4" />
-      </g>
-    </svg>
   </button>
   <button
     type="button"
@@ -182,6 +126,14 @@ const statsTemplate = i18n(I18nKey.kgStats);
       <div class="graph-panel__fields">
         <label class="graph-panel__search">
           <input type="search" data-kg-filter="query" placeholder={i18n(I18nKey.kgSearch)} />
+        </label>
+        <label class="graph-panel__search">
+          <select data-kg-filter="tag" aria-label={i18n(I18nKey.tags)}>
+            <option value="">{i18n(I18nKey.kgAllTags)}</option>
+            {meta.tags.map((tag) => (
+              <option value={tag.name}>{tag.name} ({tag.count})</option>
+            ))}
+          </select>
         </label>
         {/* 最少文章数紧跟搜索：两者都是「缩小范围」，层级勾选是「选哪些层」 */}
         <label class="graph-panel__range">

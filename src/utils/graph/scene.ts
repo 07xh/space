@@ -27,9 +27,9 @@ export const TIER_ALPHA: Record<GraphTier, number> = {
 
 /** 层级径向半径系数（× R），分类在内、标题在外 */
 export const TIER_RING: Record<GraphTier, number> = {
-	category: 0.1,
+	category: 0.22,
 	tag: 0.34,
-	post: 0.6,
+	post: 0.62,
 	heading: 0.92,
 };
 
@@ -234,11 +234,11 @@ export function nodeColor(node: SceneNode, theme: ThemeColors): string {
 
 export function defaultFilters(scene: Scene): FilterState {
 	return {
-		tiers: { category: true, tag: true, post: true, heading: false },
+		tiers: { category: true, tag: false, post: true, heading: false },
 		categories: new Set(scene.categoryIds),
 		query: "",
+		tag: "",
 		minPosts: 1,
-		showCooccurrence: false,
 		particles: true,
 	};
 }
@@ -250,61 +250,71 @@ export function defaultFilters(scene: Scene): FilterState {
  * 没有这条，关掉「文章」层会留下 179 个孤立标题节点变成噪点。
  * 自顶向下一次 BFS，243 节点开销可忽略。
  */
+/**
+ * Filters operate on article metadata, not on synthetic tag nodes.
+ * Empty category selection retains the existing "show all" behavior.
+ */
 export function applyFilters(scene: Scene, state: FilterState): void {
-	const query = state.query.trim().toLowerCase();
-	const order: GraphTier[] = ["category", "tag", "post", "heading"];
+  const query = state.query.trim().toLowerCase();
+  const selectedCategories = state.categories;
+  const eligibleCategories = new Set(
+    scene.byTier.category
+      .filter(
+        (node) =>
+          selectedCategories.has(node.data.id) &&
+          node.data.value >= state.minPosts,
+      )
+      .map((node) => node.data.id),
+  );
 
-	for (const tier of order) {
-		for (const node of scene.byTier[tier]) {
-			let pass = state.tiers[tier];
+  for (const post of scene.byTier.post) {
+    const tags = post.data.tags ?? [];
+    const searchText = [
+      post.data.name,
+      post.data.description,
+      post.data.series,
+      ...tags,
+    ]
+      .join(" ")
+      .toLowerCase();
+    post.matched = query.length > 0 && searchText.includes(query);
+    post.filtered =
+      state.tiers.post &&
+      eligibleCategories.has(post.data.categoryId) &&
+      (!state.tag || tags.includes(state.tag));
+  }
 
-			if (pass && state.categories.size > 0) {
-				pass = state.categories.has(node.data.categoryId);
-			}
-			// 最少文章数只约束有「文章数」语义的两层
-			if (pass && (tier === "category" || tier === "tag")) {
-				pass = node.data.value >= state.minPosts;
-			}
-			if (pass && tier !== "category") {
-				let hasParent = false;
-				for (const parentId of node.parents) {
-					const parent = scene.nodeMap.get(parentId);
-					if (parent?.filtered) {
-						hasParent = true;
-						break;
-					}
-				}
-				// 上层整层被关掉时不连坐（否则关掉标签层会连带清空文章层）
-				const parentTierOn = order
-					.slice(0, TIER_DEPTH[tier])
-					.some((upper) => state.tiers[upper]);
-				pass = node.parents.size === 0 || hasParent || !parentTierOn;
-			}
+  for (const category of scene.byTier.category) {
+    const hasVisiblePosts =
+      !state.tiers.post ||
+      scene.byTier.post.some(
+        (post) => post.filtered && post.data.categoryId === category.data.id,
+      );
+    category.matched =
+      query.length > 0 && category.data.name.toLowerCase().includes(query);
+    category.filtered =
+      state.tiers.category &&
+      eligibleCategories.has(category.data.id) &&
+      hasVisiblePosts;
+  }
 
-			node.filtered = pass;
-			node.matched =
-				query.length > 0 && node.data.name.toLowerCase().includes(query);
-		}
-	}
+  // Any future/legacy non-content tiers remain safely hidden.
+  for (const tier of ["tag", "heading"] as const) {
+    for (const node of scene.byTier[tier]) node.filtered = false;
+  }
 
-	for (const link of scene.links) {
-		// forceLink 初始化会把 source/target 就地替换成节点对象，
-		// 两种形态都要能解析，否则二次筛选时查无节点、所有边被判为不可见
-		const source =
-			typeof link.source === "string"
-				? scene.nodeMap.get(link.source)
-				: link.source;
-		const target =
-			typeof link.target === "string"
-				? scene.nodeMap.get(link.target)
-				: link.target;
-		const kindOn = link.kind === "tag-tag" ? state.showCooccurrence : true;
-		const next = Boolean(kindOn && source?.filtered && target?.filtered);
-		if (next === link.visible) continue;
-		// 记下这条边「变成可见」的时刻，连线描绘拿它跟两端的揭示时间一起算。
-		// 只靠两端的 revealedAt 会漏：改一次筛选让一条两端早就齐备的边重新可见，
-		// 那两个时间戳还是几秒前的，grow 一算就是 1，整张网跳过动效直接画完
-		link.shownAt = next ? performance.now() : 0;
-		link.visible = next;
-	}
+  for (const link of scene.links) {
+    const source =
+      typeof link.source === "string"
+        ? scene.nodeMap.get(link.source)
+        : link.source;
+    const target =
+      typeof link.target === "string"
+        ? scene.nodeMap.get(link.target)
+        : link.target;
+    const next = Boolean(source?.filtered && target?.filtered);
+    if (next === link.visible) continue;
+    link.shownAt = next ? performance.now() : 0;
+    link.visible = next;
+  }
 }

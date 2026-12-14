@@ -11,8 +11,8 @@ interface Props {
 const { meta } = Astro.props;
 
 const accessibleLabel = i18n(I18nKey.tagGraphAccessible)
-	.replace("{tags}", String(meta.counts.tag))
-	.replace("{links}", String(meta.counts.post));
+	.replace("{posts}", String(meta.counts.post))
+	.replace("{categories}", String(meta.counts.category));
 
 // 控制器是纯 util，不该 import i18n；文案由组件侧注入
 const strings = {
@@ -33,11 +33,9 @@ const strings = {
 	forceLayout: i18n(I18nKey.kgLayoutForce),
 };
 
-// 详情面板的分组渲染顺序：标签 → 文档 → 小标题（与控制器 groups 的产出顺序一致）
+// 详情面板列出真实系列关联文章；标签与系列作为文章元数据展示。
 const detailGroups = [
-	{ tier: "tag", label: i18n(I18nKey.kgTierTag) },
 	{ tier: "post", label: i18n(I18nKey.kgTierPost) },
-	{ tier: "heading", label: i18n(I18nKey.kgTierHeading) },
 ] as const;
 ---
 
@@ -97,6 +95,7 @@ const detailGroups = [
       </header>
     </div>
     <div class="graph-detail__body">
+      <p class="graph-detail__meta" data-kg-detail-meta hidden></p>
       {detailGroups.map((group) => (
         <section
           class="graph-accordion graph-detail__section"
@@ -228,6 +227,8 @@ const detailGroups = [
         ctrl.patchFilters({ categories });
       } else if (d.kgFilter === "query") {
         ctrl.patchFilters({ query: el.value ?? "" });
+      } else if (d.kgFilter === "tag") {
+        ctrl.patchFilters({ tag: el.value ?? "" });
       } else if (d.kgFilter === "minPosts") {
         if (el instanceof HTMLInputElement) syncRangeFill(el);
         ctrl.patchFilters({ minPosts: Number(el.value) });
@@ -255,12 +256,7 @@ const detailGroups = [
       else if (action === "reset-view") ctrl.resetView();
       else if (action === "deselect") ctrl.select(null);
       else if (action === "toggle-layout") ctrl.toggleLayout();
-      // dock 上的两个开关是「一颗按钮一个态」，状态就记在 aria-pressed 上
-      else if (action === "toggle-cooccurrence") {
-        const next = target.getAttribute("aria-pressed") !== "true";
-        target.setAttribute("aria-pressed", String(next));
-        ctrl.patchFilters({ showCooccurrence: next });
-      } else if (action === "toggle-particles") {
+      else if (action === "toggle-particles") {
         const next = target.getAttribute("aria-pressed") !== "true";
         target.setAttribute("aria-pressed", String(next));
         ctrl.patchFilters({ particles: next });
@@ -305,6 +301,15 @@ const detailGroups = [
       if (name) name.textContent = detail.node.name;
       if (tier) tier.textContent = strings.tier[detail.node.tier];
       if (link) link.href = detail.node.url;
+      const meta = panel.querySelector<HTMLElement>("[data-kg-detail-meta]");
+      if (meta) {
+        const parts = [
+          detail.node.series ? `系列：${detail.node.series}` : "",
+          detail.node.tags?.length ? `标签：${detail.node.tags.join("、")}` : "",
+        ].filter(Boolean);
+        meta.textContent = parts.join(" · ");
+        meta.hidden = parts.length === 0;
+      }
       for (const section of panel.querySelectorAll<HTMLElement>(
         "[data-kg-detail-group]",
       )) {

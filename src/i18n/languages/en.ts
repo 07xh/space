@@ -433,9 +433,8 @@ export const en: Translation = {
 	// ===== 页面级描述 =====
 	[Key.archiveDescription]:
 		"Browse every post by publication date, then use categories, tags, and filters to locate topics quickly and revisit the site's writing history.",
-	[Key.tagGraphPageTitle]: "Tag Graph",
-	[Key.tagGraphPageDescription]:
-		"Browse this site's posts through categories, tags, and their relationship graph to discover topics of interest and find related articles quickly.",
+	[Key.tagGraphPageTitle]: "Article Relationship Graph",
+	[Key.tagGraphPageDescription]: "Explore articles grouped by category. Series links follow their authored order; tags are filters, not graph nodes.",
 	[Key.categoryExplorerTitle]: "Categories & Tags",
 	[Key.categoryExplorerViewPosts]: "Browse posts",
 	[Key.categoryExplorerAria]: "Category and tag browser",
@@ -590,11 +589,10 @@ export const en: Translation = {
 	[Key.gbMoreTools]: "More options",
 	[Key.gbCollapseInput]: "Collapse input",
 
-	[Key.tagGraphAccessible]:
-		"Tag relation graph, {tags} tags and {links} links in total. Use arrow keys to select a tag, Enter to open.",
-	[Key.tagGraphEmpty]: "No tag relations yet",
-	[Key.tagGraphPreparing]: "Preparing the graph…",
-	[Key.tagGraphFailed]: "Failed to load the graph",
+	[Key.tagGraphAccessible]: "Article relationship graph with {posts} posts across {categories} categories. Use arrow keys to select a node and Enter to open it.",
+	[Key.tagGraphEmpty]: "No published articles to display",
+	[Key.tagGraphPreparing]: "Preparing article relationships…",
+	[Key.tagGraphFailed]: "Failed to load the article relationship graph",
 	[Key.kgDetailTitle]: "Node details",
 	[Key.kgSectionsCount]: "{count} sections",
 	[Key.kgPanelTitle]: "Graph Controls",
@@ -605,14 +603,15 @@ export const en: Translation = {
 	[Key.kgTierPost]: "Posts",
 	[Key.kgTierHeading]: "Headings",
 	[Key.kgSearch]: "Search nodes…",
+	[Key.kgAllTags]: "All tags",
 	[Key.kgMinPosts]: "Min. posts",
 	[Key.kgShowCooccurrence]: "Tag co-occurrence links",
 	[Key.kgParticles]: "Flowing particles",
 	[Key.kgPlay]: "Play",
 	[Key.kgPause]: "Pause",
 	[Key.kgResetView]: "Reset view",
-	[Key.kgLayoutMindmap]: "Switch to mind map layout",
-	[Key.kgLayoutForce]: "Switch to force layout",
+	[Key.kgLayoutMindmap]: "Switch to category-cluster layout",
+	[Key.kgLayoutForce]: "Switch to free-force layout",
 	[Key.postNavBack]: "Back",
 	[Key.archiveMotto]:
 		"Time never turns back, yet it leaves every road it walked right here.",

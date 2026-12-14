@@ -38,7 +38,7 @@ const MINDMAP_LINE_START = 320;
 /** 每一波连线的时长（共三波：分类-标签 → 标签-文章 → 文章-标题） */
 const MINDMAP_LINE_PHASE_MS = 420;
 /** 节点滑入的层序，与 stagger 对应 */
-const MINDMAP_TIER_ORDER: GraphTier[] = ["category", "tag", "post", "heading"];
+const MINDMAP_TIER_ORDER: GraphTier[] = ["category", "post"];
 
 /**
  * 详情面板的下钻数据：按选中节点的层级给出相邻层列表。
@@ -50,67 +50,27 @@ const MINDMAP_TIER_ORDER: GraphTier[] = ["category", "tag", "post", "heading"];
  * category-post 直连边，按边收集会漏。
  */
 function buildSelectionDetail(scene: Scene, node: SceneNode): KGSelection {
-	const childTier = (tier: SceneNode["tier"]): SceneNode[] =>
-		scene.byTier[tier].filter((child) => node.children.has(child.data.id));
-	const toGroup = (
-		tier: SceneNode["tier"],
-		items: SceneNode[],
-	): KGSelectionGroup[] =>
-		items.length > 0 ? [{ tier, items: items.map((item) => item.data) }] : [];
-
-	const groups: KGSelectionGroup[] = [];
-	if (node.tier === "category") {
-		groups.push(...toGroup("tag", childTier("tag")));
-		groups.push(
-			...toGroup(
-				"post",
-				scene.byTier.post.filter(
-					(post) => post.data.categoryId === node.data.id,
-				),
-			),
-		);
-	} else if (node.tier === "tag") {
-		const posts = childTier("post");
-		const postIds = new Set(posts.map((post) => post.data.postId));
-		groups.push(...toGroup("post", posts));
-		groups.push(
-			...toGroup(
-				"heading",
-				scene.byTier.heading.filter(
-					(heading) =>
-						heading.data.postId !== undefined &&
-						postIds.has(heading.data.postId),
-				),
-			),
-		);
-	} else if (node.tier === "post") {
-		groups.push(
-			...toGroup(
-				"heading",
-				scene.byTier.heading.filter(
-					(heading) => heading.data.postId === node.data.postId,
-				),
-			),
-		);
-	} else {
-		const posts = scene.byTier.post.filter(
-			(post) => post.data.postId === node.data.postId,
-		);
-		const postIds = new Set(posts.map((post) => post.data.postId));
-		groups.push(...toGroup("post", posts));
-		groups.push(
-			...toGroup(
-				"heading",
-				scene.byTier.heading.filter(
-					(heading) =>
-						heading.data.postId !== undefined &&
-						postIds.has(heading.data.postId),
-				),
-			),
-		);
-	}
-
-	return { node: node.data, groups };
+  let related: SceneNode[] = [];
+  if (node.tier === "category") {
+    related = scene.byTier.post.filter(
+      (post) => post.data.categoryId === node.data.id,
+    );
+  } else if (node.tier === "post") {
+    related = scene.byTier.post.filter(
+      (post) =>
+        post.data.id !== node.data.id && node.neighbors.has(post.data.id),
+    );
+  }
+  related.sort(
+    (a, b) =>
+      b.data.publishedAt - a.data.publishedAt ||
+      a.data.name.localeCompare(b.data.name),
+  );
+  const groups: KGSelectionGroup[] =
+    related.length > 0
+      ? [{ tier: "post", items: related.map((post) => post.data) }]
+      : [];
+  return { node: node.data, groups };
 }
 
 export function mountKnowledgeGraph(
@@ -408,10 +368,8 @@ export function mountKnowledgeGraph(
 	const showTooltip = (node: SceneNode, local: Point): void => {
 		tipTitle.textContent = node.data.name;
 		const parts = [strings.tier[node.tier]];
-		if (node.tier === "category" || node.tier === "tag") {
+		if (node.tier === "category") {
 			parts.push(strings.posts.replace("{count}", String(node.data.value)));
-		} else if (node.tier === "post" && node.data.value > 0) {
-			parts.push(strings.sections.replace("{count}", String(node.data.value)));
 		}
 		parts.push(
 			strings.relations.replace("{count}", String(node.neighbors.size)),
@@ -649,7 +607,11 @@ export function mountKnowledgeGraph(
 		const prevH = scene.height;
 		renderer.measure();
 		if (prevW !== scene.width || prevH !== scene.height) {
-			simulation.resize();
+			if (scene.mode === "mindmap") {
+				relayoutMindmap(false);
+			} else {
+				simulation.resize();
+			}
 			treeStale = true;
 		}
 		requestDraw();

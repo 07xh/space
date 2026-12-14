@@ -434,9 +434,8 @@ export const ja: Translation = {
 	// ===== 页面级描述 =====
 	[Key.archiveDescription]:
 		"公開日時順にすべての記事を閲覧し、カテゴリ、タグ、絞り込みで必要なテーマを探せます。これまでの執筆記録も振り返れます。",
-	[Key.tagGraphPageTitle]: "タググラフ",
-	[Key.tagGraphPageDescription]:
-		"カテゴリ、タグ、関係グラフからこのサイトの記事をたどり、関心のあるテーマと関連する記事をすばやく見つけられます。",
+	[Key.tagGraphPageTitle]: "記事関係グラフ",
+	[Key.tagGraphPageDescription]: "カテゴリごとに記事をまとめ、シリーズの明示された順序で記事を接続します。タグは絞り込みにのみ使用します。",
 	[Key.categoryExplorerTitle]: "カテゴリとタグ",
 	[Key.categoryExplorerViewPosts]: "記事を見る",
 	[Key.categoryExplorerAria]: "カテゴリとタグのブラウザ",
@@ -601,11 +600,10 @@ export const ja: Translation = {
 	[Key.gbMoreTools]: "その他の機能",
 	[Key.gbCollapseInput]: "入力欄を折りたたむ",
 
-	[Key.tagGraphAccessible]:
-		"タグ関係グラフ、タグ {tags} 個・関連 {links} 件。方向キーでタグを選択し、Enter で開きます。",
-	[Key.tagGraphEmpty]: "タグ関係はまだありません",
-	[Key.tagGraphPreparing]: "グラフを準備中…",
-	[Key.tagGraphFailed]: "グラフの読み込みに失敗しました",
+	[Key.tagGraphAccessible]: "記事 {posts} 件、カテゴリ {categories} 件の関係グラフ。矢印キーでノードを選択し、Enter で開きます。",
+	[Key.tagGraphEmpty]: "表示できる公開記事はありません",
+	[Key.tagGraphPreparing]: "記事の関係を準備中…",
+	[Key.tagGraphFailed]: "記事関係グラフの読み込みに失敗しました",
 	[Key.kgDetailTitle]: "ノード詳細",
 	[Key.kgSectionsCount]: "{count} セクション",
 	[Key.kgPanelTitle]: "グラフ設定",
@@ -616,14 +614,15 @@ export const ja: Translation = {
 	[Key.kgTierPost]: "記事",
 	[Key.kgTierHeading]: "見出し",
 	[Key.kgSearch]: "ノードを検索…",
+	[Key.kgAllTags]: "すべてのタグ",
 	[Key.kgMinPosts]: "最小記事数",
 	[Key.kgShowCooccurrence]: "タグ共起リンク",
 	[Key.kgParticles]: "流動パーティクル",
 	[Key.kgPlay]: "再生",
 	[Key.kgPause]: "一時停止",
 	[Key.kgResetView]: "ビューをリセット",
-	[Key.kgLayoutMindmap]: "マインドマップ表示に切替",
-	[Key.kgLayoutForce]: "フォースレイアウトに切替",
+	[Key.kgLayoutMindmap]: "カテゴリクラスターレイアウトに切り替え",
+	[Key.kgLayoutForce]: "自由な力学レイアウトに切り替え",
 	[Key.postNavBack]: "戻る",
 	[Key.archiveMotto]:
 		"時は振り返らない。それでも歩いた道は、すべてここに残している。",

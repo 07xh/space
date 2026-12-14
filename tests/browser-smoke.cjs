@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const base = process.env.SPACE_PREVIEW_URL || "http://127.0.0.1:4321";
 const widths = [{name:"desktop",w:1440,h:900},{name:"tablet",w:820,h:1180},{name:"mobile",w:390,h:844}];
-const paths = ["/","/projects/","/projects/studyflow/","/projects/campus-connect/","/dynamic/","/list/","/posts/","/tags/","/archive/","/about/"];
+const paths = ["/","/projects/","/projects/studyflow/","/projects/campus-connect/","/categories/","/dynamic/","/list/","/posts/","/tags/","/archive/","/about/"];
 const output="artifacts/ui-smoke";
 fs.mkdirSync(output,{recursive:true});
 async function checkHeroAutoplay(browser){
@@ -172,6 +172,40 @@ async function main(){
       await page.keyboard.press("Escape");
      }
     }
+    if(path==="/categories/"){
+     await page.waitForFunction(
+      ()=>document.querySelector("[data-kg-surface]")?.dataset.state==="ready",
+      null,
+      {timeout:20000}
+     );
+     const graph=await page.evaluate(async()=>{
+      const response=await fetch("/api/knowledge-graph.json");
+      if(!response.ok) throw new Error("graph data endpoint returned "+response.status);
+      return response.json();
+     });
+     assert(graph.nodes.length>0,"article graph must contain nodes");
+     assert(graph.nodes.every(node=>node.tier==="category"||node.tier==="post"),"tag and heading stacks must not be graph nodes");
+     assert.equal(graph.meta.counts.tag,0,"tag count must not represent graph nodes");
+     assert.equal(graph.meta.counts.heading,0,"heading count must not represent graph nodes");
+     assert(graph.meta.tags.length>0,"tags must remain available as filter metadata");
+     assert(graph.links.every(link=>link.kind==="category-post"||link.kind==="series-post"),"only category membership and authored series edges are allowed");
+     const canvas=page.locator("[data-kg-canvas]");
+     const canvasBox=await canvas.boundingBox();
+     assert(canvasBox&&canvasBox.width>0&&canvasBox.height>0,"graph canvas must be visible");
+     await page.locator('[data-kg-action="toggle-popover"]').click();
+     const tagFilter=page.locator('[data-kg-filter="tag"]');
+     await tagFilter.waitFor({state:"visible",timeout:5000});
+     if(graph.meta.tags.length>0){
+      await tagFilter.selectOption(graph.meta.tags[0].name);
+     }
+     const layout=page.locator('[data-kg-action="toggle-layout"]');
+     await layout.click();
+     await page.waitForFunction(()=>document.querySelector('[data-kg-action="toggle-layout"]')?.getAttribute("aria-pressed")==="true",null,{timeout:5000});
+     await page.locator('[data-kg-action="reset-view"]').click();
+     if(device.name==="desktop"||device.name==="mobile"){
+      await page.screenshot({path:output+"/"+device.name+"-category-graph-clusters.png",fullPage:false});
+     }
+    }
     if(path==="/projects/"){
      const items = await page.locator("[data-project-card]").evaluateAll(cards => cards.map(card => card.getAttribute("href")));
      assert.deepEqual(items, ["/projects/studyflow/", "/projects/campus-connect/"], "Only the two public project cards are listed");
@@ -209,7 +243,7 @@ async function main(){
     const overflow=await page.evaluate(()=>Math.max(
      document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth);
     assert(overflow<35,device.name+" "+path+" overflowed horizontally by "+overflow+"px");
-    if(["/","/projects/","/dynamic/"].includes(path)){
+    if(["/","/projects/","/categories/","/dynamic/"].includes(path)){
      await page.screenshot({path:output+"/"+device.name+"-"+path.replaceAll("/","-").replace(/^-+|-+$/g,"").replace(/^$/,"home")+".png",fullPage:false});
     }
     assert.equal(errors.length,0,"Browser exceptions "+device.name+" "+path+": "+errors.join(" | "));
