@@ -217,9 +217,9 @@ async function main(){
      assert.equal(layout.blinds,"none","desktop animation must be hidden on tablet portrait");
     }
     if(path==="/projects/campus-connect/"){
-     const pageText=await page.locator("body").innerText();
+     const pageText=await page.locator("body").textContent() || "";
      assert(pageText.includes("自部署"),"Campus Connect page must explain source self-hosting");
-     assert(pageText.includes("不代表所有学校都已接入"),"Campus Connect page must distinguish current adapters from general self-hosting");
+     assert(pageText.includes("并不代表已接入所有高校官网"),"Campus Connect page must distinguish current adapters from general self-hosting");
     }
     if(path==="/projects/studyflow/"||path==="/projects/campus-connect/"){
      const projectSlug=path.includes("studyflow")?"studyflow":"campus-connect";
