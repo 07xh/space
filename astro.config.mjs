@@ -28,6 +28,7 @@ import {
 	plantumlConfig,
 	siteConfig,
 } from "./src/config";
+import { publicProjects } from "./src/config/publicProjects";
 import { i18n } from "./src/i18n/translation";
 import I18nKey from "./src/i18n/i18nKey";
 import { pluginLanguageBadge } from "expressive-code-language-badge"; /* Language Badge */
@@ -184,6 +185,7 @@ export default defineConfig({
 		svelte(),
 		sitemap({
 			customPages: [
+				...publicProjects.map(project => new URL(project.href, siteConfig.site_url).toString()),
 				new URL("/llms.txt", siteConfig.site_url).toString(),
 				new URL("/wiki/index.json", siteConfig.site_url).toString(),
 			],

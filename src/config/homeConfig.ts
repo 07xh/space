@@ -1,4 +1,5 @@
 import type { HomeConfig } from "../types/config";
+import { publicProjects } from "./publicProjects";
 
 export const homeConfig: HomeConfig = {
 	// 资料卡横幅图（导航 Logo 资料卡第一层）
@@ -156,66 +157,7 @@ export const homeConfig: HomeConfig = {
 				alt: "个人空间实况画面",
 				date: "2026 / 11 / 19",
 			},
-			items: [
-				{
-					title: "校序",
-					description: "课表、任务、消息、教务与第二课堂，集中整理校园日常。",
-					image: "/project-media/promo-xiaoxu.svg",
-					alt: "校序功能全景宣传图",
-					date: "2026 / 11 / 09",
-				},
-				{
-					title: "绘序",
-					description:
-						"从题目条件到几何求解，再到逐步作图；呈现完整的解题与绘图流程。",
-					image: "/project-media/promo-draftai.svg",
-					alt: "绘序功能全景宣传图",
-					date: "2026 / 11 / 18",
-				},
-				{
-					title: "学序",
-					description:
-						"知到、雨课堂、学习通和 U 校园，统一学习入口与进度核验。",
-					image: "/project-media/promo-studyflow.svg",
-					alt: "学序功能全景宣传图",
-					date: "2026 / 11 / 17",
-				},
-				{
-					title: "词序",
-					description: "离线词库、通知复习、学习排程与备份恢复。",
-					image: "/project-media/promo-wordflow.svg",
-					alt: "词序功能全景宣传图",
-					date: "2026 / 11 / 09",
-				},
-				{
-					title: "Reqable Bridge",
-					description: "电脑会话转发、手机查看与保存，连接跨设备网络调试流程。",
-					image: "/project-media/promo-reqable-bridge.svg",
-					alt: "Reqable Bridge 功能全景宣传图",
-					date: "2026 / 11 / 12",
-				},
-				{
-					title: "知到学习助手",
-					description: "课程、章节、学习任务与进度核验，一处管理。",
-					image: "/project-media/promo-zhidao.svg",
-					alt: "知到学习助手完整功能宣传图",
-					date: "2026 / 11 / 14",
-				},
-				{
-					title: "KingoAssistant",
-					description: "课程计划、冲突预检、课程监控与结果核对。",
-					image: "/project-media/promo-kingo.svg",
-					alt: "KingoAssistant 完整功能宣传图",
-					date: "2026 / 11 / 17",
-				},
-				{
-					title: "MomoFlow",
-					description: "墨墨今日词表、通知复习、释义与记忆反馈。",
-					image: "/project-media/promo-momoflow.svg",
-					alt: "MomoFlow 完整功能宣传图",
-					date: "2026 / 11 / 18",
-				},
-			],
+			items: publicProjects,
 			standImages: [],
 		},
 	},

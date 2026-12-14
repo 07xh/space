@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const base = process.env.SPACE_PREVIEW_URL || "http://127.0.0.1:4321";
 const widths = [{name:"desktop",w:1440,h:900},{name:"tablet",w:820,h:1180},{name:"mobile",w:390,h:844}];
-const paths = ["/","/projects/","/projects/dorm-os/","/dynamic/","/list/","/posts/","/tags/","/archive/","/about/"];
+const paths = ["/","/projects/","/projects/studyflow/","/projects/campus-connect/","/dynamic/","/list/","/posts/","/tags/","/archive/","/about/"];
 const output="artifacts/ui-smoke";
 fs.mkdirSync(output,{recursive:true});
 async function checkHeroAutoplay(browser){
@@ -82,9 +82,7 @@ async function checkHeroAutoplay(browser){
   await page.waitForFunction(()=>[...document.querySelectorAll("img.home-blinds-scene__image")].every(image=>image.complete),null,{timeout:20000});
   await page.waitForFunction(()=>getComputedStyle(document.querySelector("[data-headline-window]")).visibility==="hidden"&&getComputedStyle(document.querySelector("[data-home-blinds-scene]")).visibility==="visible",null,{timeout:12000});
   const promos=await page.locator("img.home-blinds-scene__image").evaluateAll(images=>images.map(image=>image.getAttribute("src")));
-  assert.equal(promos.length,9,"homepage must retain the opening illustration plus all eight project posters");
-  assert.equal(promos[0],"/brand/xiaohuang-live-poster.webp","the original opening illustration must be retained");
-  assert(promos.slice(1).every(src=>src&&src.startsWith("/project-media/promo-")),"all eight following pictures must use project publicity posters");
+  assert.deepEqual(promos, ["/brand/xiaohuang-live-poster.webp", "/project-media/promo-studyflow.svg", "/project-media/promo-campus-connect.svg"], "homepage must show the opening artwork and only the two public projects");
   const livePhoto=page.locator("[data-scene-video]");
   assert.equal(await livePhoto.count(),1,"the original opening frame must contain its restored live video");
   assert.equal(await livePhoto.getAttribute("src"),"/brand/xiaohuang-live.webm","the opening frame must reuse the original WebM asset");
@@ -93,9 +91,9 @@ async function checkHeroAutoplay(browser){
   await page.waitForTimeout(500);
   assert((await livePhoto.evaluate(video=>video.currentTime))>liveTime,"the live photo must advance video frames, not remain a static poster");
   await page.waitForTimeout(1500);
-  assert(await page.locator("[data-scene-card-outline]").evaluateAll(outlines=>outlines.every(outline=>Number(outline.style.getPropertyValue("--outline-left"))>0.99)),"all nine frames must finish drawing their borders");
-  assert.equal(await page.locator("a[data-scene-frame][target='_blank']").count(),9,"each image must open at full size");
-  assert.equal(await page.locator("a[data-scene-frame][href^='/project-media/promo-']").count(),8,"all eight project posters must remain available");
+  assert(await page.locator("[data-scene-card-outline]").evaluateAll(outlines=>outlines.every(outline=>Number(outline.style.getPropertyValue("--outline-left"))>0.99)),"all three frames must finish drawing their borders");
+  assert.equal(await page.locator("a[data-scene-frame][target='_blank']").count(),3,"each image must open at full size");
+  assert.equal(await page.locator("a[data-scene-frame][href^='/project-media/promo-']").count(),2,"only the two public project posters are visible");
   const popupPromise=page.waitForEvent("popup");
   await page.locator("a[data-scene-frame]").first().click();
   const posterPage=await popupPromise;
@@ -115,7 +113,7 @@ async function checkHeroAutoplay(browser){
   await page.waitForTimeout(1800);
   assert.equal(await page.evaluate(scenePosition),pausedPosition,"lower picture playback should pause outside the viewport");
   assert(await livePhoto.evaluate(video=>video.paused),"the live video must pause outside the viewport");
-  await page.route("**/project-media/promo-momoflow.svg",route=>route.abort());
+  await page.route("**/project-media/promo-campus-connect.svg",route=>route.abort());
   await page.reload({waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>document.querySelector("#home-blinds")?.dataset.homeBlindsReady==="ready",null,{timeout:20000});
   await page.evaluate(scrollToOpening);
@@ -175,10 +173,8 @@ async function main(){
      }
     }
     if(path==="/projects/"){
-     const items=await page.locator('a[href^="/projects/"]').count();
-     assert(items>=8,"project list must include real source projects");
-     assert.equal(await page.locator('a[href="/projects/firefly/"]').count(),0,"old theme template is not a personal project");
-     assert.equal(await page.locator('a[href="/projects/example-project/"]').count(),0,"example project must not be public");
+     const items = await page.locator("[data-project-card]").evaluateAll(cards => cards.map(card => card.getAttribute("href")));
+     assert.deepEqual(items, ["/projects/studyflow/", "/projects/campus-connect/"], "Only the two public project cards are listed");
     }
     if(device.name==="mobile"&&path==="/"){
      // mmzhiku intentionally hides the desktop Navbar below 768px.

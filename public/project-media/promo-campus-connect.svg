@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+<title id="title">校园通 MCP</title><desc id="desc">ChatGPT 中的校园查询演示：提问后由校园通只读查询并回复。</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#e1eef7"/><stop offset="1" stop-color="#afd5cc"/></linearGradient></defs>
+<rect width="960" height="540" fill="url(#bg)"/>
+<g font-family="system-ui,'Microsoft YaHei',sans-serif">
+<text x="70" y="102" fill="#1f3038" font-size="52" font-weight="700">校园通 MCP</text>
+<text x="72" y="150" fill="#3f5b64" font-size="25">在 ChatGPT 查课程、作业和校园通知</text>
+<rect x="70" y="191" width="820" height="284" rx="24" fill="#fff" stroke="#abc5c8"/>
+<path d="M70 245h820" stroke="#dbe8ea"/>
+<circle cx="100" cy="219" r="5" fill="#a2b9bc"/><circle cx="117" cy="219" r="5" fill="#a2b9bc"/><circle cx="134" cy="219" r="5" fill="#a2b9bc"/>
+<text x="156" y="226" fill="#1f3038" font-size="20" font-weight="650">ChatGPT · 对话预览</text>
+<rect x="353" y="268" width="505" height="49" rx="12" fill="#f0f5f8"/>
+<text x="373" y="299" fill="#1f3038" font-size="22">这周还有哪些作业没交？</text>
+<rect x="104" y="334" width="421" height="39" rx="10" fill="#eaf5f3"/>
+<circle cx="125" cy="354" r="5" fill="#0d7480"/><text x="141" y="361" fill="#0d6570" font-size="19" font-weight="650">校园通 · 查询待交作业</text>
+<text x="104" y="417" fill="#1f3038" font-size="26" font-weight="650">按截止时间整理作业，注明来源。</text>
+<text x="104" y="448" fill="#526970" font-size="16">演示数据 · 私有连接器 · 只读查询</text>
+</g></svg>

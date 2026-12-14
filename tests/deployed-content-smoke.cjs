@@ -42,11 +42,9 @@ async function discoverPublishedRoutes(request) {
       discovered.add(target.pathname);
     }
   }
-  const projects = [...discovered].filter((path) =>
-    /^\/projects\/[^/]+\/$/.test(path) &&
-    !["/projects/firefly/", "/projects/example-project/"].includes(path)).sort();
+  const projects = [...discovered].filter((path) => /^\/projects\/[^/]+\/$/.test(path)).sort();
   const posts = [...discovered].filter((path) => /^\/posts\/.+\/$/.test(path)).sort();
-  assert(projects.length >= 8, "Expected at least eight published project pages");
+  assert.deepEqual(projects, ["/projects/campus-connect/", "/projects/studyflow/"], "Sitemap must list only the two public projects");
   assert(posts.length >= 15, "Expected at least fifteen published articles");
   return [
     { path: "/projects/", kind: "projects" },
@@ -74,14 +72,13 @@ async function inspect(page, item, device) {
   assert(titleText.length >= 2, device + " " + item.path + " has empty heading");
 
   if (item.kind === "projects") {
-    const count = await page.locator('a[href^="/projects/"]').count();
-    assert(count >= 8, "Project directory must expose eight real projects");
+    const items = await page.locator("[data-project-card]").evaluateAll(cards => cards.map(card => card.getAttribute("href")));
+    assert.deepEqual(items, ["/projects/studyflow/", "/projects/campus-connect/"]);
   }
   if (item.kind === "project") {
-    assert(await page.locator('[aria-label="主要功能"]').count() > 0,
-      item.path + " is missing its feature/status cards");
-    assert(await page.locator('[aria-label="项目外部链接"]').count() > 0,
-      item.path + " is missing repository or download links");
+    assert.equal(await page.locator("#features").count(), 1, item.path + " is missing the feature overview");
+    const hasRepo = await page.locator('a[href^="https://github.com/07xh/"]').count();
+    assert(hasRepo > 0, item.path + " is missing a public documentation or repository link");
   }
   if (item.kind === "dynamic") {
     const timeline = page.locator("#moments-feed");
