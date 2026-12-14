@@ -10,19 +10,13 @@ import { type Scene, TIER_RING } from "./scene";
 import type { KGLinkKind, SceneLink, SceneNode } from "./types";
 
 const LINK_DISTANCE: Record<KGLinkKind, number> = {
-	"post-heading": 64,
-	"tag-post": 72,
-	"category-tag": 110,
-	"category-post": 96,
-	"tag-tag": 150,
+	"category-post": 128,
+	"series-post": 88,
 };
 
 const LINK_STRENGTH: Record<KGLinkKind, number> = {
-	"post-heading": 0.5,
-	"tag-post": 0.42,
-	"category-tag": 0.3,
-	"category-post": 0.35,
-	"tag-tag": 0.06,
+	"category-post": 0.28,
+	"series-post": 0.18,
 };
 
 /** 斥力按层分档：标题最多，斥力本应最小，但它们共享同一个父节点，
@@ -58,50 +52,36 @@ const active = (node: SceneNode): boolean => node.filtered && node.revealed;
  * 而不是一团混沌的点云。
  */
 function computePetalTargets(scene: Scene): Map<string, number> {
-	const targets = new Map<string, number>();
+  const targets = new Map<string, number>();
+  const sectorWidth = (Math.PI * 2) / Math.max(1, scene.categoryIds.length);
+  const postsByCategory = new Map<string, SceneNode[]>();
 
-	for (const category of scene.byTier.category) {
-		const sector = scene.sectorAngle.get(category.data.id);
-		if (sector !== undefined) targets.set(category.data.id, sector);
-	}
+  for (const category of scene.byTier.category) {
+    const sector = scene.sectorAngle.get(category.data.id);
+    if (sector !== undefined) targets.set(category.data.id, sector);
+  }
+  for (const post of scene.byTier.post) {
+    const list = postsByCategory.get(post.data.categoryId) ?? [];
+    list.push(post);
+    postsByCategory.set(post.data.categoryId, list);
+  }
 
-	const sectorWidth = (Math.PI * 2) / Math.max(1, scene.categoryIds.length);
-	const tagsByCategory = new Map<string, SceneNode[]>();
-	for (const tag of scene.byTier.tag) {
-		const list = tagsByCategory.get(tag.data.categoryId) ?? [];
-		list.push(tag);
-		tagsByCategory.set(tag.data.categoryId, list);
-	}
-	for (const [categoryId, tags] of tagsByCategory) {
-		const sector = scene.sectorAngle.get(categoryId);
-		if (sector === undefined) continue;
-		// 花瓣扇面随标签数加宽，但不超过分类扇区的 78%，相邻分类不互相挤占
-		const arc = Math.min(sectorWidth * 0.78, Math.max(0.4, tags.length * 0.16));
-		tags.forEach((tag, index) => {
-			const offset =
-				tags.length === 1 ? 0 : (index / (tags.length - 1) - 0.5) * arc;
-			targets.set(tag.data.id, sector + offset);
-		});
-	}
-
-	for (const post of scene.byTier.post) {
-		let angle: number | undefined;
-		let bestValue = -1;
-		for (const parentId of post.parents) {
-			const parent = scene.nodeMap.get(parentId);
-			if (parent?.tier !== "tag") continue;
-			const target = targets.get(parentId);
-			if (target === undefined || parent.data.value <= bestValue) continue;
-			bestValue = parent.data.value;
-			angle = target;
-		}
-		targets.set(
-			post.data.id,
-			angle ?? scene.sectorAngle.get(post.data.categoryId) ?? 0,
-		);
-	}
-
-	return targets;
+  for (const [categoryId, posts] of postsByCategory) {
+    const sector = scene.sectorAngle.get(categoryId);
+    if (sector === undefined) continue;
+    const arc = Math.min(
+      sectorWidth * 0.84,
+      Math.max(0.42, Math.sqrt(posts.length) * 0.18),
+    );
+    posts.forEach((post, index) => {
+      const offset =
+        posts.length === 1
+          ? 0
+          : (index / (posts.length - 1) - 0.5) * arc;
+      targets.set(post.data.id, sector + offset);
+    });
+  }
+  return targets;
 }
 
 /**
@@ -261,7 +241,6 @@ export function createSimulation(scene: Scene): GraphSimulation {
 			).strength((node) => (active(node) ? RADIAL_STRENGTH[node.tier] : 0)),
 		)
 		.force("sector", forceSector(scene, 0.06))
-		.force("headingFan", forceHeadingFan(scene, 0.09))
 		.alphaDecay(0.035)
 		.velocityDecay(0.42);
 

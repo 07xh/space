@@ -37,7 +37,7 @@ const LABEL_MIN_ZOOM: Record<GraphTier, number> = {
 };
 
 /** 标签占位网格，越靠前的层级先占格 */
-const LABEL_PRIORITY: GraphTier[] = ["category", "tag", "post", "heading"];
+const LABEL_PRIORITY: GraphTier[] = ["category", "post"];
 
 export type Renderer = {
 	draw(time: number): void;
@@ -219,7 +219,7 @@ export function createRenderer(
 				(0.75 + (link.value / scene.maxLinkValue) * 1.5) / transform.k;
 			context.stroke();
 
-			if (!particlesOn || link.kind === "post-heading") continue;
+			if (!particlesOn || link.kind === "category-post") continue;
 			if (context.globalAlpha < 0.06) continue;
 			const count = lit ? 3 : 1;
 			// 非聚焦边按帧轮转，平均每 3 帧亮一次，视觉上仍连续

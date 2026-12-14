@@ -11,12 +11,9 @@ import {
 	getTagArchiveUrl,
 	getTagUrl,
 } from "@utils/url-utils";
-import type { MarkdownHeading } from "astro";
 import { siteConfig } from "@/config";
-import { renderPostCached } from "@/utils/post-render";
 
 let cachedPosts: CollectionEntry<"posts">[] | null = null;
-let cachedHeadings: Map<string, MarkdownHeading[]> | null = null;
 
 async function getAllPosts(): Promise<CollectionEntry<"posts">[]> {
 	if (cachedPosts) return cachedPosts;
@@ -244,69 +241,27 @@ export async function getRelatedTagMap(limit = 8): Promise<Map<string, Tag[]>> {
  * 串行而非 Promise.all —— render 会跑完整 markdown 链（KaTeX / mermaid /
  * plantuml / expressive-code），并发会把子进程打满。
  */
-export async function getAllPostHeadings(): Promise<
-	Map<string, MarkdownHeading[]>
-> {
-	if (cachedHeadings) return cachedHeadings;
-
-	const posts = await getAllPosts();
-	const startedAt = performance.now();
-	const headingMap = new Map<string, MarkdownHeading[]>();
-
-	for (const post of posts) {
-		const { headings } = await renderPostCached(post);
-		headingMap.set(post.id, headings);
-	}
-
-	// 构建期一次性日志：render() 走全 markdown 链，耗时需要可观测
-	console.info(
-		`[knowledge-graph] 提取 ${posts.length} 篇文章标题耗时 ${Math.round(
-			performance.now() - startedAt,
-		)}ms`,
-	);
-
-	cachedHeadings = headingMap;
-	return headingMap;
-}
-
-/** 四层知识图谱数据：分类 → 标签 → 文章 → H2 小标题 */
+/** Build the category/article graph without rendering every Markdown body. */
 export async function getKnowledgeGraphData(): Promise<KGData> {
-	const posts = await getAllPosts();
-	const headingMap = await getAllPostHeadings();
-
-	// 图谱里标签节点也要遵循「够篇数才有枢纽页」的门槛，否则一堆节点会指向归档页
-	const tagCounts = new Map<string, number>();
-	for (const post of posts) {
-		const uniqueTags = new Set(
-			post.data.tags.map((tag) => tag.trim()).filter(Boolean),
-		);
-		for (const tag of uniqueTags) {
-			tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-		}
-	}
-
-	return buildKnowledgeGraphData(
-		posts.map((post) => ({
-			id: post.id,
-			title: post.data.title,
-			url: getPostUrlBySlug(post.id),
-			published: post.data.published,
-			category: post.data.category,
-			tags: post.data.tags,
-			headings: (headingMap.get(post.id) ?? []).map((heading) => ({
-				depth: heading.depth,
-				slug: heading.slug,
-				text: heading.text,
-			})),
-		})),
-		{
-			uncategorizedName: i18n(I18nKey.uncategorized),
-			categoryUrl: getCategoryUrl,
-			tagUrl: (tagName: string) =>
-				resolveTagLink(tagName, tagCounts.get(tagName.trim()) ?? 0),
-			siteStartDate: siteConfig.siteStartDate,
-		},
-	);
+  const posts = await getAllPosts();
+  return buildKnowledgeGraphData(
+    posts.map((post) => ({
+      id: post.id,
+      title: post.data.title,
+      description: post.data.description,
+      url: getPostUrlBySlug(post.id),
+      published: post.data.published,
+      category: post.data.category,
+      tags: post.data.tags,
+      series: post.data.series,
+      seriesOrder: post.data.seriesOrder,
+    })),
+    {
+      uncategorizedName: i18n(I18nKey.uncategorized),
+      categoryUrl: getCategoryUrl,
+      siteStartDate: siteConfig.siteStartDate,
+    },
+  );
 }
 
 export type Category = {

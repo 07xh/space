@@ -462,12 +462,14 @@
 	scrollbar-width: thin;
 }
 
-.graph-panel__search input {
+.graph-panel__search input,
+.graph-panel__search select {
 	width: 100%;
+	min-width: 0;
 	padding: 0.375rem 0.5rem;
 	border: 1px solid var(--line-divider);
 	border-radius: var(--radius-small, 0.375rem);
-	background: transparent;
+	background: var(--float-panel-bg);
 	color: var(--deep-text);
 	font-size: 0.8125rem;
 	transition:
@@ -477,7 +479,8 @@
 
 /* 聚焦只留一圈线：1px 边框与 1px 外扩阴影拼成同一条 2px 描边，
    不再叠 outline —— 否则内外两条轮廓会形成双重线条 */
-.graph-panel__search input:focus {
+.graph-panel__search input:focus,
+.graph-panel__search select:focus {
 	outline: none;
 	border-color: var(--deep-text);
 	box-shadow: 0 0 0 1px var(--deep-text);

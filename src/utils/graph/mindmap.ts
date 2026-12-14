@@ -1,112 +1,97 @@
 import type { Point } from "./geometry";
-import type { Scene } from "./scene";
-import type { GraphTier, KGLinkKind, SceneNode } from "./types";
+import type { Scene, SceneNode } from "./scene";
+import type { KGLinkKind } from "./types";
 
-/** 脑图布局：分类 → 标签 → 文章 → 标题 四列从左到右排列。
- *  列内按层级归属分带：标签 / 文章落在其分类的纵向带宽内均分，
- *  标题围绕所属文章紧凑堆叠 —— 形成真·脑图的树状分支观感。
- *  布局是确定性的纯函数：同一次会话里切筛选后重排结果稳定。 */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const PAD = 64;
 
-/** 各层横坐标（相对画布宽度的比例） */
-const TIER_X: Record<GraphTier, number> = {
-	category: 0.12,
-	tag: 0.38,
-	post: 0.64,
-	heading: 0.9,
-};
-
-/** 标题在文章旁的堆叠间距 */
-const HEADING_GAP = 16;
-/** 上下留白 */
-const PAD = 56;
-
+/**
+ * Category-cluster layout:
+ * - category anchors occupy a responsive grid;
+ * - articles spread around their own category anchor on a golden-angle spiral;
+ * - no tag column, heading column, or vertical article stack.
+ */
 export function computeMindmapLayout(scene: Scene): Map<string, Point> {
-	const pos = new Map<string, Point>();
-	const w = scene.width;
-	const h = scene.height;
-	const innerTop = PAD;
-	const innerH = Math.max(1, h - PAD * 2);
-	const visible = (nodes: SceneNode[]): SceneNode[] =>
-		nodes.filter((node) => node.filtered);
+  const positions = new Map<string, Point>();
+  const categories = scene.byTier.category.filter((node) => node.filtered);
+  const posts = scene.byTier.post.filter((node) => node.filtered);
+  if (categories.length === 0) return positions;
 
-	// ── 分类列：纵向均分 ──
-	const categories = visible(scene.byTier.category);
-	const categoryIndex = new Map(
-		categories.map((node, index) => [node.data.id, index]),
-	);
-	const bandHeight = innerH / Math.max(1, categories.length);
-	categories.forEach((node, index) => {
-		pos.set(node.data.id, {
-			x: w * TIER_X.category,
-			y: innerTop + (index + 0.5) * bandHeight,
-		});
-	});
+  const width = Math.max(1, scene.width);
+  const height = Math.max(1, scene.height);
+  const columns = Math.max(1, Math.ceil(Math.sqrt(categories.length)));
+  const rows = Math.ceil(categories.length / columns);
+  const cellWidth = (width - PAD * 2) / columns;
+  const cellHeight = (height - PAD * 2) / rows;
+  const categoryCenters = new Map<string, Point>();
+  const postsByCategory = new Map<string, SceneNode[]>();
 
-	// ── 标签 / 文章列：在所属分类的带宽内均分 ──
-	for (const tier of ["tag", "post"] as const) {
-		const groups = new Map<string, SceneNode[]>();
-		for (const node of visible(scene.byTier[tier])) {
-			const list = groups.get(node.data.categoryId) ?? [];
-			list.push(node);
-			groups.set(node.data.categoryId, list);
-		}
-		for (const [categoryId, list] of groups) {
-			const index = categoryIndex.get(categoryId);
-			// 找不到归属分类（被筛掉）时退回整列均分，不挤在一个点上
-			const top =
-				index === undefined
-					? innerTop
-					: innerTop + index * bandHeight + bandHeight * 0.12;
-			const height = index === undefined ? innerH : bandHeight * 0.76;
-			list.forEach((node, j) => {
-				pos.set(node.data.id, {
-					x: w * TIER_X[tier],
-					y: top + ((j + 0.5) / list.length) * height,
-				});
-			});
-		}
-	}
+  for (const post of posts) {
+    const list = postsByCategory.get(post.data.categoryId) ?? [];
+    list.push(post);
+    postsByCategory.set(post.data.categoryId, list);
+  }
 
-	// ── 标题列：围绕所属文章垂直堆叠 ──
-	const postById = new Map<string, SceneNode>();
-	for (const post of visible(scene.byTier.post)) {
-		if (post.data.postId) postById.set(post.data.postId, post);
-	}
-	const headingsByPost = new Map<string, SceneNode[]>();
-	for (const heading of visible(scene.byTier.heading)) {
-		const postId = heading.data.postId;
-		if (!postId) continue;
-		const list = headingsByPost.get(postId) ?? [];
-		list.push(heading);
-		headingsByPost.set(postId, list);
-	}
-	for (const [postId, list] of headingsByPost) {
-		const post = postById.get(postId);
-		const cy = post ? (pos.get(post.data.id)?.y ?? h / 2) : h / 2;
-		list.forEach((heading, j) => {
-			pos.set(heading.data.id, {
-				x: w * TIER_X.heading,
-				y: cy + (j - (list.length - 1) / 2) * HEADING_GAP,
-			});
-		});
-	}
+  categories.forEach((category, index) => {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const center = {
+      x: PAD + (column + 0.5) * cellWidth,
+      y: PAD + (row + 0.5) * cellHeight,
+    };
+    categoryCenters.set(category.data.id, center);
+    positions.set(category.data.id, center);
 
-	return pos;
+    const members = postsByCategory.get(category.data.id) ?? [];
+    members.sort(
+      (a, b) =>
+        b.data.publishedAt - a.data.publishedAt ||
+        a.data.name.localeCompare(b.data.name),
+    );
+    const maxRadius = Math.max(34, Math.min(cellWidth, cellHeight) * 0.39);
+
+    members.forEach((post, postIndex) => {
+      const angle = postIndex * GOLDEN_ANGLE;
+      const radius = Math.min(maxRadius, 24 + Math.sqrt(postIndex + 1) * 20);
+      positions.set(post.data.id, {
+        x: center.x + Math.cos(angle) * radius,
+        y: center.y + Math.sin(angle) * radius * 0.82,
+      });
+    });
+  });
+
+  // If a category is filtered out while its articles remain visible, keep those
+  // articles in a stable fallback cluster instead of collapsing them at (0, 0).
+  for (const post of posts) {
+    if (positions.has(post.data.id)) continue;
+    const fallback = categoryCenters.get(post.data.categoryId) ?? {
+      x: width / 2,
+      y: height / 2,
+    };
+    const peers = posts.filter(
+      (candidate) => candidate.data.categoryId === post.data.categoryId,
+    );
+    const index = peers.findIndex((candidate) => candidate.data.id === post.data.id);
+    const angle = Math.max(0, index) * GOLDEN_ANGLE;
+    const radius = 24 + Math.sqrt(Math.max(0, index) + 1) * 20;
+    positions.set(post.data.id, {
+      x: fallback.x + Math.cos(angle) * radius,
+      y: fallback.y + Math.sin(angle) * radius * 0.82,
+    });
+  }
+
+  return positions;
 }
 
-/** 连线从左到右分三波描绘：分类-标签 → 标签-文章 → 文章-标题 */
+/** Category membership draws first; authored series relationships draw second. */
 const LINK_STAGE: Record<KGLinkKind, number> = {
-	"category-tag": 0,
-	"category-post": 0,
-	"tag-post": 1,
-	"tag-tag": 1,
-	"post-heading": 2,
+  "category-post": 0,
+  "series-post": 1,
 };
 
-export const MINDMAP_LINE_PHASES = 3;
+export const MINDMAP_LINE_PHASES = 2;
 
-/** 播放头（0..1）映射到单条边的生长进度：先到先画，波内同速 */
 export function mindmapLinkGrow(progress: number, kind: KGLinkKind): number {
-	const p = progress * MINDMAP_LINE_PHASES - LINK_STAGE[kind];
-	return p <= 0 ? 0 : p >= 1 ? 1 : p;
+  const phase = progress * MINDMAP_LINE_PHASES - LINK_STAGE[kind];
+  return phase <= 0 ? 0 : phase >= 1 ? 1 : phase;
 }

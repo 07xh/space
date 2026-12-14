@@ -69,6 +69,7 @@ export type FilterState = {
 	/** 选中的分类节点 id；空集视为全选 */
 	categories: Set<string>;
 	query: string;
+	tag: string;
 	minPosts: number;
 	showCooccurrence: boolean;
 	particles: boolean;
