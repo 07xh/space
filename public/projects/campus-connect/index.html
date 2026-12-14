@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f9fa">
-<meta name="description" content="可用公开源码自部署的校园查询 MCP。在 ChatGPT 里查学习通作业、读实验附件，也可查询已接入的校园公开信息。">
+<meta name="description" content="可用公开源码自部署的校园通。用 MCP 查作业和读附件，用 Skill 串联学习流程，也可以定制自己的 Skill。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="校园通 MCP · 可自部署的校园查询助手">
 <meta property="og:description" content="查待交作业、读实验要求、找校园信息。公开源码，可部署到自己的 ChatGPT Sites。">
@@ -81,11 +81,12 @@ h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);lett
  .switcher{margin-bottom:1rem}
  .steps li+li{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:.65rem}
 }
+.skill-flow{max-width:930px}.skill-flow .work{background:var(--mint)}.skill-flow .steps{padding-bottom:.7rem}.skill-example{margin-top:.8rem;font-size:.92rem}.skill-example a,.skill-links a{color:#105864;font-weight:680}.skill-more{margin-top:.75rem}.skill-more p+p{margin-top:.55rem}.skill-links{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem;margin-top:.7rem}
 </style>
 </head>
 <body>
 <a class="skip" href="#top">跳至正文</a>
-<header class="topbar"><div class="wrap"><a class="brand" href="#top">校园通 <small>MCP</small></a><nav class="toplinks" aria-label="页面导航"><a href="#chat-previews">对话演示</a><a href="#xuexitong-guide">能力范围</a><a href="#access">部署与访问</a></nav></div></header>
+<header class="topbar"><div class="wrap"><a class="brand" href="#top">校园通 <small>MCP</small></a><nav class="toplinks" aria-label="页面导航"><a href="#chat-previews">对话演示</a><a href="#xuexitong-guide">能力范围</a><a href="#skills">Skill 联动</a><a href="#access">部署与访问</a></nav></div></header>
 <main id="top">
  <section class="hero wrap" aria-labelledby="hero-h">
    <span class="eyebrow">公开源码 · 可自部署的 MCP 项目</span>
@@ -131,14 +132,31 @@ h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);lett
    </div>
  </section>
 
- <section class="section wrap walkthrough-wrap" aria-labelledby="walkthrough-h">
-   <div class="work"><div class="work-header">
-    <span class="eyebrow">完整示例 · Python 文件实验</span>
-    <h2 id="walkthrough-h">实验报告七：从四道题到一份报告</h2>
-    <p>逐题给出思路、可运行代码和样例输出。公开版本只用自造数据，不展示个人作业或班级名单。</p>
+ <section id="skills" class="section wrap skill-flow" aria-labelledby="skills-title">
+  <div class="work">
+   <div class="work-header">
+    <span class="eyebrow">Skill × MCP</span>
+    <h2 id="skills-title">MCP 负责查，Skill 决定怎么做</h2>
+    <p>把查询和工作流分开。想换一种讲题方式或日报格式，改 Skill 就行，不用改连接器。</p>
    </div>
-   <p style="margin-top:.9rem"><a href="/projects/campus-connect/examples/lab7/">查看四道题的完整报告 ↗</a></p></div>
+   <ol class="steps">
+    <li><small>01 · 提出请求</small><h3>“把实验报告七的四道题逐题解完”</h3><p>给出课程和报告名称，不用先找附件或记工具名。</p></li>
+    <li><small>02 · 读取题目</small><h3>附件阅读 Skill 调用 MCP</h3><p>定位报告，列出教师附件，分页读取实验要求。只读取当前账号能访问的内容。</p></li>
+    <li><small>03 · 完成解题</small><h3>作业讲解 Skill 接手</h3><p>把题面变成逐题思路、完整代码和样例输出，不只整理附件，也不提交作业。</p></li>
+   </ol>
+   <p class="skill-example"><a href="/projects/campus-connect/examples/lab7/">查看四道题的完整示例报告 ↗</a></p>
+  </div>
+  <details class="scope skill-more">
+   <summary>查看内置 Skill，或定制自己的工作流</summary>
+   <div class="body">
+    <p><strong>五项现成 Skill：</strong>学习简报、作业讲解、课程资料导航、附件阅读、校园通知。按任务选择，也可以组合使用。</p>
+    <p><strong>自定义示例 · Python 实验助手：</strong>从项目自带示例复制一份 <code>SKILL.md</code>，编辑触发条件（如“讲解 Python 实验”）、工具顺序（先读题再解题）和输出格式（题意、代码、样例输出）。然后在支持 Skill 的客户端安装，连接自己部署的校园通 MCP。</p>
+    <p>自定义的是工作流，不是权限；工具没有返回的内容，Skill 也读不到。</p>
+    <div class="skill-links"><a href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/README.md#skill-与-mcp-双线交付">Skill 源码与打包说明 ↗</a><a href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/docs/SKILL_TOOL_MAPPING.md">工具映射 ↗</a></div>
+   </div>
+  </details>
  </section>
+
 </main>
 <footer class="access" id="access"><div class="wrap">
  <h2>用公开源码搭一个自己的校园通</h2>
