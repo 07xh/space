@@ -229,7 +229,9 @@ async function main(){
     if(path==="/projects/campus-connect/"){
      const pageText=await page.locator("body").innerText();
      assert(pageText.includes("自部署"),"Campus Connect page must explain source self-hosting");
-     assert(pageText.includes("不代表所有学校都已接入"),"Campus Connect page must distinguish current adapters from general self-hosting");
+     await page.locator("#features details.scope").first().locator("summary").click();
+     const expandedText=await page.locator("body").innerText();
+     assert(expandedText.includes("不代表所有学校都已接入"),"Campus Connect page must distinguish current adapters from general self-hosting");
     }
     if(path==="/projects/studyflow/"||path==="/projects/campus-connect/"){
      const projectSlug=path.includes("studyflow")?"studyflow":"campus-connect";
