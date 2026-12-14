@@ -277,7 +277,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 	// 预绘阶段标记入场动画，避免内容闪现；reduced-motion / 桌面端不标记
 	(() => {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		if (!window.matchMedia("(max-width: 768px)").matches) return;
+		if (!window.matchMedia("(max-width: 900px)").matches) return;
 		const root = document.currentScript?.previousElementSibling;
 		if (root?.id === "home-mobile") root.classList.add("is-anim");
 	})();
@@ -757,5 +757,5 @@ const statsShareId = umamiConfig?.shareId ?? "";
 
 	// 同 HomeDataLayer：容器替换前清理（bindHomeLayer 内部走 astro:before-swap），
 	// 旧的 swup:willReplaceContent 是 swup 3 的名字，在 swup 4 下不会触发
-	bindHomeLayer("mobile", { media: "(max-width: 768px)", boot: initHomeMobile, teardown: cleanupHomeMobile });
+	bindHomeLayer("mobile", { media: "(max-width: 900px)", boot: initHomeMobile, teardown: cleanupHomeMobile });
 </script>

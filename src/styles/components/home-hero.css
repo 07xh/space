@@ -18,8 +18,8 @@ html:has(.home-hero) #top-row {
 	   所以亮暗切换自动反相，不需要 :root.dark 分支。拼合完成后由 .home-hero__backdrop
 	   淡入把这层缝线遮掉，整图再上移居中进入照片态。 */
 	--home-hero-puzzle-line: color-mix(in oklch, var(--deep-text) 13%, transparent);
-	/* 左上标题与右下 contact 都压在纯色底上，统一用正文色 */
-	--home-hero-title-ink: var(--deep-text);
+	/* 标题会跨越纯色底与照片，使用差值混合保持两种背景下的对比度。 */
+	--home-hero-title-ink: #fff;
 	--home-hero-contact-ink: var(--deep-text);
 	/* 两条横线之间的画幅量尺：雨与照片态的高度约束都按它算 */
 	--home-hero-band-inset: var(--layer-pad-block) 0;
@@ -448,6 +448,7 @@ html:has(.home-hero) #top-row {
 	margin: 0;
 	will-change: transform, opacity;
 	color: var(--home-hero-title-ink);
+	mix-blend-mode: difference;
 }
 
 .home-hero__filter {

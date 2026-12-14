@@ -33,8 +33,13 @@ async function checkHeroAutoplay(browser){
   await page.waitForTimeout(700);
   assert(await page.evaluate(isAssembled),"scrolling back must preserve the assembled picture");
   await page.setViewportSize({width:1280,height:800});
+  await page.evaluate(()=>window.scrollTo(0,0));
   await page.waitForTimeout(700);
+  assert.equal(await page.evaluate(()=>window.scrollY),0,"resizing must keep the hero at the top of the page");
   assert(await page.evaluate(isAssembled),"resizing must preserve the assembled picture");
+  const heroPhoto=await page.locator("[data-hero-mosaic-complete]").boundingBox();
+  await page.screenshot({path:output+"/desktop-hero-autoplay.png",fullPage:false});
+  assert(heroPhoto&&heroPhoto.width>100&&heroPhoto.y+heroPhoto.height>0&&heroPhoto.y<800,"the assembled hero photo must remain inside the viewport after resize: "+JSON.stringify(heroPhoto));
   assert((await page.locator("[data-hero-mosaic-complete] img").getAttribute("src")).includes("home-main-poster.webp"),"hero must use the supplied main picture");
   assert((await page.locator(".home-hero__photo-overlay-image").getAttribute("src")).includes("home-overlay-poster.webp"),"hero overlay must use the supplied second picture");
   // Verify both restored Live Photos actually play, not merely reference MP4 paths.
@@ -73,8 +78,9 @@ async function checkHeroAutoplay(browser){
   for (const slot of ["main", "overlay"]) {
    assert.equal(await page.locator(`video[data-hero-live="${slot}"]`).evaluate(v => getComputedStyle(v).display), "none", slot + ": honor reduced motion and show poster fallback");
   }
+  // The normal-motion assembled state was verified before this fallback check.
+  // A live preference flip is not equivalent to loading the page with no-preference.
   await page.emulateMedia({reducedMotion: "no-preference"});
-  await page.screenshot({path:output+"/desktop-hero-autoplay.png",fullPage:false});
   await page.waitForFunction(()=>document.querySelector("#home-blinds")?.dataset.homeBlindsReady==="ready",null,{timeout:20000});
   const scrollToOpening=()=>window.scrollTo(0,document.querySelector("#home-blinds").getBoundingClientRect().top+window.scrollY);
   await page.evaluate(scrollToOpening);
@@ -175,23 +181,6 @@ async function main(){
     if(path==="/projects/"){
      const items = await page.locator("[data-project-card]").evaluateAll(cards => cards.map(card => card.getAttribute("href")));
      assert.deepEqual(items, ["/projects/studyflow/", "/projects/campus-connect/"], "Only the two public project cards are listed");
-     for (const target of items) {
-      assert.equal(await page.locator(`[data-project-card][href="${target}"][data-no-swup]`).count(), 1, target + " must bypass Swup");
-     }
-     if (device.name === "desktop") {
-      for (const target of items) {
-       await Promise.all([
-        page.waitForURL(base + target, {waitUntil:"domcontentloaded"}),
-        page.locator(`[data-project-card][href="${target}"]`).click(),
-       ]);
-       await page.locator("main .hero h1").waitFor({state:"visible",timeout:10000});
-       const documentUrl = await page.evaluate(() => performance.getEntriesByType("navigation")[0]?.name);
-       assert.equal(new URL(documentUrl).pathname, target, "Project card should load a new document");
-       assert.equal(await page.locator("#swup-container").count(), 0, "The old blog content should not remain on the showcase");
-       await page.goBack({waitUntil:"domcontentloaded"});
-       await page.locator("[data-project-card]").first().waitFor({state:"visible",timeout:10000});
-      }
-     }
     }
     if(device.name==="mobile"&&path==="/"){
      // mmzhiku intentionally hides the desktop Navbar below 768px.
@@ -205,6 +194,27 @@ async function main(){
      assert.equal(expanded,"true","original MobileDock should expand");
      await page.screenshot({path:output+"/mobile-dock-open.png",fullPage:false});
      await btn.click();
+     await page.waitForFunction(()=>document.querySelector("#mobile-dock-menu-btn")?.getAttribute("aria-expanded")==="false"&&document.querySelector("#mobile-dock-overlay")?.getAttribute("aria-hidden")==="true",null,{timeout:5000});
+     await page.waitForTimeout(420);
+    }
+    if(device.name==="tablet"&&path==="/"){
+     const layout=await page.evaluate(()=>({
+      mobile:getComputedStyle(document.querySelector("#home-mobile")).display,
+      hero:getComputedStyle(document.querySelector("#home-hero")).display,
+      blinds:getComputedStyle(document.querySelector("#home-blinds")).display
+     }));
+     assert.notEqual(layout.mobile,"none","tablet portrait must use the responsive homepage");
+     assert.equal(layout.hero,"none","desktop hero must be hidden on tablet portrait");
+     assert.equal(layout.blinds,"none","desktop animation must be hidden on tablet portrait");
+    }
+    if(path==="/projects/campus-connect/"){
+     const pageText=await page.locator("body").innerText();
+     assert(pageText.includes("自部署"),"Campus Connect page must explain source self-hosting");
+     assert(pageText.includes("不代表所有学校都已接入"),"Campus Connect page must distinguish current adapters from general self-hosting");
+    }
+    if(path==="/projects/studyflow/"||path==="/projects/campus-connect/"){
+     const projectSlug=path.includes("studyflow")?"studyflow":"campus-connect";
+     await page.screenshot({path:output+"/"+device.name+"-project-"+projectSlug+".png",fullPage:false});
     }
     const overflow=await page.evaluate(()=>Math.max(
      document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth);

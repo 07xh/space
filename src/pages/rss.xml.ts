@@ -166,7 +166,7 @@ function wrapContentInCdata(xml: string, contents: string[]): string {
 
 export async function GET(context: APIContext): Promise<Response> {
 	const blog = await getSortedPosts();
-	const site = new URL(context.site ?? "https://firefly.cuteleaf.cn");
+	const site = new URL(context.site ?? siteConfig.site_url);
 	const feedItems: RSSFeedItem[] = [];
 	for (const post of blog) {
 		const postUrl = new URL(url(`/posts/${post.id}/`), site);

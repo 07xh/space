@@ -200,7 +200,7 @@ export function mountHomeHero(): () => void {
 	// 移动端首页由 HomeMobile 渲染，桌面 Hero 隐藏时跳过挂载（马赛克/雨/对话框等）
 	if (
 		document.getElementById("home-mobile") &&
-		window.matchMedia("(max-width: 768px)").matches
+		window.matchMedia("(max-width: 900px)").matches
 	) {
 		clearMotionPending();
 		return () => undefined;
@@ -235,7 +235,7 @@ export function mountHomeHero(): () => void {
 	const reducedMotionQuery = window.matchMedia(
 		"(prefers-reduced-motion: reduce)",
 	);
-	const mobileQuery = window.matchMedia("(max-width: 768px)");
+	const mobileQuery = window.matchMedia("(max-width: 900px)");
 	const title = hero.querySelector<HTMLElement>("[data-hero-title]");
 	const contact = hero.querySelector<HTMLElement>("[data-hero-contact]");
 	const mosaic = hero.querySelector<HTMLElement>("[data-hero-mosaic]");
