@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="微信任务同步：Windows 本地筛选已授权群里的待办，同步到滴答清单，再用 ChatGPT 或 Dot 查询与提醒。">
+<link rel="canonical" href="https://0701000.xyz/projects/wechat-task-sync/">
+<title>微信任务同步 · 本地读取与滴答联动</title>
+<style>
+:root{color-scheme:light;--paper:#f7f9fa;--ink:#203139;--muted:#4d626b;--teal:#0d6570;--line:#d7e4e6;--mint:#e7f2f0}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "PingFang SC","Microsoft YaHei UI",system-ui,sans-serif}h1,h2,h3,p,ol{margin:0}h1,h2,h3{line-height:1.23}a{color:inherit;text-underline-offset:.24em}a:focus-visible{outline:2px solid var(--teal);outline-offset:4px}.wrap{width:min(1000px,calc(100% - 2.5rem));margin-inline:auto}
+.top{border-bottom:1px solid var(--line)}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:60px}.top strong{font-size:1rem}.top a{font-size:.9rem;color:var(--teal)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);align-items:center;gap:clamp(2rem,6vw,5rem);padding-block:clamp(3rem,8vw,6.6rem)}.eyebrow,.tag{color:var(--teal);font-size:.82rem;font-weight:700}.eyebrow{margin-bottom:.65rem}h1{font-size:clamp(2.4rem,5.6vw,4.65rem);letter-spacing:-.055em}h1 span{display:block}.lead{color:var(--muted);max-width:32em;margin-top:1.1rem;font-size:clamp(1rem,2vw,1.12rem)}.jump{display:inline-block;margin-top:1.3rem;color:var(--teal);font-weight:700}
+.preview{border:1px solid var(--line);border-radius:20px;background:var(--mint);padding:clamp(1.2rem,3vw,2rem);min-width:0}.preview h2{font-size:1.33rem;margin-block:.36rem 1rem}.preview p+p{margin-top:.55rem}.msg,.task{border-radius:12px;padding:.75rem .9rem;overflow-wrap:anywhere}.msg{background:#dcebf2;margin-inline-start:1.1rem}.task{background:white;margin-inline-end:1.1rem}.task b,.task small{display:block}.task small{color:var(--muted)}.preview .caption{font-size:.79rem;color:var(--muted);margin-top:.7rem}
+.section{padding-bottom:clamp(3rem,7vw,5.1rem)}.section h2,.footer h2{font-size:clamp(1.65rem,3.6vw,2.6rem);letter-spacing:-.04em;margin-bottom:.75rem}.intro{color:var(--muted);max-width:42rem}.flow{padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;margin-top:1.6rem}.flow li{border-top:2px solid var(--line);padding-top:.8rem}.flow h3{font-size:1.15rem;margin-block:.38rem .5rem}.flow p{color:var(--muted)}
+.footer{background:#203139;color:#f7f9fa;padding-block:clamp(1.8rem,5vw,3.2rem)}.footer p{max-width:50rem;color:#c9d9dc}.footer p+p{margin-top:.6rem}.footer a{display:inline-block;margin-top:1rem;font-weight:700}
+@media(max-width:720px){.wrap{width:calc(100% - 1.75rem)}.hero,.flow{grid-template-columns:minmax(0,1fr)}.hero{gap:1.65rem}.flow{gap:.9rem}}
+</style></head><body>
+<header class="top"><div class="wrap"><strong>微信任务同步</strong><a href="/projects/">返回项目目录</a></div></header>
+<main>
+<section class="wrap hero" aria-labelledby="title">
+<div><p class="eyebrow">Windows 本地自动读取 · 滴答清单</p><h1 id="title">群里一句通知，<span>滴答一条待办。</span></h1><p class="lead">在自己的 Windows 电脑上定时读取已授权的微信群，把符合规则的作业和活动通知同步到滴答清单。想知道今天先做什么，再问 ChatGPT 或 Dot。</p><a class="jump" href="#workflow">看三步工作流 ↓</a></div>
+<aside class="preview" aria-labelledby="example"><p class="tag">虚构示例</p><h2 id="example">从群通知到待办</h2><p class="msg">周五晚上 8 点前上传实验记录。</p><p class="task"><b>上传实验记录</b><small>截止：周五 20:00</small></p><p class="caption">未给出截止时间时，标为待确认，不自行补日期。</p></aside>
+</section>
+<section class="wrap section" id="workflow" aria-labelledby="flow-title">
+<h2 id="flow-title">各环节负责什么？</h2><p class="intro">微信是来源，滴答清单是待办入口。聊天助手不必直接读取微信聊天库。</p>
+<ol class="flow">
+<li><span class="tag">01 · Windows</span><h3>本地读取与筛选</h3><p>只检查自己选定的群，识别可能需要跟进的通知，过滤闲聊。</p></li>
+<li><span class="tag">02 · MCP 与滴答</span><h3>查重，再同步待办</h3><p>通过已授权的滴答连接查询已有任务，再同步筛选出的任务标题、摘要和明确的截止时间。</p></li>
+<li><span class="tag">03 · ChatGPT 和 Dot</span><h3>查询、汇总与提醒</h3><p>ChatGPT 通过已连接的滴答 MCP 查询待办；Dot 可以再按设定生成任务简报或发送提醒。</p></li>
+</ol>
+</section>
+</main>
+<footer class="footer"><div class="wrap"><h2>默认只同步必要信息</h2><p>普通聊天不整库上传，不自动发微信消息。云端管理组件负责设备、策略与运行状态，与滴答任务正文分开。</p><p>此页介绍的是文字通知到待办的链路。微信群附件自动下载和上传仍在验收，不作为现有功能承诺。</p><a href="https://github.com/07xh/wechat-cloud">查看云端管理组件源码 ↗</a></div></footer>
+</body></html>
