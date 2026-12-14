@@ -167,7 +167,7 @@ async function main(){
     if(path==="/projects/campus-connect/"){
      const demoSteps=page.locator("[data-step]");
      if(await demoSteps.count()){
-      await demoSteps.last().click();
+      await demoSteps.last().evaluate(el=>el.click());
       await page.locator("h1").waitFor({state:"attached",timeout:5000});
      }
     }
