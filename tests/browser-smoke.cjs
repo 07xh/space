@@ -97,8 +97,8 @@ async function checkHeroAutoplay(browser){
   await page.waitForTimeout(500);
   assert((await livePhoto.evaluate(video=>video.currentTime))>liveTime,"the live photo must advance video frames, not remain a static poster");
   await page.waitForTimeout(1500);
-  assert(await page.locator("[data-scene-card-outline]").evaluateAll(outlines=>outlines.every(outline=>Number(outline.style.getPropertyValue("--outline-left"))>0.99)),"all three frames must finish drawing their borders");
-  assert.equal(await page.locator("a[data-scene-frame][target='_blank']").count(),3,"each image must open at full size");
+  assert(await page.locator("[data-scene-card-outline]").evaluateAll(outlines=>outlines.every(outline=>Number(outline.style.getPropertyValue("--outline-left"))>0.99)),"all four frames must finish drawing their borders");
+  assert.equal(await page.locator("a[data-scene-frame][target='_blank']").count(),4,"each image must open at full size");
   assert.equal(await page.locator("a[data-scene-frame][href^='/project-media/promo-']").count(),3,"all three public project posters are visible");
   const popupPromise=page.waitForEvent("popup");
   await page.locator("a[data-scene-frame]").first().click();
