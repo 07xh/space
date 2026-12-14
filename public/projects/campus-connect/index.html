@@ -210,6 +210,14 @@
   .cc-release-bar dt { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
   .cc-release-bar dd { margin: 0; font-family: var(--font-mono); font-size: 13.5px; color: var(--ink); }
 
+  /* Prevent .close__word from overlapping footer links on shorter laptop viewports */
+  footer.closing .close--word { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); min-height: 0; }
+  footer.closing .close__word { font-size: clamp(40px, min(9.5vw, 12svh), 124px); line-height: 1; margin-top: auto; }
+  @media (max-height: 820px) {
+    footer.closing { height: auto; min-height: 100svh; }
+    footer.closing > .wrap { row-gap: var(--s-6); }
+  }
+
   @media (max-width: 767px) { .cc-release-bar { grid-template-columns: 1fr; gap: 14px; } }
   @media (max-width: 1023px) {
     #features { --h: 2; }
@@ -739,7 +747,7 @@
     <div class="closing__cta close--word">
       <div class="section-head--split">
         <div>
-          <h2 id="close-h">用公开源码搭一个自己的校园通</h2>
+          <h2 id="close-h">用公开源码自部署校园通</h2>
           <p class="t-lead">MIT 开源 · Cloudflare Worker 原生运行 · 25 项只读 MCP 工具与 5 项内置 Skill。</p>
         </div>
         <a class="btn btn--primary" href="#deploy">查看源码与部署<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
