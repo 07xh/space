@@ -43,22 +43,11 @@ h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);lett
 .demo-caption{padding:0 .35rem}.demo-caption h3{font-size:clamp(1.28rem,3vw,2.1rem);margin-bottom:.6rem}
 .demo-caption p{color:var(--p-muted);font-size:.96rem;max-width:30ch}
 .campus-shot{min-width:0}.campus-shot figcaption{font-size:.8rem;color:var(--p-muted);padding-top:.45rem}.campus-shot figcaption b{display:none}
-.campus-shot__image {width:100%;height:auto;display:block;border-radius:var(--r-lg);font-family:var(--font-text);color:#1f3038}
-.campus-shot__image text {fill:currentColor}
-.campus-shot__image .shot-rule {stroke:#e2eaed;fill:none}
-.campus-shot__image .shot-shell {fill:#fff;stroke:#d5e0e3}
-.campus-shot__image .shot-title {font-size:16px;font-weight:700}
-.campus-shot__image .shot-tag {fill:#ecf0f2}
-.campus-shot__image .shot-tag-text {font-size:13px;fill:#4b5f67}
-.campus-shot__image .shot-user {fill:#f0f4f6}
-.campus-shot__image .shot-question {font-size:19px;font-weight:600}
-.campus-shot__image .shot-call {fill:#eaf5f3;stroke:#d7ebe7}
-.campus-shot__image .shot-tool {font-size:17px;font-weight:700;fill:#0d6570}
-.campus-shot__image .shot-source {font-size:13px;fill:#315d63}
-.campus-shot__image .shot-reply {font-size:21px;font-weight:700}
-.campus-shot__image .shot-line {font-size:17px;fill:#42555d}
-.campus-shot__image .shot-muted {font-size:12px;fill:#52646d}
 
+.dot-shot-link{display:block;max-width:360px;margin-inline:auto;border:1px solid #d5e1e5;border-radius:17px;overflow:hidden;background:#fff;box-shadow:0 12px 28px rgb(31 48 56 / .10)}
+.dot-shot-link:focus-visible{outline-offset:3px}
+.dot-shot{width:100%;height:auto;display:block}
+.campus-shot figcaption{max-width:360px;margin-inline:auto}
 .section{margin-block:clamp(2.5rem,7vw,5.8rem)}.section h2{font-size:clamp(1.6rem,4vw,2.7rem);letter-spacing:-.035em;margin-bottom:.65rem}
 .section-intro{color:var(--p-muted);max-width:52rem;margin-bottom:1.25rem}
 .scopes{border-top:1px solid var(--line)}.scope{border-bottom:1px solid var(--line);padding:.9rem .15rem}
@@ -101,62 +90,11 @@ h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);lett
 
  <section id="chat-previews" class="wrap" aria-labelledby="demo-title">
   <div class="demo-stage" id="example"><div class="demo-shell">
-   <div class="demo-toolbar"><h2 id="demo-title"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>校园通对话演示</h2><small>示意数据 · 非真实记录</small></div>
+   <div class="demo-toolbar"><h2 id="demo-title"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>校园通对话演示</h2><small>仿制 Dot 界面 · 演示数据</small></div>
    <div class="switcher" aria-label="切换使用场景"><button type="button" data-scene="homework" aria-controls="demo-homework" aria-pressed="true" class="is-current">待交作业</button><button type="button" data-scene="files" aria-controls="demo-files" aria-pressed="false">实验附件</button><button type="button" data-scene="calendar" aria-controls="demo-calendar" aria-pressed="false">华水校历</button></div>
-   <div id="demo-homework" class="demo-panel"><div class="demo-caption"><h3>今天先做哪份作业？</h3><p>从已授权的学习通课程找待交项，列出课名、作业名和截止时间。没查到日期就标明，不替你猜。</p></div><figure class="campus-shot"><svg viewBox="0 0 500 346" class="campus-shot__image" role="img" aria-labelledby="shot-hw-title shot-hw-desc" xmlns="http://www.w3.org/2000/svg">
-  <title id="shot-hw-title">查待交作业对话预览</title>
-  <desc id="shot-hw-desc">用户：这周还有哪些作业没交？。校园通 · 查询待交作业。回复：有一项待交：Python 分支练习 示例截止：周五 19:00 课程：Python 程序设计 未提供截止时间的作业会单独标注。</desc>
-  <defs><linearGradient id="shot-wash-hw" x2="1" y2="1"><stop stop-color="#d7e7f0"/><stop offset="1" stop-color="#cde7e5"/></linearGradient></defs>
-  <rect width="500" height="346" rx="20" fill="url(#shot-wash-hw)"/>
-  <rect x="16" y="16" width="468" height="314" rx="15" class="shot-shell"/>
-  <path d="M17 59h466" class="shot-rule"/>
-  <circle cx="34" cy="38" r="3.5" fill="#bac7ca"/><circle cx="45" cy="38" r="3.5" fill="#bac7ca"/><circle cx="56" cy="38" r="3.5" fill="#bac7ca"/>
-  <text x="72" y="44" class="shot-title">ChatGPT · 校园通</text>
-  <rect x="393" y="27" width="72" height="22" rx="11" class="shot-tag"/><text x="407" y="43" class="shot-tag-text">示例预览</text>
-  <rect x="84" y="74" width="380" height="49" rx="12" class="shot-user"/>
-  <text x="100" y="105" class="shot-question">这周还有哪些作业没交？</text>
-  <rect x="36" y="139" width="428" height="41" rx="9" class="shot-call"/><circle cx="51" cy="160" r="4" fill="#0d7480"/>
-  <text x="63" y="166" class="shot-tool">校园通 · 查询待交作业</text><text x="321" y="165" class="shot-source">学习通 · 已授权课程</text>
-  <text x="37" y="211" class="shot-reply">有一项待交：Python 分支练习</text>
-  <text x="37" y="237" class="shot-line">示例截止：周五 19:00</text><text x="37" y="260" class="shot-line">课程：Python 程序设计</text><text x="37" y="283" class="shot-line">未提供截止时间的作业会单独标注。</text>
-  <path d="M36 299h428" class="shot-rule"/><text x="37" y="319" class="shot-muted">演示数据 · 无真实账号调用</text>
-</svg><figcaption><b>查待交作业</b><span>先列待交项目，再从平台返回的数据里核对截止时间。</span></figcaption></figure></div>
-<div id="demo-files" class="demo-panel" hidden><div class="demo-caption"><h3>老师给的实验要求写在哪？</h3><p>把老师的附件和你提交的文件分开。读到要求时注明文件名和页码或段落，方便你回原文核对。</p></div><figure class="campus-shot"><svg viewBox="0 0 500 346" class="campus-shot__image" role="img" aria-labelledby="shot-file-title shot-file-desc" xmlns="http://www.w3.org/2000/svg">
-  <title id="shot-file-title">读实验附件对话预览</title>
-  <desc id="shot-file-desc">用户：帮我看实验报告的老师附件。。校园通 · 读取作业附件。回复：已读取《实验说明.docx》 第 2 段：提交源代码。 第 3 段：附上程序运行结果。 这是教师提供的说明，不是你的提交。</desc>
-  <defs><linearGradient id="shot-wash-file" x2="1" y2="1"><stop stop-color="#d7e7f0"/><stop offset="1" stop-color="#cde7e5"/></linearGradient></defs>
-  <rect width="500" height="346" rx="20" fill="url(#shot-wash-file)"/>
-  <rect x="16" y="16" width="468" height="314" rx="15" class="shot-shell"/>
-  <path d="M17 59h466" class="shot-rule"/>
-  <circle cx="34" cy="38" r="3.5" fill="#bac7ca"/><circle cx="45" cy="38" r="3.5" fill="#bac7ca"/><circle cx="56" cy="38" r="3.5" fill="#bac7ca"/>
-  <text x="72" y="44" class="shot-title">ChatGPT · 校园通</text>
-  <rect x="393" y="27" width="72" height="22" rx="11" class="shot-tag"/><text x="407" y="43" class="shot-tag-text">示例预览</text>
-  <rect x="84" y="74" width="380" height="49" rx="12" class="shot-user"/>
-  <text x="100" y="105" class="shot-question">帮我看实验报告的老师附件。</text>
-  <rect x="36" y="139" width="428" height="41" rx="9" class="shot-call"/><circle cx="51" cy="160" r="4" fill="#0d7480"/>
-  <text x="63" y="166" class="shot-tool">校园通 · 读取作业附件</text><text x="321" y="165" class="shot-source">学习通 · 教师附件</text>
-  <text x="37" y="211" class="shot-reply">已读取《实验说明.docx》</text>
-  <text x="37" y="237" class="shot-line">第 2 段：提交源代码。</text><text x="37" y="260" class="shot-line">第 3 段：附上程序运行结果。</text><text x="37" y="283" class="shot-line">这是教师提供的说明，不是你的提交。</text>
-  <path d="M36 299h428" class="shot-rule"/><text x="37" y="319" class="shot-muted">演示数据 · 无真实账号调用</text>
-</svg><figcaption><b>读实验附件</b><span>区分教师附件和本人提交，回复注明文件名与段落。</span></figcaption></figure></div>
-<div id="demo-calendar" class="demo-panel" hidden><div class="demo-caption"><h3>这条通知能回学校官网核对吗？</h3><p>查华水教务处、学校官网与江淮校区等公开栏目，带回原通知与公开附件。考试地点和调课看最新通知。</p></div><figure class="campus-shot"><svg viewBox="0 0 500 346" class="campus-shot__image" role="img" aria-labelledby="shot-date-title shot-date-desc" xmlns="http://www.w3.org/2000/svg">
-  <title id="shot-date-title">查教务校历对话预览</title>
-  <desc id="shot-date-desc">用户：学校校历在哪？帮我找原链接。。校园通 · 查询华水校历。回复：找到了教务处的校历页面 来源：华北水利水电大学教务处 校历页面与学年附件分开列出。 临时调整仍以学校原通知为准。</desc>
-  <defs><linearGradient id="shot-wash-date" x2="1" y2="1"><stop stop-color="#d7e7f0"/><stop offset="1" stop-color="#cde7e5"/></linearGradient></defs>
-  <rect width="500" height="346" rx="20" fill="url(#shot-wash-date)"/>
-  <rect x="16" y="16" width="468" height="314" rx="15" class="shot-shell"/>
-  <path d="M17 59h466" class="shot-rule"/>
-  <circle cx="34" cy="38" r="3.5" fill="#bac7ca"/><circle cx="45" cy="38" r="3.5" fill="#bac7ca"/><circle cx="56" cy="38" r="3.5" fill="#bac7ca"/>
-  <text x="72" y="44" class="shot-title">ChatGPT · 校园通</text>
-  <rect x="393" y="27" width="72" height="22" rx="11" class="shot-tag"/><text x="407" y="43" class="shot-tag-text">示例预览</text>
-  <rect x="84" y="74" width="380" height="49" rx="12" class="shot-user"/>
-  <text x="100" y="105" class="shot-question">学校校历在哪？帮我找原链接。</text>
-  <rect x="36" y="139" width="428" height="41" rx="9" class="shot-call"/><circle cx="51" cy="160" r="4" fill="#0d7480"/>
-  <text x="63" y="166" class="shot-tool">校园通 · 查询华水校历</text><text x="321" y="165" class="shot-source">华水教务处 · 公开信息</text>
-  <text x="37" y="211" class="shot-reply">找到了教务处的校历页面</text>
-  <text x="37" y="237" class="shot-line">来源：华北水利水电大学教务处</text><text x="37" y="260" class="shot-line">校历页面与学年附件分开列出。</text><text x="37" y="283" class="shot-line">临时调整仍以学校原通知为准。</text>
-  <path d="M36 299h428" class="shot-rule"/><text x="37" y="319" class="shot-muted">演示数据 · 无真实账号调用</text>
-</svg><figcaption><b>查教务校历</b><span>返回校历的学校来源，方便继续核对原文和附件。</span></figcaption></figure></div>
+   <div id="demo-homework" class="demo-panel"><div class="demo-caption"><h3>今天先做哪份作业？</h3><p>从已授权的学习通课程找待交项，列出课名、作业名和截止时间。没查到日期就标明，不替你猜。</p></div><figure class="campus-shot"><a class="dot-shot-link" href="/projects/campus-connect/previews/dot-homework.webp" target="_blank" rel="noopener noreferrer" aria-label="打开查待交作业的 Dot 对话大图"><img class="dot-shot" src="/projects/campus-connect/previews/dot-homework.webp" width="780" height="1360" loading="lazy" decoding="async" alt="你向 Dot 问本周待交作业；校园通查询后，Dot 列出最早的截止时间并单列日期未知的任务。"></a><figcaption><b>查待交作业</b><span>先列待交项目，再从平台返回的数据里核对截止时间。</span></figcaption></figure></div>
+<div id="demo-files" class="demo-panel" hidden><div class="demo-caption"><h3>老师给的实验要求写在哪？</h3><p>把老师的附件和你提交的文件分开。读到要求时注明文件名和页码或段落，方便你回原文核对。</p></div><figure class="campus-shot"><a class="dot-shot-link" href="/projects/campus-connect/previews/dot-files.webp" target="_blank" rel="noopener noreferrer" aria-label="打开读实验附件的 Dot 对话大图"><img class="dot-shot" src="/projects/campus-connect/previews/dot-files.webp" width="780" height="1360" loading="lazy" decoding="async" alt="你问老师的实验要求；校园通读取教师附件，Dot 标出文档名称、段落和两项提交材料。"></a><figcaption><b>读实验附件</b><span>区分教师附件和本人提交，回复注明文件名与段落。</span></figcaption></figure></div>
+<div id="demo-calendar" class="demo-panel" hidden><div class="demo-caption"><h3>这条通知能回学校官网核对吗？</h3><p>查华水教务处、学校官网与江淮校区等公开栏目，带回原通知与公开附件。考试地点和调课看最新通知。</p></div><figure class="campus-shot"><a class="dot-shot-link" href="/projects/campus-connect/previews/dot-calendar.webp" target="_blank" rel="noopener noreferrer" aria-label="打开查教务校历的 Dot 对话大图"><img class="dot-shot" src="/projects/campus-connect/previews/dot-calendar.webp" width="780" height="1360" loading="lazy" decoding="async" alt="你向 Dot 要学校校历原链接；校园通查询后，Dot 标出华水教务处来源。"></a><figcaption><b>查教务校历</b><span>返回校历的学校来源，方便继续核对原文和附件。</span></figcaption></figure></div>
   </div></div>
  </section>
 
