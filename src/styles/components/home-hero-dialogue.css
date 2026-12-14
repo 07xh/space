@@ -150,7 +150,7 @@
 }
 
 /* 移动端首页由 HomeMobile 承担，桌面 hero 不挂载，角色一并隐藏 */
-@media (max-width: 768px) {
+@media (max-width: 900px) {
 	.home-hero__dialogue {
 		display: none;
 	}

@@ -35,9 +35,7 @@ async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 		if (!a.data.pinned && b.data.pinned) return 1;
 
 		// 如果置顶状态相同，则按发布日期排序
-		const dateA = new Date(a.data.published);
-		const dateB = new Date(b.data.published);
-		return dateA > dateB ? -1 : 1;
+		return b.data.published.getTime() - a.data.published.getTime();
 	});
 	return sorted;
 }

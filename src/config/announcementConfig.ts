@@ -1,10 +1,15 @@
 import type { AnnouncementConfig } from "../types/config";
 
 export const announcementConfig: AnnouncementConfig = {
-  title: "公告",
-  // Personal content only. The original author's update history is not reused.
-  items: [
-    { tag: "建站", title: "新站测试中", content: "07xh Space 正在移植开源主题与博客内容，正式网站暂时保持不变。", time: "2026-11-19", sort: 1 },
-  ],
-  closable: true,
+	title: "公告",
+	items: [
+		{
+			tag: "站点",
+			title: "07xh Space 已上线",
+			content: "博客与公开项目介绍页已独立运行。学序和校园通 MCP 均提供独立项目页面；功能状态以项目页面和 GitHub 仓库为准。",
+			time: "2026-12-14",
+			sort: 1,
+		},
+	],
+	closable: true,
 };

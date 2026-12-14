@@ -7,7 +7,7 @@
 - Full upstream implementation: https://github.com/MmzMing/my-blog
 - Reference source revision is recorded in the GitHub Actions import run.
 - The original layout, scroll scenes, navigation, mobile UI and reader components
-  are retained intact for a first fidelity test.
+  are retained as the site's current foundation.
 - Original project copyright notices are retained in LICENSE.
 
 ## Imported content
@@ -15,8 +15,9 @@
 Public Markdown, project metadata and user-owned media are imported from
 https://github.com/07xh/Firefly . The source author's posts are excluded.
 The personal identity, contact, comments, analytics and payment details are
-disabled or replaced with 07xh configuration. Some upstream art assets still
-exist for fidelity testing and must be reviewed/replaced before public launch.
+disabled or replaced with 07xh configuration. Source-only gallery and PIO model
+assets remain in Git for future use; the build excludes those directories from
+`dist/` whenever their corresponding features are disabled.
 
 ## Additional design references for the next integration phase
 
@@ -52,5 +53,5 @@ The tests cover native MobileDock expansion, project and moment content, origina
 Fancybox gallery, legacy /posts/ redirect, primary public media, and layout overflow.
 
 The action uploads actual browser screenshots for inspection. A build passing alone
-does not guarantee full visual or device parity; keep the legacy Firefly site live
-until the new preview deployment has been reviewed.
+does not guarantee full visual or device parity. Pull requests validate without
+deploying; only the main-branch Worker workflow can update production.

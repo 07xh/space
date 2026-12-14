@@ -56,21 +56,45 @@ if (process.env.NODE_ENV === "development") {
 	setMaxListeners(20);
 }
 
-// 读取文章 frontmatter 的 published/updated 字段，用于 sitemap lastmod
+// 读取文章 frontmatter 的 published/updated 字段，用于 sitemap lastmod。
+// 内容集合同时接受 .md 与 .mdx；Sitemap URL 中的中文 slug 需要先解码再定位源文件。
 const postsDir = path.resolve("./src/content/posts");
+const postExtensions = [".md", ".mdx"];
 const postLastmodCache = new Map();
 function getPostLastmod(postId) {
 	if (postLastmodCache.has(postId)) return postLastmodCache.get(postId);
-	const filePath = path.join(postsDir, `${postId}.md`);
+
+	let decodedPostId = postId;
+	try {
+		decodedPostId = decodeURIComponent(postId);
+	} catch {
+		// Malformed URL encoding cannot identify a source file; keep the original slug.
+	}
+	const normalizedPostId = decodedPostId.replace(/^\/+|\/+$/g, "");
 	let lastmod = null;
-	if (fs.existsSync(filePath)) {
+
+	for (const extension of postExtensions) {
+		const filePath = path.resolve(postsDir, `${normalizedPostId}${extension}`);
+		const relativePath = path.relative(postsDir, filePath);
+		if (
+			!relativePath ||
+			relativePath === ".." ||
+			relativePath.startsWith(".." + path.sep) ||
+			path.isAbsolute(relativePath) ||
+			!fs.existsSync(filePath)
+		) {
+			continue;
+		}
+
 		try {
 			const { data } = matter.read(filePath);
 			lastmod = data.updated || data.published || null;
+			break;
 		} catch {
-			// frontmatter 解析失败时返回 null
+			// frontmatter 解析失败时返回 null，继续尝试另一种受支持的扩展名。
 		}
 	}
+
 	postLastmodCache.set(postId, lastmod);
 	return lastmod;
 }
