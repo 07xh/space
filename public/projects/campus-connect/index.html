@@ -35,7 +35,7 @@ h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);lett
 .demo-heading{grid-area:1/1;display:grid;gap:.36rem;align-content:start;margin-bottom:.9rem;padding-top:.3rem}
 .demo-heading h2{font-size:clamp(1.35rem,2.7vw,2rem);letter-spacing:-.035em}
 .demo-heading small{font-size:.78rem;color:var(--p-muted)}
-.switcher{grid-area:2/1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,29rem);gap:.45rem;margin-bottom:clamp(1rem,2.8vw,2rem)}
+.switcher{grid-area:2/1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,29rem);gap:.45rem;margin-bottom:clamp(1rem,2.8vw,2rem)}
 .switcher button{color:#34505a;border:1px solid transparent;background:#eef3f5;font:650 .9rem/1.3 var(--font-text);padding:.55rem .3rem;border-radius:9px;min-height:42px;cursor:pointer;overflow-wrap:anywhere}
 .switcher .is-current{background:#e3f0ee;border-color:#9ac0c0;color:#105864}
 .demo-panel:not([hidden]){display:contents}
@@ -48,7 +48,7 @@ h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);lett
 .dot-shot{display:block;width:100%;height:auto}
 .campus-shot figcaption{font-size:.76rem;color:var(--p-muted);padding-top:.45rem;text-align:right}
 .section{margin-block:clamp(3rem,7vw,6rem)}
-#features,.walkthrough-wrap{max-width:930px}
+#features{max-width:930px}
 .scope summary:focus-visible{outline-offset:1px}.section h2{font-size:clamp(1.6rem,4vw,2.7rem);letter-spacing:-.035em;margin-bottom:.65rem}
 .section-intro{color:var(--p-muted);max-width:52rem;margin-bottom:1.25rem}
 .scopes{border-top:1px solid var(--line)}.scope{border-bottom:1px solid var(--line);padding:.9rem .15rem}
@@ -81,7 +81,7 @@ h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);lett
  .switcher{margin-bottom:1rem}
  .steps li+li{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:.65rem}
 }
-.skill-flow{max-width:930px}.skill-flow .work{background:var(--mint)}.skill-flow .steps{padding-bottom:.7rem}.skill-example{margin-top:.8rem;font-size:.92rem}.skill-example a,.skill-links a{color:#105864;font-weight:680}.skill-more{margin-top:.75rem}.skill-more p+p{margin-top:.55rem}.skill-links{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem;margin-top:.7rem}
+.skill-flow{max-width:930px}.skill-flow .work{background:var(--mint)}.skill-flow .steps{padding-bottom:.7rem}.skill-links a{color:#105864;font-weight:680}.skill-more{margin-top:.75rem}.skill-more p+p{margin-top:.55rem}.skill-links{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem;margin-top:.7rem}
 </style>
 </head>
 <body>
@@ -97,14 +97,10 @@ h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);lett
 
  <section id="chat-previews" class="wrap demo-wrap" aria-labelledby="demo-title">
   <div id="example" class="demo-heading"><h2 id="demo-title">看看 Dot 怎么回复</h2><small>对话演示 · 不含个人数据</small></div>
-  <div class="switcher" aria-label="切换使用场景"><button type="button" data-scene="homework" aria-controls="demo-homework" aria-pressed="true" class="is-current">待交作业</button><button type="button" data-scene="files" aria-controls="demo-files" aria-pressed="false">实验报告七</button><button type="button" data-scene="calendar" aria-controls="demo-calendar" aria-pressed="false">校园校历</button></div>
+  <div class="switcher" aria-label="切换使用场景"><button type="button" data-scene="homework" aria-controls="demo-homework" aria-pressed="true" class="is-current">待交作业</button><button type="button" data-scene="calendar" aria-controls="demo-calendar" aria-pressed="false">校园校历</button></div>
    <div id="demo-homework" class="demo-panel">
     <div class="demo-caption"><h3>先做哪份作业？</h3><p>把已授权课程内的待交项按平台提供的截止时间整理。</p></div>
     <figure class="campus-shot"><a class="dot-shot-link" href="/projects/campus-connect/previews/dot-homework.webp" target="_blank" rel="noopener noreferrer" aria-label="打开待交作业宣传图大图"><img class="dot-shot" src="/projects/campus-connect/previews/dot-homework.webp" width="1122" height="1402" decoding="async" fetchpriority="high" alt="待交作业宣传图：Dot 查询后列出待交的课程练习和示例截止时间。"></a><figcaption>点图查看大图 ↗</figcaption></figure>
-   </div>
-   <div id="demo-files" class="demo-panel" hidden>
-    <div class="demo-caption"><h3>四道题，解成一份报告</h3><p>同一份文件实验，四道题都给出解法、完整代码和验证结果。<br><a href="/projects/campus-connect/examples/lab7/">打开完整实验报告示例 ↗</a></p></div>
-    <figure class="campus-shot"><a class="dot-shot-link" href="/projects/campus-connect/previews/dot-files.webp" target="_blank" rel="noopener noreferrer" aria-label="打开实验报告七宣传图大图"><img class="dot-shot" src="/projects/campus-connect/previews/dot-files.webp" width="1122" height="1402" decoding="async" loading="lazy" alt="实验报告七宣传图：完整展示文本转换、CSV 读写、文件均值、缺勤统计四题的样例结果；旁边可打开逐题代码及输出。"></a><figcaption>点图查看大图 ↗</figcaption></figure>
    </div>
    <div id="demo-calendar" class="demo-panel" hidden>
     <div class="demo-caption"><h3>上哪儿核对校历？</h3><p>从已接入的学校公开来源找原通知和校历附件。</p></div>
@@ -140,11 +136,10 @@ h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);lett
     <p>把查询和工作流分开。想换一种讲题方式或日报格式，改 Skill 就行，不用改连接器。</p>
    </div>
    <ol class="steps">
-    <li><small>01 · 提出请求</small><h3>“把实验报告七的四道题逐题解完”</h3><p>给出课程和报告名称，不用先找附件或记工具名。</p></li>
-    <li><small>02 · 读取题目</small><h3>附件阅读 Skill 调用 MCP</h3><p>定位报告，列出教师附件，分页读取实验要求。只读取当前账号能访问的内容。</p></li>
-    <li><small>03 · 完成解题</small><h3>作业讲解 Skill 接手</h3><p>把题面变成逐题思路、完整代码和样例输出，不只整理附件，也不提交作业。</p></li>
+    <li><small>01 · 提出请求</small><h3>“读一下作业附件，再讲讲这道题”</h3><p>给出课程和作业名称，不用先找附件或记工具名。</p></li>
+    <li><small>02 · 读取题目</small><h3>附件阅读 Skill 调用 MCP</h3><p>定位作业，列出教师附件，分页读取相关题目。只读取当前账号能访问的内容。</p></li>
+    <li><small>03 · 讲解题目</small><h3>作业讲解 Skill 接手</h3><p>结合题面解释解题思路，区分附件原文与模型推导，不提交作业。</p></li>
    </ol>
-   <p class="skill-example"><a href="/projects/campus-connect/examples/lab7/">查看四道题的完整示例报告 ↗</a></p>
   </div>
   <details class="scope skill-more">
    <summary>查看内置 Skill，或定制自己的工作流</summary>
