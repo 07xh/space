@@ -239,7 +239,6 @@ export function defaultFilters(scene: Scene): FilterState {
 		query: "",
 		tag: "",
 		minPosts: 1,
-		showCooccurrence: false,
 		particles: true,
 	};
 }

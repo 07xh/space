@@ -230,17 +230,6 @@ export async function getRelatedTagMap(limit = 8): Promise<Map<string, Tag[]>> {
 	return result;
 }
 
-/**
- * 提取全部文章的标题，按 collection id 索引。
- *
- * 必须走共享的 `renderPostCached` 而不是正则扫 `entry.body`：slug 由 rehype-slug 在同一条
- * rehype 链上生成，只有这样锚点才和文章页 DOM 里的 id 逐字一致。自己用
- * github-slugger 复算会在去重后缀（`-1`/`-2`）、标题内 inline code、KaTeX 上漂移，
- * 产出跳不到位置的深链。
- *
- * 串行而非 Promise.all —— render 会跑完整 markdown 链（KaTeX / mermaid /
- * plantuml / expressive-code），并发会把子进程打满。
- */
 /** Build the category/article graph without rendering every Markdown body. */
 export async function getKnowledgeGraphData(): Promise<KGData> {
   const posts = await getAllPosts();

@@ -33,7 +33,7 @@ const strings = {
 	forceLayout: i18n(I18nKey.kgLayoutForce),
 };
 
-// 详情面板的分组渲染顺序：标签 → 文档 → 小标题（与控制器 groups 的产出顺序一致）
+// 详情面板列出真实系列关联文章；标签与系列作为文章元数据展示。
 const detailGroups = [
 	{ tier: "post", label: i18n(I18nKey.kgTierPost) },
 ] as const;
@@ -256,12 +256,7 @@ const detailGroups = [
       else if (action === "reset-view") ctrl.resetView();
       else if (action === "deselect") ctrl.select(null);
       else if (action === "toggle-layout") ctrl.toggleLayout();
-      // dock 上的两个开关是「一颗按钮一个态」，状态就记在 aria-pressed 上
-      else if (action === "toggle-cooccurrence") {
-        const next = target.getAttribute("aria-pressed") !== "true";
-        target.setAttribute("aria-pressed", String(next));
-        ctrl.patchFilters({ showCooccurrence: next });
-      } else if (action === "toggle-particles") {
+      else if (action === "toggle-particles") {
         const next = target.getAttribute("aria-pressed") !== "true";
         target.setAttribute("aria-pressed", String(next));
         ctrl.patchFilters({ particles: next });

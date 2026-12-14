@@ -9,7 +9,7 @@ interface Props {
 
 const { meta } = Astro.props;
 
-// 层级开关：标题层默认关 —— 179 个节点一上来就铺开会糊成一片
+// 只保留分类与文章两种核心节点；标签改为筛选条件。
 const tiers = [
   {
     key: "category",
@@ -33,7 +33,7 @@ const statsTemplate = i18n(I18nKey.kgStats);
     两者是兄弟而非嵌套：弹窗嵌进竖条会变成 flex item，还得跟 overflow 搏斗；
     仓库既有做法是独立定位元素 + JS 量测（见 navbar-dropdown-controller.ts:78）。
 
-    高频动作（布局切换、共现连线、流动粒子、播放）直接摊成按钮，低频的
+    高频动作（布局切换、视图重置、流动粒子、播放）直接摊成按钮，低频的
     搜索与勾选收进弹窗。aria-pressed 初值必须和 scene.ts 的 defaultFilters()
     对齐，否则按钮点亮态和画布实际状态会反着。
 
@@ -41,6 +41,37 @@ const statsTemplate = i18n(I18nKey.kgStats);
     写内联样式，这里只给静态结构。控件全部构建期渲染，交互只切属性，
     零 DOM 创建 —— 与原面板一致 */}
 <nav class="kg-dock" data-kg-dock aria-label={i18n(I18nKey.kgPanelTitle)}>
+  <button type="button" class="kg-dock__btn" data-kg-action="toggle-popover"
+    data-kg-popover-trigger aria-expanded="false" aria-controls="kg-filter-popover"
+    data-tooltip={i18n(I18nKey.kgSectionFilters)} aria-label={i18n(I18nKey.kgSectionFilters)}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5.5h16l-6.2 7.3v5.4l-3.6 2.1v-7.5z" />
+      </g>
+    </svg>
+  </button>
+  <button type="button" class="kg-dock__btn" data-kg-action="toggle-layout"
+    aria-pressed="false" data-tooltip={i18n(I18nKey.kgLayoutMindmap)}
+    aria-label={i18n(I18nKey.kgLayoutMindmap)}>
+    <svg class="kg-dock__icon kg-dock__icon--mindmap" viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M7 12h3.2M10.2 12c2.7 0 2.5-7 6.1-7M10.2 12c2.7 0 2.5 7 6.1 7M10.2 12h6.1" />
+        <circle cx="5" cy="12" r="1.9" /><circle cx="18.3" cy="5" r="1.9" />
+        <circle cx="18.3" cy="12" r="1.9" /><circle cx="18.3" cy="19" r="1.9" />
+      </g>
+    </svg>
+    <svg class="kg-dock__icon kg-dock__icon--force" viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M12 12 6 6.8M12 12l7 2.6M12 12l-3 6.8" />
+        <circle cx="12" cy="12" r="2.2" /><circle cx="6" cy="6.8" r="1.6" />
+        <circle cx="19" cy="14.6" r="1.6" /><circle cx="9" cy="18.8" r="1.6" />
+      </g>
+    </svg>
+  </button>
+  <button type="button" class="kg-dock__btn" data-kg-action="reset-view"
+    data-tooltip={i18n(I18nKey.kgResetView)} aria-label={i18n(I18nKey.kgResetView)}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+  </button>
   <button
     type="button"
     class="kg-dock__btn"

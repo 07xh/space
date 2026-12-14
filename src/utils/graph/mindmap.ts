@@ -1,6 +1,6 @@
 import type { Point } from "./geometry";
-import type { Scene, SceneNode } from "./scene";
-import type { KGLinkKind } from "./types";
+import type { Scene } from "./scene";
+import type { KGLinkKind, SceneNode } from "./types";
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const PAD = 64;
@@ -13,8 +13,12 @@ const PAD = 64;
  */
 export function computeMindmapLayout(scene: Scene): Map<string, Point> {
   const positions = new Map<string, Point>();
-  const categories = scene.byTier.category.filter((node) => node.filtered);
   const posts = scene.byTier.post.filter((node) => node.filtered);
+  const categories = scene.byTier.category.filter(
+    (category) =>
+      category.filtered ||
+      posts.some((post) => post.data.categoryId === category.data.id),
+  );
   if (categories.length === 0) return positions;
 
   const width = Math.max(1, scene.width);
@@ -40,7 +44,7 @@ export function computeMindmapLayout(scene: Scene): Map<string, Point> {
       y: PAD + (row + 0.5) * cellHeight,
     };
     categoryCenters.set(category.data.id, center);
-    positions.set(category.data.id, center);
+    if (category.filtered) positions.set(category.data.id, center);
 
     const members = postsByCategory.get(category.data.id) ?? [];
     members.sort(

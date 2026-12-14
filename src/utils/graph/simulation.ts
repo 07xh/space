@@ -46,10 +46,8 @@ const RADIAL_STRENGTH: Record<string, number> = {
 const active = (node: SceneNode): boolean => node.filtered && node.revealed;
 
 /**
- * 花朵式角度目标：每个节点在所属分类的扇面里占一片「花瓣」。
- * 分类守中线；标签按权重顺序在扇面内均分角度；文章沿主标签的花瓣角
- * 继续向外。配合 forceRadial 的层级半径，每个分类会开成一朵放射状的花，
- * 而不是一团混沌的点云。
+ * 分类节点占据各自扇区，文章在所属分类的扇区内均匀展开。
+ * 不再经过标签中间层，避免同一分类的文章挤在同一条径向线上。
  */
 function computePetalTargets(scene: Scene): Map<string, number> {
   const targets = new Map<string, number>();
@@ -113,73 +111,6 @@ function forceSector(scene: Scene, strength: number) {
 	};
 	force.initialize = (input: SceneNode[]): void => {
 		nodes = input;
-	};
-	return force;
-}
-
-/**
- * 标题扇形力：同一篇文章的小标题围绕文章均分角度排开，像枝叶绕枝展开。
- * 连线弹簧只约束距离不约束角度，不加这个力的话，同篇文章的标题
- * 会无序地绕文章公转、挤成一团；给每个标题分配唯一的目标角后
- * 聚团从根上不可能发生。
- */
-function forceHeadingFan(scene: Scene, strength: number) {
-	let nodes: SceneNode[] = [];
-	const groups: { post: SceneNode; headings: SceneNode[] }[] = [];
-
-	const build = (): void => {
-		groups.length = 0;
-		const byPost = new Map<SceneNode, SceneNode[]>();
-		for (const node of nodes) {
-			if (node.tier !== "heading") continue;
-			let post: SceneNode | undefined;
-			for (const parentId of node.parents) {
-				const parent = scene.nodeMap.get(parentId);
-				if (parent?.tier === "post") {
-					post = parent;
-					break;
-				}
-			}
-			if (!post) continue;
-			const list = byPost.get(post) ?? [];
-			byPost.set(post, list);
-			list.push(node);
-		}
-		for (const [post, headings] of byPost) groups.push({ post, headings });
-	};
-
-	const force = (alpha: number): void => {
-		const cx = scene.width / 2;
-		const cy = scene.height / 2;
-		for (const { post, headings } of groups) {
-			if (!active(post)) continue;
-			// 扇面基准角取「背离画布中心」的方向，让枝叶朝外侧展开
-			const baseAngle = Math.atan2((post.y ?? 0) - cy, (post.x ?? 0) - cx);
-			let count = 0;
-			for (const heading of headings) if (active(heading)) count++;
-			if (count === 0) continue;
-			let slot = 0;
-			for (const heading of headings) {
-				if (!active(heading)) continue;
-				// 单个标题直接落在径向外侧；多个则绕文章一整圈均分
-				const target =
-					count === 1 ? baseAngle : baseAngle + (slot / count) * Math.PI * 2;
-				slot++;
-				const dx = (heading.x ?? 0) - (post.x ?? 0);
-				const dy = (heading.y ?? 0) - (post.y ?? 0);
-				let delta = target - Math.atan2(dy, dx);
-				while (delta > Math.PI) delta -= Math.PI * 2;
-				while (delta < -Math.PI) delta += Math.PI * 2;
-				// 切向加速度：(-dy, dx)/r 是单位切向量，乘 r 换算成弧长位移
-				const k = strength * alpha * delta;
-				heading.vx = (heading.vx ?? 0) - dy * k;
-				heading.vy = (heading.vy ?? 0) + dx * k;
-			}
-		}
-	};
-	force.initialize = (input: SceneNode[]): void => {
-		nodes = input;
-		build();
 	};
 	return force;
 }

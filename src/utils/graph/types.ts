@@ -71,7 +71,6 @@ export type FilterState = {
 	query: string;
 	tag: string;
 	minPosts: number;
-	showCooccurrence: boolean;
 	particles: boolean;
 };
 
