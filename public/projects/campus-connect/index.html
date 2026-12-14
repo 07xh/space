@@ -161,6 +161,29 @@
  .campus-window__tool {display:flex}
  .campus-feature {min-height:150px;padding:.65rem}
 }
+
+.campus-gallery .section-head {margin-bottom:var(--s-6)}
+.campus-shots {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.campus-shot {margin:0;min-width:0}
+.campus-shot figcaption {display:grid;gap:.18rem;padding:.75rem .12rem;color:var(--muted);font-size:.875rem}
+.campus-shot figcaption b {color:var(--ink);font-size:1rem}
+.campus-shot__image {width:100%;height:auto;display:block;border-radius:var(--r-lg);font-family:var(--font-text);color:#1f3038}
+.campus-shot__image text {fill:currentColor}
+.campus-shot__image .shot-rule {stroke:#e2eaed;fill:none}
+.campus-shot__image .shot-shell {fill:#fff;stroke:#d5e0e3}
+.campus-shot__image .shot-title {font-size:16px;font-weight:700}
+.campus-shot__image .shot-tag {fill:#ecf0f2}
+.campus-shot__image .shot-tag-text {font-size:13px;fill:#4b5f67}
+.campus-shot__image .shot-user {fill:#f0f4f6}
+.campus-shot__image .shot-question {font-size:19px;font-weight:600}
+.campus-shot__image .shot-call {fill:#eaf5f3;stroke:#d7ebe7}
+.campus-shot__image .shot-tool {font-size:17px;font-weight:700;fill:#0d6570}
+.campus-shot__image .shot-source {font-size:13px;fill:#315d63}
+.campus-shot__image .shot-reply {font-size:21px;font-weight:700}
+.campus-shot__image .shot-line {font-size:17px;fill:#42555d}
+.campus-shot__image .shot-muted {font-size:12px;fill:#52646d}
+@media(max-width:1023px){.campus-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:679px){.campus-shots{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="/projects/studyflow/assets/backgrounds/backgrounds.js" defer></script>
 </head>
@@ -220,6 +243,66 @@
    <div class="ui ui-notify campus-note"><ul class="ui-notify__list"><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="4">查</span><span class="ui-note__text"><span class="ui-note__title">Skill</span><span class="ui-note__body">理解问题和组织结果</span></span></li><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="4">查</span><span class="ui-note__text"><span class="ui-note__title">MCP</span><span class="ui-note__body">只读取对应的数据</span></span></li></ul></div>
   </div></article></div>
   </div></div></section>
+
+  <section class="section campus-gallery" id="chat-previews" aria-labelledby="chat-previews-h"><div class="wrap">
+    <div class="section-head"><h2 id="chat-previews-h">实际会怎么问？<span class="muted">看提问、工具调用和回复。</span></h2><p class="muted">三张示意图，使用演示数据，不展示真实聊天记录。</p></div>
+    <div class="campus-shots">
+<figure class="campus-shot"><svg viewBox="0 0 500 346" class="campus-shot__image" role="img" aria-labelledby="shot-hw-title shot-hw-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="shot-hw-title">查待交作业对话预览</title>
+  <desc id="shot-hw-desc">用户：这周还有哪些作业没交？。校园通 · 查询待交作业。回复：有一项待交：Python 分支练习 示例截止：周五 19:00 课程：Python 程序设计 未提供截止时间的作业会单独标注。</desc>
+  <defs><linearGradient id="shot-wash-hw" x2="1" y2="1"><stop stop-color="#d7e7f0"/><stop offset="1" stop-color="#cde7e5"/></linearGradient></defs>
+  <rect width="500" height="346" rx="20" fill="url(#shot-wash-hw)"/>
+  <rect x="16" y="16" width="468" height="314" rx="15" class="shot-shell"/>
+  <path d="M17 59h466" class="shot-rule"/>
+  <circle cx="34" cy="38" r="3.5" fill="#bac7ca"/><circle cx="45" cy="38" r="3.5" fill="#bac7ca"/><circle cx="56" cy="38" r="3.5" fill="#bac7ca"/>
+  <text x="72" y="44" class="shot-title">ChatGPT · 校园通</text>
+  <rect x="393" y="27" width="72" height="22" rx="11" class="shot-tag"/><text x="407" y="43" class="shot-tag-text">示例预览</text>
+  <rect x="84" y="74" width="380" height="49" rx="12" class="shot-user"/>
+  <text x="100" y="105" class="shot-question">这周还有哪些作业没交？</text>
+  <rect x="36" y="139" width="428" height="41" rx="9" class="shot-call"/><circle cx="51" cy="160" r="4" fill="#0d7480"/>
+  <text x="63" y="166" class="shot-tool">校园通 · 查询待交作业</text><text x="321" y="165" class="shot-source">学习通 · 已授权课程</text>
+  <text x="37" y="211" class="shot-reply">有一项待交：Python 分支练习</text>
+  <text x="37" y="237" class="shot-line">示例截止：周五 19:00</text><text x="37" y="260" class="shot-line">课程：Python 程序设计</text><text x="37" y="283" class="shot-line">未提供截止时间的作业会单独标注。</text>
+  <path d="M36 299h428" class="shot-rule"/><text x="37" y="319" class="shot-muted">演示数据 · 无真实账号调用</text>
+</svg><figcaption><b>查待交作业</b><span>先列待交项目，再从平台返回的数据里核对截止时间。</span></figcaption></figure>
+<figure class="campus-shot"><svg viewBox="0 0 500 346" class="campus-shot__image" role="img" aria-labelledby="shot-file-title shot-file-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="shot-file-title">读实验附件对话预览</title>
+  <desc id="shot-file-desc">用户：帮我看实验报告的老师附件。。校园通 · 读取作业附件。回复：已读取《实验说明.docx》 第 2 段：提交源代码。 第 3 段：附上程序运行结果。 这是教师提供的说明，不是你的提交。</desc>
+  <defs><linearGradient id="shot-wash-file" x2="1" y2="1"><stop stop-color="#d7e7f0"/><stop offset="1" stop-color="#cde7e5"/></linearGradient></defs>
+  <rect width="500" height="346" rx="20" fill="url(#shot-wash-file)"/>
+  <rect x="16" y="16" width="468" height="314" rx="15" class="shot-shell"/>
+  <path d="M17 59h466" class="shot-rule"/>
+  <circle cx="34" cy="38" r="3.5" fill="#bac7ca"/><circle cx="45" cy="38" r="3.5" fill="#bac7ca"/><circle cx="56" cy="38" r="3.5" fill="#bac7ca"/>
+  <text x="72" y="44" class="shot-title">ChatGPT · 校园通</text>
+  <rect x="393" y="27" width="72" height="22" rx="11" class="shot-tag"/><text x="407" y="43" class="shot-tag-text">示例预览</text>
+  <rect x="84" y="74" width="380" height="49" rx="12" class="shot-user"/>
+  <text x="100" y="105" class="shot-question">帮我看实验报告的老师附件。</text>
+  <rect x="36" y="139" width="428" height="41" rx="9" class="shot-call"/><circle cx="51" cy="160" r="4" fill="#0d7480"/>
+  <text x="63" y="166" class="shot-tool">校园通 · 读取作业附件</text><text x="321" y="165" class="shot-source">学习通 · 教师附件</text>
+  <text x="37" y="211" class="shot-reply">已读取《实验说明.docx》</text>
+  <text x="37" y="237" class="shot-line">第 2 段：提交源代码。</text><text x="37" y="260" class="shot-line">第 3 段：附上程序运行结果。</text><text x="37" y="283" class="shot-line">这是教师提供的说明，不是你的提交。</text>
+  <path d="M36 299h428" class="shot-rule"/><text x="37" y="319" class="shot-muted">演示数据 · 无真实账号调用</text>
+</svg><figcaption><b>读实验附件</b><span>区分教师附件和本人提交，回复注明文件名与段落。</span></figcaption></figure>
+<figure class="campus-shot"><svg viewBox="0 0 500 346" class="campus-shot__image" role="img" aria-labelledby="shot-date-title shot-date-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="shot-date-title">查教务校历对话预览</title>
+  <desc id="shot-date-desc">用户：学校校历在哪？帮我找原链接。。校园通 · 查询华水校历。回复：找到了教务处的校历页面 来源：华北水利水电大学教务处 校历页面与学年附件分开列出。 临时调整仍以学校原通知为准。</desc>
+  <defs><linearGradient id="shot-wash-date" x2="1" y2="1"><stop stop-color="#d7e7f0"/><stop offset="1" stop-color="#cde7e5"/></linearGradient></defs>
+  <rect width="500" height="346" rx="20" fill="url(#shot-wash-date)"/>
+  <rect x="16" y="16" width="468" height="314" rx="15" class="shot-shell"/>
+  <path d="M17 59h466" class="shot-rule"/>
+  <circle cx="34" cy="38" r="3.5" fill="#bac7ca"/><circle cx="45" cy="38" r="3.5" fill="#bac7ca"/><circle cx="56" cy="38" r="3.5" fill="#bac7ca"/>
+  <text x="72" y="44" class="shot-title">ChatGPT · 校园通</text>
+  <rect x="393" y="27" width="72" height="22" rx="11" class="shot-tag"/><text x="407" y="43" class="shot-tag-text">示例预览</text>
+  <rect x="84" y="74" width="380" height="49" rx="12" class="shot-user"/>
+  <text x="100" y="105" class="shot-question">学校校历在哪？帮我找原链接。</text>
+  <rect x="36" y="139" width="428" height="41" rx="9" class="shot-call"/><circle cx="51" cy="160" r="4" fill="#0d7480"/>
+  <text x="63" y="166" class="shot-tool">校园通 · 查询华水校历</text><text x="321" y="165" class="shot-source">华水教务处 · 公开信息</text>
+  <text x="37" y="211" class="shot-reply">找到了教务处的校历页面</text>
+  <text x="37" y="237" class="shot-line">来源：华北水利水电大学教务处</text><text x="37" y="260" class="shot-line">校历页面与学年附件分开列出。</text><text x="37" y="283" class="shot-line">临时调整仍以学校原通知为准。</text>
+  <path d="M36 299h428" class="shot-rule"/><text x="37" y="319" class="shot-muted">演示数据 · 无真实账号调用</text>
+</svg><figcaption><b>查教务校历</b><span>返回校历的学校来源，方便继续核对原文和附件。</span></figcaption></figure>
+    </div>
+  </div></section>
 
   <section class="section ground-inverse campus-access" id="access" aria-labelledby="access-h"><div class="wrap">
     <div class="grid">
