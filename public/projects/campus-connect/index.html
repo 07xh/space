@@ -1,175 +1,803 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f9fa">
-<meta name="description" content="可用公开源码自部署的校园通。用 MCP 查作业和读附件，用 Skill 串联学习流程，也可以定制自己的 Skill。">
+<title>校园通 MCP：可自部署的只读学习通查询与校园学习助手</title>
+<meta name="description" content="基于 Cloudflare Worker 原生 ES 模块构建的只读 MCP 服务与五项内置 Skill，在 ChatGPT 或 Claude 中查课表、待交作业、题面与多格式附件。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="校园通 MCP · 可自部署的校园查询助手">
-<meta property="og:description" content="查待交作业、读实验要求、找校园信息。公开源码，可部署到自己的 ChatGPT Sites。">
+<meta property="og:title" content="校园通 MCP：可自部署的只读学习通查询与校园学习助手">
+<meta property="og:description" content="25 项只读 MCP 工具与 5 项可定制 Skill，MIT 开源，可独立部署到自己的 ChatGPT Sites。">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f9fa">
 <link rel="canonical" href="https://0701000.xyz/projects/campus-connect/">
-<title>校园通 MCP · 可自部署的校园查询与学习助手</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d7480'/%3E%3Cpath d='M10 26 32 15l22 11-22 11zM20 31v12c7 7 17 7 24 0V31M54 26v15' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
 <style>
-:root{--p-bg:#f7f9fa;--p-surface:#ecf0f2;--p-ink:#1f3038;--p-muted:#4d626b;--p-action:#0d7480;--line:#d8e4e6;--mint:#e7f2f0;--nav:#f7f9fa;--font-text:"Host Grotesk","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif}
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-padding-top:1rem;color-scheme:light}body{margin:0;color:var(--p-ink);background:var(--p-bg);font:400 16px/1.65 var(--font-text)}
-h1,h2,h3,p,ul,ol,figure{margin:0}h1,h2,h3{line-height:1.16;font-weight:630}
-a{color:inherit;text-underline-offset:.22em}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #0b6380;outline-offset:3px}
-[hidden]{display:none!important}
-.wrap{width:min(1120px,calc(100% - 3rem));margin-inline:auto}
-.topbar{background:var(--nav);border-bottom:1px solid var(--line)}.topbar .wrap{min-height:64px;display:flex;justify-content:space-between;align-items:center;gap:1rem}
-.brand{font-weight:750;text-decoration:none;letter-spacing:-.02em;white-space:nowrap}.brand small{font-size:.74rem;color:var(--p-muted);margin-inline-start:.2rem}
-.toplinks{display:flex;align-items:center;gap:clamp(.75rem,2vw,2rem);font-size:.875rem}.toplinks a{text-decoration:none}.toplinks a:hover{text-decoration:underline}
-.skip{position:absolute;left:.75rem;top:0;padding:.55rem .8rem;background:white;transform:translateY(-120%);z-index:2}.skip:focus{transform:none}
-.hero{text-align:center;padding:clamp(2.5rem,6.8vw,5.2rem) 0 clamp(1.6rem,3vw,2.45rem)}
-.eyebrow{display:inline-block;background:var(--p-surface);border:1px solid var(--line);color:#384f57;border-radius:99px;padding:.24rem .72rem;font-size:.82rem;margin-bottom:1rem}
-h1{max-width:16em;margin-inline:auto;font-size:clamp(2.25rem,6.4vw,4.55rem);letter-spacing:-.055em}h1 span{display:inline-block}
-.lead{max-width:41rem;margin:.94rem auto 0;font-size:clamp(1rem,1.85vw,1.18rem);color:var(--p-muted)}
-.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem;margin-top:1.3rem}
-.btn{display:inline-block;padding:.58rem 1.1rem;border-radius:99px;font-weight:680;font-size:.9rem;text-decoration:none;min-height:42px}
-.primary{color:white;background:var(--p-action)}.primary:hover{background:#095f68}.secondary{color:var(--p-ink);background:var(--p-surface)}.secondary:hover{background:#e0e9eb}
-
-.demo-wrap{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);grid-template-rows:auto auto 1fr;column-gap:clamp(1.5rem,5vw,4rem);max-width:930px;padding-top:clamp(.8rem,2vw,1.6rem)}
-.demo-heading{grid-area:1/1;display:grid;gap:.36rem;align-content:start;margin-bottom:.9rem;padding-top:.3rem}
-.demo-heading h2{font-size:clamp(1.35rem,2.7vw,2rem);letter-spacing:-.035em}
-.demo-heading small{font-size:.78rem;color:var(--p-muted)}
-.switcher{grid-area:2/1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,29rem);gap:.45rem;margin-bottom:clamp(1rem,2.8vw,2rem)}
-.switcher button{color:#34505a;border:1px solid transparent;background:#eef3f5;font:650 .9rem/1.3 var(--font-text);padding:.55rem .3rem;border-radius:9px;min-height:42px;cursor:pointer;overflow-wrap:anywhere}
-.switcher .is-current{background:#e3f0ee;border-color:#9ac0c0;color:#105864}
-.demo-panel:not([hidden]){display:contents}
-.demo-caption{grid-area:3/1;align-self:start;max-width:19rem;padding-top:.25rem}
-.demo-caption h3{font-size:clamp(1.28rem,3.2vw,2rem);margin-bottom:.52rem}
-.demo-caption p{color:var(--p-muted);font-size:.95rem;line-height:1.65}
-.campus-shot{grid-area:1/2/span 3;align-self:start;min-width:0;width:min(100%,460px);margin-inline:auto}
-.dot-shot-link{display:block;overflow:hidden;border-radius:16px;background:#edf3f6;border:1px solid #d8e4e6}
-.dot-shot-link:focus-visible{outline-offset:3px}
-.dot-shot{display:block;width:100%;height:auto}
-.campus-shot figcaption{font-size:.76rem;color:var(--p-muted);padding-top:.45rem;text-align:right}
-.section{margin-block:clamp(3rem,7vw,6rem)}
-#features{max-width:930px}
-.scope summary:focus-visible{outline-offset:1px}.section h2{font-size:clamp(1.6rem,4vw,2.7rem);letter-spacing:-.035em;margin-bottom:.65rem}
-.section-intro{color:var(--p-muted);max-width:52rem;margin-bottom:1.25rem}
-.scopes{border-top:1px solid var(--line)}.scope{border-bottom:1px solid var(--line);padding:.9rem .15rem}
-.scope summary{font-size:clamp(1.03rem,2vw,1.25rem);font-weight:700;cursor:pointer;padding:.35rem 0}
-.scope .body{padding:.45rem 0 .2rem 1.1rem;max-width:65ch;color:#405861}
-.scope .body ul{display:grid;gap:.38rem;padding-inline-start:1rem}
-.work{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(1rem,3vw,1.7rem)}
-.work-header{padding-bottom:1rem;border-bottom:1px solid var(--line)}.work-header .eyebrow{margin-bottom:.5rem}
-.work-header p{color:var(--p-muted)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;list-style:none;padding:1.12rem 0 .1rem}
-.steps li{min-width:0}.steps li+li{border-left:1px solid var(--line);padding-left:1rem}
-.steps small{display:block;color:#0c6069;font-weight:690;margin-bottom:.35rem}
-.steps h3{font-size:1.12rem;margin-bottom:.42rem}.steps p{font-size:.93rem;color:var(--p-muted)}
-.steps code{font-family:ui-monospace,monospace;background:#eaf3f4;padding:.06rem .22rem;border-radius:3px;overflow-wrap:anywhere}
-.access{background:#1f3038;color:#f7f9fa;padding:clamp(1.7rem,5vw,3.3rem) 0}
-.access h2{font-size:clamp(1.45rem,3.5vw,2.25rem);margin-bottom:.7rem}
-.access p{max-width:60ch;color:#c5d7da}.access p+p{margin-top:.45rem}
-.access .btn{margin-top:1rem;background:#f2f7f8;color:#1f3038}.access .tertiary{background:transparent;border:1px solid #91a9af;color:#f2f7f8;margin-inline-start:.3rem}
-.footerline{margin-top:1.7rem;padding-top:.8rem;border-top:1px solid #566f77;color:#c5d7da;font-size:.82rem}
-@media(max-width:680px){
- .wrap{width:calc(100% - 1.75rem)}.topbar .wrap{min-height:56px}.toplinks a:not(:last-child){display:none}
- .hero{text-align:left}.hero h1,.hero .lead{margin-inline:0}.hero h1 span{display:block}.actions{justify-content:flex-start}
- .steps{grid-template-columns:minmax(0,1fr);gap:.75rem}
- .demo-wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto}
- .campus-shot{grid-area:3/1}
- .demo-caption{grid-area:4/1;max-width:none;padding-top:.85rem}
- .demo-caption h3{font-size:1.1rem;margin-bottom:.22rem}
- .demo-caption p{font-size:.87rem}
- .demo-heading small{width:100%}
- .switcher{margin-bottom:1rem}
- .steps li+li{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:.65rem}
+:root {
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-text: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
 }
-.skill-flow{max-width:930px}.skill-flow .work{background:var(--mint)}.skill-flow .steps{padding-bottom:.7rem}.skill-links a{color:#105864;font-weight:680}.skill-more{margin-top:.75rem}.skill-more p+p{margin-top:.55rem}.skill-links{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem;margin-top:.7rem}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/pipeline-board/fragment.css">
+<link rel="stylesheet" href="assets/ui/chat/fragment.css">
+<link rel="stylesheet" href="assets/ui/files/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/marquee-row/moment.js">
+<style>
+  /* Hero centred live MCP assistant window (bright porcelain window on airy sky-mint mesh, aligned with StudyFlow) */
+  .hero__window {
+    background:
+      radial-gradient(110% 70% at 80% 112%, #cde7e5 0 44%, transparent 45%),
+      radial-gradient(95% 58% at 14% 106%, #d5e6f4 0 46%, transparent 47%),
+      linear-gradient(180deg, #ddeaf2, #e7f1f2 68%, #f7f9fa);
+  }
+  .cc-hero-win {
+    width: min(880px, calc(100% - 48px));
+    margin: 28px auto 0;
+    background: #ffffff;
+    color: #1f3038;
+    border-radius: 14px 14px 0 0;
+    border: 1px solid rgb(31 48 56 / .10);
+    box-shadow: 0 24px 56px -22px rgb(31 48 56 / .18);
+    overflow: hidden;
+    font: 400 13px/1.45 var(--font-text);
+  }
+  .cc-hero-win__bar {
+    height: 38px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgb(31 48 56 / .08);
+    background: #f5f8f9;
+    color: #5d6b72;
+    font-size: 12.5px;
+  }
+  .cc-hero-win__dots { display: flex; gap: 6px; }
+  .cc-hero-win__dots i { width: 9px; height: 9px; border-radius: 50%; background: rgb(31 48 56 / .16); display: block; }
+  .cc-hero-win__bar b { color: #1f3038; font-weight: 600; }
+  .cc-hero-win__bar .sp { flex: 1; }
+  .cc-hero-win__body { display: grid; grid-template-columns: 256px 1fr; min-height: 360px; }
+  .cc-hero-win__side {
+    border-right: 1px solid rgb(31 48 56 / .08);
+    background: #fafcfd;
+    padding: 12px;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+  }
+  .cc-hero-win__item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 2px 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    align-items: center;
+  }
+  .cc-hero-win__item.is-on { background: rgb(13 116 128 / .08); }
+  .cc-hero-win__item i {
+    grid-row: 1 / span 2;
+    width: 28px; height: 28px; border-radius: 7px;
+    display: grid; place-items: center;
+    font: 600 12px/1 var(--font-text); font-style: normal;
+  }
+  .cc-hero-win__item b { font-weight: 500; color: #1f3038; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-hero-win__item em { font-style: normal; font-family: var(--font-mono); font-size: 11px; color: #0d7480; font-weight: 500; }
+  .cc-hero-win__item span { grid-column: 2 / -1; color: #5d6b72; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-hero-win__stream { padding: 16px 20px; display: grid; align-content: start; gap: 10px; }
+  .cc-hero-win__q {
+    padding: 10px 14px; border-radius: 10px;
+    background: #f2f6f8; color: #1f3038;
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  .cc-hero-win__q small { color: #5d6b72; font-family: var(--font-mono); white-space: nowrap; }
+  .cc-hero-win__tool {
+    font-family: var(--font-mono); font-size: 12px; color: #0d7480;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cc-hero-win__tool::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #0d7480; }
+  .cc-hero-win__ans {
+    padding: 12px 14px; border-radius: 10px;
+    background: #f8fbfc; border: 1px solid rgb(31 48 56 / .09);
+    color: #1f3038;
+  }
+  .cc-hero-win__ans small { display: inline; margin-left: 8px; color: #5d6b72; font-family: var(--font-mono); }
+  .cc-hero-win__acts { display: flex; gap: 8px; }
+  .cc-hero-win__acts span {
+    height: 30px; padding: 0 13px; border-radius: 99px;
+    display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 500;
+    background: #0d7480; color: #ffffff;
+  }
+  .cc-hero-win__acts span + span { background: #ecf0f2; color: #1f3038; }
+
+  @media (max-width: 639px) {
+    .cc-hero-win { width: calc(100% - 24px); margin-top: 16px; }
+    .cc-hero-win__body { grid-template-columns: 1fr; }
+    .cc-hero-win__side, .cc-hero-win__bar .sp ~ span, .cc-hero-win__tool, .cc-hero-win__ans small { display: none; }
+    .cc-hero-win__stream { padding: 12px 14px; }
+  }
+
+  /* App Frame Section (#workspace) */
+  .app.ui {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    margin-top: var(--s-7);
+    background: var(--u-bg);
+    border: 1px solid var(--u-border);
+    border-radius: var(--u-r);
+    box-shadow: var(--u-shadow);
+  }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+
+  /* Feature cards & diagram heights */
+  #features .panel { --p-h: 312px; }
+  #skills .dg-panel { --p-h: 340px; height: var(--p-h); }
+  .menu-card .panel { --p-h: 160px; }
+  .cc-marquee-wrap { margin-top: var(--s-6); }
+  .cc-marquee-wrap .t-label { color: var(--muted); margin-bottom: var(--s-3); }
+
+  /* Runtime boundary box & deploy spec bar */
+  .cc-env-box {
+    margin-top: var(--s-6);
+    padding: 20px 22px;
+    border-radius: var(--r-md);
+    background: var(--p-surface);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .cc-env-box dl { margin: 0; display: grid; gap: 10px; }
+  .cc-env-box div { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .cc-env-box div:first-child { padding-top: 0; border-top: 0; }
+  .cc-env-box dt { color: var(--muted); }
+  .cc-env-box dd { margin: 0; color: var(--ink); font-family: var(--font-mono); font-size: 13px; text-align: right; }
+
+  .cc-release-bar {
+    margin-top: var(--s-7);
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .cc-release-bar dt { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .cc-release-bar dd { margin: 0; font-family: var(--font-mono); font-size: 13.5px; color: var(--ink); }
+
+  @media (max-width: 767px) { .cc-release-bar { grid-template-columns: 1fr; gap: 14px; } }
+  @media (max-width: 1023px) {
+    #features { --h: 2; }
+    #features .panel { --p-h: 240px; }
+    #skills .dg-panel { --p-h: 300px; }
+  }
+  @media (max-width: 639px) {
+    #features .panel { --p-h: 210px; }
+    #features .ui-chat__day { display: none; }
+    #features .stage { --fade-h: 40px; }
+    #skills .dg-panel { --p-h: 270px; }
+    .close__word { font-size: clamp(32px, 11vw, 52px); }
+  }
 </style>
 </head>
 <body>
-<a class="skip" href="#top">跳至正文</a>
-<header class="topbar"><div class="wrap"><a class="brand" href="#top">校园通 <small>MCP</small></a><nav class="toplinks" aria-label="页面导航"><a href="#chat-previews">对话演示</a><a href="#xuexitong-guide">能力范围</a><a href="#skills">Skill 联动</a><a href="#access">部署与访问</a></nav></div></header>
-<main id="top">
- <section class="hero wrap" aria-labelledby="hero-h">
-   <span class="eyebrow">公开源码 · 可自部署的 MCP 项目</span>
-   <h1 id="hero-h"><span>在 ChatGPT 里</span> <span>查课、读作业</span></h1>
-   <p class="lead">查待交作业、读实验要求、找校园通知。用公开源码搭一个自己的校园通。</p>
-   <div class="actions"><a class="btn primary" href="#access">查看源码与部署方式 ↘</a><a class="btn secondary" href="#chat-previews">看三种对话示例</a></div>
- </section>
+<!-- type: software
+     deal: palette blue-black-cornflower (near-black ground and cornflower blue accent fit a self-hosted developer MCP server and Cloudflare Worker runtime), type geist, hero centred, nav nav-mega, close close-word, footer footer-dark, rhythm surface-pairs, buttons solid, mark initial, ground sage, effect silk-folds, card-ground fluted-glass
+     moments: marquee-row (#skills)
+-->
 
- <section id="chat-previews" class="wrap demo-wrap" aria-labelledby="demo-title">
-  <div id="example" class="demo-heading"><h2 id="demo-title">看看 Dot 怎么回复</h2><small>对话演示 · 不含个人数据</small></div>
-  <div class="switcher" aria-label="切换使用场景"><button type="button" data-scene="homework" aria-controls="demo-homework" aria-pressed="true" class="is-current">待交作业</button><button type="button" data-scene="calendar" aria-controls="demo-calendar" aria-pressed="false">校园校历</button></div>
-   <div id="demo-homework" class="demo-panel">
-    <div class="demo-caption"><h3>先做哪份作业？</h3><p>把已授权课程内的待交项按平台提供的截止时间整理。</p></div>
-    <figure class="campus-shot"><a class="dot-shot-link" href="/projects/campus-connect/previews/dot-homework.webp" target="_blank" rel="noopener noreferrer" aria-label="打开待交作业宣传图大图"><img class="dot-shot" src="/projects/campus-connect/previews/dot-homework.webp" width="1122" height="1402" decoding="async" fetchpriority="high" alt="待交作业宣传图：Dot 查询后列出待交的课程练习和示例截止时间。"></a><figcaption>点图查看大图 ↗</figcaption></figure>
-   </div>
-   <div id="demo-calendar" class="demo-panel" hidden>
-    <div class="demo-caption"><h3>上哪儿核对校历？</h3><p>从已接入的学校公开来源找原通知和校历附件。</p></div>
-    <figure class="campus-shot"><a class="dot-shot-link" href="/projects/campus-connect/previews/dot-calendar.webp" target="_blank" rel="noopener noreferrer" aria-label="打开校园校历宣传图大图"><img class="dot-shot" src="/projects/campus-connect/previews/dot-calendar.webp" width="1122" height="1402" decoding="async" loading="lazy" alt="校历宣传图：Dot 查到教务处的校历页面，并提醒以学校临时通知为准。"></a><figcaption>点图查看大图 ↗</figcaption></figure>
-   </div>
- </section>
-
- <section id="features" class="section wrap" aria-labelledby="xuexitong-guide">
-   <h2 id="xuexitong-guide">能查什么，读到哪里</h2>
-   <p class="section-intro">展开查看每类能力。资料不可见时会标明，不猜缺失内容。</p>
-   <div class="scopes">
-    <details class="scope"><summary>学习日常：课表、考试、作业和公告</summary><div class="body"><ul>
-     <li>查本人课程、指定教学周课表和考试安排，核对待交作业及学习通显示的截止时间。</li>
-     <li>查看章节任务点状态、学习通通知，按名字找课程资料或文件夹。</li>
-     <li>学校公开信息目前接入华水公告、校历和空教室。这是已支持的数据来源，不代表所有学校都已接入。</li>
-    </ul></div></details>
-    <details class="scope"><summary>读题与复盘：题面、作答、错因和教师反馈</summary><div class="body"><ul>
-     <li>读取本人权限内的题干、选项、图片、公式和分值；未提交作业只读已核验可见的题面。</li>
-     <li>可查本人作答、得分、错题和教师评语。只有学习通已展示的参考答案才能读取；互评只看本人入口和状态。</li>
-    </ul></div></details>
-    <details class="scope"><summary>资料与附件：区分教师文件和自己的提交</summary><div class="body"><ul>
-     <li>只有平台开放的资料才能读取。作业附件单文件上限 8 MiB，未提交作业只查教师提供的附件。</li>
-     <li>DOCX 按段落或表格、PDF 按页、XLSX 按工作表行、PPTX 按幻灯片、CSV 按记录、TXT 和 PY 按行读取。DOCX 内嵌图片可分页取回；扫描 PDF 可能需要 OCR，Python 源码不执行。</li>
-    </ul></div></details>
-   </div>
- </section>
-
- <section id="skills" class="section wrap skill-flow" aria-labelledby="skills-title">
-  <div class="work">
-   <div class="work-header">
-    <span class="eyebrow">Skill × MCP</span>
-    <h2 id="skills-title">MCP 负责查，Skill 决定怎么做</h2>
-    <p>把查询和工作流分开。想换一种讲题方式或日报格式，改 Skill 就行，不用改连接器。</p>
-   </div>
-   <ol class="steps">
-    <li><small>01 · 提出请求</small><h3>“读一下作业附件，再讲讲这道题”</h3><p>给出课程和作业名称，不用先找附件或记工具名。</p></li>
-    <li><small>02 · 读取题目</small><h3>附件阅读 Skill 调用 MCP</h3><p>定位作业，列出教师附件，分页读取相关题目。只读取当前账号能访问的内容。</p></li>
-    <li><small>03 · 讲解题目</small><h3>作业讲解 Skill 接手</h3><p>结合题面解释解题思路，区分附件原文与模型推导，不提交作业。</p></li>
-   </ol>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">跳至正文</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">校</span>校园通 MCP</a>
+    <nav class="nav__links" aria-label="主导航">
+      <div class="nav__item">
+        <a class="nav__link" href="#features">核心能力 <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">只读 MCP 工具</p>
+              <a href="#workspace">待交作业汇总<span>跨课程聚合截止时间与逾期项</span></a>
+              <a href="#features">题面与作答复盘<span>读取题干、分值、错因与评语</span></a>
+              <a href="#features">七类附件解析<span>DOCX 图表与 PDF 按页读取</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Skill 联动与自部署</p>
+              <a href="#skills">五项内置 Skill<span>简报、讲题、资料、附件与通知</span></a>
+              <a href="#deploy">Cloudflare Worker<span>零外部 Python 服务器原生运行</span></a>
+              <a href="#faq">安全与只读边界<span>白名单隔离，不代交不改分</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#skills">
+              <div class="panel panel--lit">
+                <div class="stage stage--fade-br"><div class="at-corner" style="--ax:18px;--ay:20px;width:280px">
+                  <div class="ui ui-notify" data-ui-still>
+                    <ul class="ui-notify__list">
+                      <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">M</span><span class="ui-note__text"><span class="ui-note__title">Skill × MCP 双线交付<time>25 工具</time></span><span class="ui-note__body">复制 SKILL.md 即可定制工作流</span></span></li>
+                    </ul>
+                  </div>
+                </div></div>
+              </div>
+              <span class="t-card">自定义学习工作流</span>
+              <span class="t-small muted">改 SKILL.md 即可换讲题或周报格式</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#workspace">交互工作台</a></div>
+      <div class="nav__item"><a class="nav__link" href="#skills">Skill 联动</a></div>
+      <div class="nav__item"><a class="nav__link" href="#deploy">开源部署</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">边界说明</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn--primary" href="#deploy">查看源码与部署</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="打开菜单">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
   </div>
-  <details class="scope skill-more">
-   <summary>查看内置 Skill，或定制自己的工作流</summary>
-   <div class="body">
-    <p><strong>五项现成 Skill：</strong>学习简报、作业讲解、课程资料导航、附件阅读、校园通知。按任务选择，也可以组合使用。</p>
-    <p><strong>自定义示例 · Python 实验助手：</strong>从项目自带示例复制一份 <code>SKILL.md</code>，编辑触发条件（如“讲解 Python 实验”）、工具顺序（先读题再解题）和输出格式（题意、代码、样例输出）。然后在支持 Skill 的客户端安装，连接自己部署的校园通 MCP。</p>
-    <p>自定义的是工作流，不是权限；工具没有返回的内容，Skill 也读不到。</p>
-    <div class="skill-links"><a href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/README.md#skill-与-mcp-双线交付">Skill 源码与打包说明 ↗</a><a href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/docs/SKILL_TOOL_MAPPING.md">工具映射 ↗</a></div>
-   </div>
-  </details>
- </section>
+</header>
 
+<main id="top">
+  <!-- HERO: dealt centred hero (x.ai layout) with silk-folds quiet ground & live MCP assistant window -->
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#deploy"><span>MIT 公开源码 · 25 项只读工具</span><span class="muted">Cloudflare Worker 原生运行</span></a>
+        <h1 id="hero-h">用 AI 查课表、读作业与附件</h1>
+        <p class="hero__lead">将公开源码部署到自己的 ChatGPT Sites 或 Claude 客户端。MCP 负责只读查询学习通与校园公告，Skill 负责串联学习工作流。</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#deploy">查看源码与部署<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#workspace">浏览对话工作台</a>
+        </div>
+      </div>
+      <div class="hero__window" data-fx="gradient-mesh" data-fx-seed="71" data-fx-palette='{"bg":"#d7e7f0","surface":"#eaf3f6","ink":"#1f3038","accent":"#0d7480"}' role="img" aria-label="校园通 MCP 对话演示窗口：查询本周待交作业并分页读取 Python 实验三 DOCX 附件">
+        <div class="ui cc-hero-win" aria-hidden="true">
+          <div class="cc-hero-win__bar">
+            <span class="cc-hero-win__dots"><i></i><i></i><i></i></span>
+            <span><b>校园通 MCP</b> · POST /mcp</span>
+            <span class="sp"></span>
+            <span>只读会话 · 白名单已验</span>
+          </div>
+          <div class="cc-hero-win__body">
+            <div class="cc-hero-win__side">
+              <div class="cc-hero-win__item is-on">
+                <i style="background:#d2eef2;color:#0b5d67">简</i>
+                <b>本周待交作业汇总</b><em>briefing</em>
+                <span>2 项未交 · 截止时间已核对</span>
+              </div>
+              <div class="cc-hero-win__item">
+                <i style="background:#d8f1e5;color:#115e3b">附</i>
+                <b>Python 实验三附件</b><em>DOCX</em>
+                <span>按段落与表格分页读取</span>
+              </div>
+              <div class="cc-hero-win__item">
+                <i style="background:#e6eaf7;color:#27448a">题</i>
+                <b>信号与系统作业四</b><em>coach</em>
+                <span>题干、分值与错因复盘</span>
+              </div>
+              <div class="cc-hero-win__item">
+                <i style="background:#e7edf2;color:#394a59">通</i>
+                <b>华水教务校历与公告</b><em>notices</em>
+                <span>公开来源 · 原文链接核对</span>
+              </div>
+            </div>
+            <div class="cc-hero-win__stream" data-ly-steps="900">
+              <div class="cc-hero-win__q">
+                <span>“查一下本周待交作业，再读一下 Python 实验三的附件要求”</span>
+                <small>POST /mcp</small>
+              </div>
+              <div class="cc-hero-win__tool" data-step>调用 list_pending_homework -&gt; parse_homework_attachment (DOCX · 142 KiB)</div>
+              <div class="cc-hero-win__ans" data-step>
+                本周 2 项未交：信号与系统作业四（明晚 23:00 截止）、Python 实验三（周五 18:00 截止）。已按段落读取实验三教师附件，共 3 道编程题与 2 组样例，不执行源码也不提交作业。<small>只读确认</small>
+              </div>
+              <div class="cc-hero-win__acts" data-step><span>原文与推导已分离</span><span>5 项 Skill 联动</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- SECTION 2: APP-FRAME (one screen, full-width MCP session list + live tool call pipeline) -->
+  <section class="section" id="workspace" aria-labelledby="workspace-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="workspace-h" class="span-5">只读 MCP 入口，查清作业与附件。</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="muted">左侧按课程汇总本人权限内的待交作业、章节任务点与学校公告，右侧实时展示 Worker 身份核验、分页读取附件到 Skill 接手讲解的完整调用链。</p>
+          <p><a class="link" href="#features">查看四项核心能力</a></p>
+        </div>
+      </div>
+
+      <div class="ui app fill" role="img" aria-label="校园通 MCP 工作台：左侧为本人课程与待交队列，右侧为五阶段只读 MCP 工具调用流水线" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="待查" data-work="读取中" data-done="已核验" data-ui-still>
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">campus-connect <i>/</i> <b>查询视图</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">搜索</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on">待交作业<em>4</em></span>
+                <span class="ui-win__nav">本人课表<em>本周</em></span>
+                <span class="ui-win__nav">题面复盘<em>2</em></span>
+                <span class="ui-win__nav">教师附件<em>7类</em></span>
+                <span class="ui-win__nav">学校公告<em>公开</em></span>
+                <span class="ui-win__label">内置 Skill</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>briefing</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>reading</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>来源</span><span>课程与查询项</span><span>状态</span><span>截止</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">作</span><span class="ui-win__who">学习通</span><span class="ui-win__sub">信号与系统 · 第 4 次作业</span><span class="ui-win__st is-you" data-st>待交</span><span class="ui-win__age">明晚 23:00</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">附</span><span class="ui-win__who">学习通</span><span class="ui-win__sub">Python 程序设计 · 实验三.docx</span><span class="ui-win__st" data-st>读取中</span><span class="ui-win__age">周五 18:00</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">题</span><span class="ui-win__who">学习通</span><span class="ui-win__sub">大学物理（下）· 错题与评语</span><span class="ui-win__st is-done" data-st>已批阅</span><span class="ui-win__age">92 分</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">章</span><span class="ui-win__who">学习通</span><span class="ui-win__sub">工程图学 · 第 6 章任务点目录</span><span class="ui-win__st" data-st>已同步</span><span class="ui-win__age">14/18</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">公</span><span class="ui-win__who">华水教务</span><span class="ui-win__sub">2026–2027 学年校历与补考通知</span><span class="ui-win__st is-done" data-st>公开源</span><span class="ui-win__age">今天</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">室</span><span class="ui-win__who">华水公开</span><span class="ui-win__sub">龙子湖校区第 3 教学楼空教室</span><span class="ui-win__st" data-st>实时</span><span class="ui-win__age">第 5–6 节</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">资</span><span class="ui-win__who">学习通</span><span class="ui-win__sub">数字电路 · 实验指导书.pdf</span><span class="ui-win__st" data-st>可下载</span><span class="ui-win__age">1.8 MiB</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
+            <div class="ui-pipe__head">
+              <svg class="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5" r="1.5"/><path d="M4.5 5v6M11.5 6.5c0 2.6-2.2 3.6-5.6 4.6"/></svg>
+              <span class="ui-pipe__repo">campus-connect/worker</span><i class="ui-pipe__slash">/</i><code class="ui-pipe__ref">POST /mcp</code>
+              <span class="ui-pipe__run">25 tools</span>
+              <span class="ui-spacer"></span>
+              <span class="ui-pipe__total"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8.5" r="5.5"/><path d="M8 5.5v3l2 1.25M6.5 1.75h3"/></svg><span data-pipe-total>只读 · 10m 会话</span></span>
+              <span class="ui-chip ui-chip--ink ui-chip--live ui-pipe__chip" data-pipe-chip data-done="已返回">查询中</span>
+            </div>
+            <div class="ui-pipe__commit">
+              <span class="ui-avatar" data-tone="1">M</span>
+              <span class="ui-pipe__msg">document-reading -&gt; assignment-coach 复合请求执行链</span>
+              <code class="ui-pipe__sha">READONLY</code>
+              <button class="ui-btn ui-btn--ghost ui-btn--sm ui-pipe__btn" type="button" tabindex="-1" data-pipe-btn data-done="已完成">查看</button>
+            </div>
+            <ol class="ui-pipe__steps">
+              <li class="ui-pipe__step is-done" data-step="checkout"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">验白名单</span></span><code class="ui-pipe__cmd">ALLOWED_USER_IDS</code><span class="ui-pipe__time" data-time="0.1s">0.1s</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step is-done" data-step="install"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">定位作业</span></span><code class="ui-pipe__cmd">list_pending_homework</code><span class="ui-pipe__time" data-time="0.6s">0.6s</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step is-run" data-step="test" style="--k:0.74"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">解析附件</span></span><code class="ui-pipe__cmd">parse_homework_attachment</code><span class="ui-pipe__time" data-time="1.1s">0.8s</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step" data-step="build"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">核对边界</span></span><code class="ui-pipe__cmd">teacher_only · no_exec</code><span class="ui-pipe__time" data-time="0.1s">排队</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step" data-step="deploy"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">讲解交付</span></span><code class="ui-pipe__cmd">assignment-coach</code><span class="ui-pipe__time" data-time="0.2s">排队</span><span class="ui-pipe__bar"><i></i></span></li>
+            </ol>
+            <div class="ui-pipe__log" aria-hidden="true">
+              <span class="ui-pipe__line" data-step="checkout"><b>$</b>auth verify header:oai-authenticated-user-id</span>
+              <span class="ui-pipe__line" data-step="checkout">所有者白名单匹配成功，复用隔离会话（剩余 7m 18s）</span>
+              <span class="ui-pipe__line" data-step="install"><b>$</b>mcp call list_pending_homework --course-limit 4</span>
+              <span class="ui-pipe__line" data-step="install">命中未交作业：Python 程序设计 · 实验三（截止 12-18 18:00）</span>
+              <span class="ui-pipe__line is-on" data-step="test"><b>$</b>mcp call parse_homework_attachment --id att_03 --include-images</span>
+              <span class="ui-pipe__line is-on" data-step="test">DOCX 142 KiB · 解析 18 段落、2 表格与 1 张题目配图（14 KiB）</span>
+              <span class="ui-pipe__line" data-step="build"><b>$</b>guard check --readonly --no-submit</span>
+              <span class="ui-pipe__line" data-step="build">未交作业仅开放教师附件区；Python 代码片段按行只读不执行</span>
+              <span class="ui-pipe__line" data-step="deploy"><b>$</b>skill handoff assignment-coach</span>
+              <span class="ui-pipe__line" data-step="deploy">输出题意拆解与解题思路，严格标注附件原文与模型推导</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3-4: FEATURES 2x2 (two screens .g2, fluted-glass quiet card grounds, 4 live fragments) -->
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">能查什么，读到哪里。<span class="muted">资料不可见时明确标注，不猜测缺失内容。</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>汇总课表、考试与待交作业</h3>
+            <p>跨课程分页拉取明确未交的作业与截止时间，分离逾期项与无日期项，并同步已接入的华水公告、校历与空教室。</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="72" data-fx-palette='{"bg":"#cfe2ee","surface":"#e3eef4","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:36px;--ay-sm:14px" data-ui-loop>
+                <div class="ui ui-panel ui-chat" data-ui="chat">
+                  <div class="ui-head">
+                    <span class="ui-agent" aria-hidden="true"></span>
+                    <div class="ui-title">校园通 · campus-briefing</div>
+                    <span class="ui-chat__online">只读</span>
+                    <span class="ui-spacer"></span>
+                  </div>
+                  <div class="ui-chat__body">
+                    <div class="ui-chat__day">本周北京时间周简报</div>
+                    <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">这周先交哪份作业？顺便看下教务校历</span></div>
+                    <div class="ui-msg ui-msg--bot" data-chat-a>
+                      <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                      <span class="ui-msg__col">
+                        <span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="ui-chat__answer">优先处理<b>信号与系统作业四</b>（明晚 23:00 截止）；已附华水教务处校历原文链接。</span>
+                        <span class="ui-chat__srcs">
+                          <span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>get_weekly_briefing</span>
+                          <span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>campus-notices</span>
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="ui-chat__input"><span class="ui-chat__ph">继续追问课程、题面或附件</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open span-6">
+            <h3>分页读取七类文档与内嵌图片</h3>
+            <p>单文件上限 8 MiB，未提交作业仅读教师附件。DOCX 支持段落、表格与分页图片，扫描 PDF 标记 ocr_required，PY 源码不执行。</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="73" data-fx-palette='{"bg":"#d0e6e1","surface":"#e5f2ef","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:408px;--ax:max(24px, 50% - 204px);--ay:30px;--ay-sm:12px">
+                <div class="ui ui-files" data-ui="files" data-reading="正在分页解析 {n} / {total}">
+                  <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>6 份教师附件已就绪 · 上限 8 MiB</span></div>
+                  <ul class="ui-files__grid">
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">实验三要求.docx</span>
+                      <span class="ui-file__kind">段落 + 表格 + 图片</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">电路习题集.pdf</span>
+                      <span class="ui-file__kind">按页文本层</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">实验数据表.xlsx</span>
+                      <span class="ui-file__kind">工作表行</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">第6章讲义.pptx</span>
+                      <span class="ui-file__kind">幻灯片文字</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">starter_code.py</span>
+                      <span class="ui-file__kind">按行只读不执行</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">观测样本.csv</span>
+                      <span class="ui-file__kind">按记录解析</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>守住只读权限与白名单边界</h3>
+          <p>仅放行 ALLOWED_USER_IDS 精确匹配的站点所有者。不提交作业、不读取未公布答案、不修改成绩，遇人机验证即刻停止。</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="74" data-fx-palette='{"bg":"#d5e4ef","surface":"#e8f1f7","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+            <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:28px;--ay:34px;--ay-sm:16px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                  <div class="ui-title">Worker 安全边界</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-tg-count>4 / 5 强制启用</div>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">所有者白名单精确校验</span><span class="ui-tg__sub">核对可信网关 oai-authenticated-user-id</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="所有者白名单精确校验"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">会话隔离缓存 10 分钟</span><span class="ui-tg__sub">按站点、调用者与凭据隔离 Cookie</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="会话隔离缓存 10 分钟"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">未交作业仅读教师附件</span><span class="ui-tg__sub">不读草稿、不读未公布参考答案</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="未交作业仅读教师附件"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">遇人机验证立即终止</span><span class="ui-tg__sub">不绕过验证码，明示受阻状态</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="遇人机验证立即终止"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">允许提交作业或改写进度</span><span class="ui-tg__sub">服务端永久禁用所有写入接口</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="允许提交作业或改写进度"><i></i></button></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="card card--row card--open span-6">
+          <h3>原生 Worker 运行，免配 Python 服务器</h3>
+          <p>用 JavaScript ES 模块完整移植协议客户端，直接部署至 ChatGPT Sites；自带 59 项回归测试与 Claude 插件打包脚本。</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="75" data-fx-palette='{"bg":"#d6e5dc","surface":"#eaf3ee","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:30px;--ay-sm:14px">
+              <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                <div class="ui-term__head">
+                  <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ui-term__title">campus-connect</span>
+                  <span class="ui-meta">Node 24</span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-chip ui-chip--plain ui-term__branch">MIT</span>
+                </div>
+                <div class="ui-term__screen" data-term-screen>
+                  <div class="ui-term__track" data-term-track>
+                    <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">campus-connect/</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>npm test &amp;&amp; npm run build</span></div>
+                    <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>59 / 59 回归验收通过</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">test:mcp worker + tools.mjs</span><span class="ui-term__n">25 tools</span><span class="ui-term__t">OK</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">test:skills 5 项边界与路由</span><span class="ui-term__n">5 skills</span><span class="ui-term__t">OK</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">test:package Claude ZIP 核验</span><span class="ui-term__n">19 条目</span><span class="ui-term__t">SHA-256</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">build worker.mjs (ES Module)</span><span class="ui-term__n">零 Python</span><span class="ui-term__t">就绪</span></div>
+                    <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Worker 构建产物校验完成</b><span class="ui-term__dim">可部署 Sites</span></div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: SKILL x MCP ARCHITECTURE (dark inverse band + pulsing diagram + dealt marquee-row moment) -->
+  <section class="section ground-inverse" id="skills" aria-labelledby="skills-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="skills-h" class="span-5">MCP 负责查，Skill 决定怎么做。</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="muted">查询能力与学习工作流彻底解耦。想更换讲题格式或自定义 Python 实验助手，只需复制修改一份 SKILL.md，无需改动连接器；Skill 也无法读取工具未返回的内容。</p>
+          <p><a class="link" href="#deploy">查看开源仓库与 Skill 打包说明</a></p>
+        </div>
+      </div>
+
+      <div class="panel dg-panel fill" style="margin-top: var(--s-6);">
+        <div class="dg" data-diagram>
+          <script type="application/json">
+          {
+            "layout": "lanes",
+            "size": "band",
+            "ground": "dots",
+            "alt": "校园通 Skill 与 MCP 双线架构：自然语言请求经由五项内置 Skill 路由，调用底层 25 项只读 MCP 工具，分别输出学习简报、附件与题面讲解、资料目录与校园公告",
+            "input": { "label": "AI 客户端对话", "meta": "ChatGPT / Claude" },
+            "core": { "label": "五项内置 Skill", "meta": "SKILL.md 工作流" },
+            "lanes": [
+              { "label": "学习简报 · briefing", "meta": "课表 / 考试 / 待交", "result": "北京时间周汇总" },
+              { "label": "附件阅读 + 作业讲解", "meta": "reading · coach", "result": "原文与推导分离" },
+              { "label": "资料导航与校园通知", "meta": "materials · notices", "result": "目录与华水校历" }
+            ],
+            "motion": { "cycle": 3.4 }
+          }
+          </script>
+        </div>
+      </div>
+
+      <div class="cc-marquee-wrap">
+        <p class="t-label">内置五项 Skill、核心只读工具与七类受支持附件格式</p>
+        <div data-moment="marquee-row" data-moment-opts='{"speed": 34}'>
+          <ul class="mo-mq__track">
+            <li>campus-briefing</li>
+            <li>assignment-coach</li>
+            <li>course-materials-tutor</li>
+            <li>document-reading</li>
+            <li>campus-notices</li>
+            <li>get_weekly_briefing</li>
+            <li>list_pending_homework</li>
+            <li>list_homework_questions</li>
+            <li>parse_homework_attachment</li>
+            <li>DOCX 段落与表格</li>
+            <li>PDF 按页文本层</li>
+            <li>XLSX 工作表行</li>
+            <li>PPTX 幻灯片</li>
+            <li>CSV / TXT / PY 只读</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: DEPLOY & OPEN SOURCE (light base ground, pricing-two recipe) -->
+  <section class="section" id="deploy" aria-labelledby="deploy-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-4 stack-5">
+          <h2 id="deploy-h">公开源码，自行部署</h2>
+          <p class="muted">MIT 协议公开 Worker 源码、五份 SKILL.md 与完整回归测试。演示站仅限授权账号使用，自部署完全独立运行，不依赖演示站地址。</p>
+          <p><a class="link" href="#faq">阅读部署边界与常见问题</a></p>
+        </div>
+        <article class="card card--plan is-featured span-4 start-5">
+          <span class="badge">推荐自部署</span>
+          <h3>ChatGPT Sites 原生 Worker</h3>
+          <p class="muted">零外部服务器，直接托管到自己的私有站点</p>
+          <p class="price">MIT <span class="t-small muted">Node 24 · POST /mcp</span></p>
+          <a class="btn btn--primary btn--wide" href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect" target="_blank" rel="noopener">打开 GitHub 源码仓库</a>
+          <ul class="plan__list">
+            <li>原生 JavaScript ES 模块，免配 Python 进程</li>
+            <li>配置 .openai/hosting.json 开启 mcp 能力</li>
+            <li>在 Sites 安全设置配置 ALLOWED_USER_IDS</li>
+            <li>凭据仅存于自己的环境变量，不进代码库</li>
+            <li>内置 25 项只读工具（候选版含 28 项）</li>
+            <li>自带 59 项回归测试与本地 PDF 冒烟脚本</li>
+          </ul>
+        </article>
+        <article class="card card--plan span-4 start-9">
+          <h3>Claude Skill 独立插件包</h3>
+          <p class="muted">打包五项标准 Skill，支持自由复制定制工作流</p>
+          <p class="price">19 条目 <span class="t-small muted">SHA-256 确定性打包</span></p>
+          <a class="btn btn--secondary btn--wide" href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/README.md#skill-与-mcp-双线交付" target="_blank" rel="noopener">查看 Skill 打包文档</a>
+          <ul class="plan__list">
+            <li>npm run package:plugin 一键产出 ZIP 包</li>
+            <li>包含五项 SKILL.md、工具映射与路由矩阵</li>
+            <li>打包校验拒绝符号链接、越界路径与密钥</li>
+            <li>可复制模板定制 Python 实验助手等流程</li>
+            <li>不含 Worker 源码、凭据或私有站点绑定</li>
+            <li>与私有 ChatGPT App 共用同一套 Skill 契约</li>
+          </ul>
+        </article>
+      </div>
+      <dl class="cc-release-bar">
+        <div><dt>MCP 服务入口与协议</dt><dd>worker.mjs · POST /mcp · 25 项只读工具</dd></div>
+        <div><dt>本地测试与构建命令</dt><dd>npm ci &amp;&amp; npm test &amp;&amp; npm run build</dd></div>
+        <div><dt>上游移植来源</dt><dd>DanMo661/xuexitong-cli (MIT License)</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- SECTION 7: FAQ (one screen, bg-halo ground, all answers open + runtime spec card) -->
+  <section class="section bg-halo" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">边界与常见问题</h2>
+          <p class="muted">关于只读权限、学校覆盖范围、附件解析与账号凭据存放的直接说明。</p>
+          <div class="ui cc-env-box" role="img" aria-label="校园通 MCP 运行规格：Cloudflare Worker 原生 ES 模块，25 项只读工具，附件上限 8 MiB 支持 7 种格式，MIT 开源协议">
+            <dl>
+              <div><dt>运行载体</dt><dd>Cloudflare Worker (ES Module)</dd></div>
+              <div><dt>工具与 Skill</dt><dd>25 项只读工具 · 5 项内置 Skill</dd></div>
+              <div><dt>附件解析上限</dt><dd>8 MiB · DOCX/PDF/XLSX/PPTX/CSV/TXT/PY</dd></div>
+              <div><dt>源码仓库</dt><dd>07xh/mcp-hub · MIT</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item">
+            <h3>校园通 MCP 会替我提交作业、作答或修改成绩吗？</h3>
+            <p>不会。所有工具均为严格只读，服务端未开放任何提交、作答、给同学互评或写入学习进度的接口；读取未提交作业时也只返回已核验可见的题干与教师附件。</p>
+          </div>
+          <div class="faq__item">
+            <h3>自部署需要额外租用 Python 服务器吗？</h3>
+            <p>不需要。项目已用原生 JavaScript ES 模块移植上游 HTTP 客户端，直接通过 ChatGPT Sites 的 Cloudflare Worker 运行，无需单独维护 Python 3.10+ 进程。</p>
+          </div>
+          <div class="faq__item">
+            <h3>支持哪些学校的教务公告与校历？</h3>
+            <p>学习通课表、作业、题面与附件面向使用学习通的本人账号；学校公开信息目前接入华水官网公告、校历与空教室，并不代表已接入所有高校官网。</p>
+          </div>
+          <div class="faq__item">
+            <h3>如何定制自己的专属学习工作流？</h3>
+            <p>从项目自带示例复制一份 SKILL.md，修改触发条件、工具调用顺序与输出模板（如 Python 实验助手），安装到支持 Skill 的客户端并连接自己部署的 MCP 即可。</p>
+          </div>
+          <div class="faq__item">
+            <h3>账号密码和学习通 Cookie 会被第三方看到吗？</h3>
+            <p>不会。自部署后凭据保存在你自己的 Sites 安全环境变量中，白名单仅放行你本人的所有者 ID，会话 Cookie 在 Worker 实例内按调用者隔离并最多复用 10 分钟。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
-<footer class="access" id="access"><div class="wrap">
- <h2>用公开源码搭一个自己的校园通</h2>
- <p>公开仓库提供源码与部署说明。可以部署到自己的 ChatGPT Sites，再配置账号授权和访问白名单。</p>
- <p>演示站仅授权账号可用。自部署不依赖该站的连接地址，查询和讲解均为只读。</p>
- <a class="btn" href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect">查看源码 ↗</a> <a class="btn tertiary" href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/README.md#部署边界">部署说明 ↗</a>
- <div class="footerline">校园通 MCP · 07xh</div>
-</div></footer>
-<script>
-  const choices = [...document.querySelectorAll('[data-scene]')];
-  for (const choice of choices) choice.addEventListener('click', () => {
-    for (const item of choices) {
-      const selected = choice === item;
-      item.classList.toggle('is-current', selected);
-      item.setAttribute('aria-pressed', String(selected));
-      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
-    }
-  });
-</script>
+
+<!-- FOOTER.CLOSING: dealt footer-dark + close-word -->
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">用公开源码搭一个自己的校园通</h2>
+          <p class="t-lead">MIT 开源 · Cloudflare Worker 原生运行 · 25 项只读 MCP 工具与 5 项内置 Skill。</p>
+        </div>
+        <a class="btn btn--primary" href="#deploy">查看源码与部署<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">校园通 MCP</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">校</span>校园通 MCP</a>
+          <p class="footer__lede">可自部署的只读学习通查询与校园学习助手。</p>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>核心能力</h3>
+          <ul>
+            <li><a href="#workspace">待交作业汇总</a></li>
+            <li><a href="#features">题面与作答复盘</a></li>
+            <li><a href="#features">七类附件解析</a></li>
+            <li><a href="#features">华水公开信息</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Skill 联动</h3>
+          <ul>
+            <li><a href="#skills">学习简报 briefing</a></li>
+            <li><a href="#skills">作业讲解 coach</a></li>
+            <li><a href="#skills">附件阅读 reading</a></li>
+            <li><a href="#skills">自定义 SKILL.md</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>开源部署</h3>
+          <ul>
+            <li><a href="#deploy">ChatGPT Sites</a></li>
+            <li><a href="#deploy">Claude Skill 包</a></li>
+            <li><a href="#faq">安全与只读边界</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>仓库文档</h3>
+          <ul>
+            <li><a href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect" target="_blank" rel="noopener">GitHub 源码</a></li>
+            <li><a href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/docs/SKILL_TOOL_MAPPING.md" target="_blank" rel="noopener">工具映射契约</a></li>
+            <li><a href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/README.md#部署边界" target="_blank" rel="noopener">部署边界说明</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 校园通 MCP &nbsp;·&nbsp; MIT 开源协议 &nbsp;·&nbsp; 07xh/mcp-hub</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
 </body>
 </html>
