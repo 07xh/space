@@ -164,6 +164,13 @@ async function main(){
       assert(faviconLinks.some(x=>x?.includes("/brand/07xh-ship.svg")),"site favicon must use the user's own ship");
       assert(!faviconLinks.some(x=>x?.includes("/favicon/")),"upstream favicon must not be linked");
     }
+    if(path==="/projects/campus-connect/"){
+     const demoSteps=page.locator("[data-step]");
+     if(await demoSteps.count()){
+      await demoSteps.last().click();
+      await page.locator("h1").waitFor({state:"attached",timeout:5000});
+     }
+    }
     const h1=await page.locator("h1").count();
     assert(h1>0,device.name+" "+path+" has no H1");
     if(path==="/projects/wechat-task-sync/"){
