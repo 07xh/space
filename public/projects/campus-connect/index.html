@@ -1,756 +1,944 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>校园通 MCP · 实时演练：ChatGPT 读取附件并完成实验报告</title>
-<meta name="description" content="全屏实景展示 ChatGPT 调用可自部署的校园通 MCP 读取学习通待交实验与教师 DOCX 附件，由 Skill 串联完成实验报告的完整只读流程。">
+<title>校园通 MCP：可自部署的只读学习通查询与校园学习助手</title>
+<meta name="description" content="基于 Cloudflare Worker 原生 ES 模块构建的只读 MCP 服务与五项内置 Skill，在 ChatGPT 或 Claude 中查课表、待交作业、题面与多格式附件。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="校园通 MCP · ChatGPT 读取附件并完成实验报告实景演示">
-<meta property="og:description" content="25 项只读 MCP 工具 × 5 项内置 Skill，Cloudflare Worker 原生运行，MIT 开源可自部署。">
+<meta property="og:title" content="校园通 MCP：可自部署的只读学习通查询与校园学习助手">
+<meta property="og:description" content="25 项只读 MCP 工具与 5 项可定制 Skill，MIT 开源，可独立部署到自己的 ChatGPT Sites。">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f7f9fa">
 <link rel="canonical" href="https://0701000.xyz/projects/campus-connect/">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
 <style>
 :root {
-  --bg: #f7f9fa;
-  --surface: #ecf0f2;
-  --surface-soft: #f2f6f8;
-  --panel: #ffffff;
-  --ink: #1f3038;
-  --muted: #5d6b72;
-  --accent: #0d7480;
-  --accent-hover: #095c66;
-  --accent-soft: #e6f3f4;
-  --accent-line: #b7dde0;
-  --line: #dbe5e8;
-  --ok: #13734a;
-  --ok-soft: #e6f5ee;
-  --warn: #9a5b13;
-  --warn-soft: #fdf3e4;
-  --font-sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-text: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
 }
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/pipeline-board/fragment.css">
+<link rel="stylesheet" href="assets/ui/chat/fragment.css">
+<link rel="stylesheet" href="assets/ui/files/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/marquee-row/moment.js">
+<style>
+  /* Hero centred live MCP assistant window (bright porcelain window on airy sky-mint mesh, aligned with StudyFlow) */
+  .hero__window {
+    background:
+      radial-gradient(110% 70% at 80% 112%, #cde7e5 0 44%, transparent 45%),
+      radial-gradient(95% 58% at 14% 106%, #d5e6f4 0 46%, transparent 47%),
+      linear-gradient(180deg, #ddeaf2, #e7f1f2 68%, #f7f9fa);
+  }
+  .cc-hero-win {
+    width: min(880px, calc(100% - 48px));
+    margin: 28px auto 0;
+    background: #ffffff;
+    color: #1f3038;
+    border-radius: 14px 14px 0 0;
+    border: 1px solid rgb(31 48 56 / .10);
+    box-shadow: 0 24px 56px -22px rgb(31 48 56 / .18);
+    overflow: hidden;
+    font: 400 13px/1.45 var(--font-text);
+  }
+  .cc-hero-win__bar {
+    height: 38px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgb(31 48 56 / .08);
+    background: #f5f8f9;
+    color: #5d6b72;
+    font-size: 12.5px;
+  }
+  .cc-hero-win__dots { display: flex; gap: 6px; }
+  .cc-hero-win__dots i { width: 9px; height: 9px; border-radius: 50%; background: rgb(31 48 56 / .16); display: block; }
+  .cc-hero-win__bar b { color: #1f3038; font-weight: 600; }
+  .cc-hero-win__bar .sp { flex: 1; }
+  .cc-hero-win__body { display: grid; grid-template-columns: 256px 1fr; min-height: 360px; }
+  .cc-hero-win__side {
+    border-right: 1px solid rgb(31 48 56 / .08);
+    background: #fafcfd;
+    padding: 12px;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+  }
+  .cc-hero-win__item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 2px 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    align-items: center;
+  }
+  .cc-hero-win__item.is-on { background: rgb(13 116 128 / .08); }
+  .cc-hero-win__item i {
+    grid-row: 1 / span 2;
+    width: 28px; height: 28px; border-radius: 7px;
+    display: grid; place-items: center;
+    font: 600 12px/1 var(--font-text); font-style: normal;
+  }
+  .cc-hero-win__item b { font-weight: 500; color: #1f3038; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-hero-win__item em { font-style: normal; font-family: var(--font-mono); font-size: 11px; color: #0d7480; font-weight: 500; }
+  .cc-hero-win__item span { grid-column: 2 / -1; color: #5d6b72; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-hero-win__stream { padding: 16px 20px; display: grid; align-content: start; gap: 10px; }
+  .cc-hero-win__q {
+    padding: 10px 14px; border-radius: 10px;
+    background: #f2f6f8; color: #1f3038;
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  .cc-hero-win__q small { color: #5d6b72; font-family: var(--font-mono); white-space: nowrap; }
+  .cc-hero-win__tool {
+    font-family: var(--font-mono); font-size: 12px; color: #0d7480;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cc-hero-win__tool::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #0d7480; }
+  .cc-hero-win__ans {
+    padding: 12px 14px; border-radius: 10px;
+    background: #f8fbfc; border: 1px solid rgb(31 48 56 / .09);
+    color: #1f3038;
+  }
+  .cc-hero-win__ans small { display: inline; margin-left: 8px; color: #5d6b72; font-family: var(--font-mono); }
+  .cc-hero-win__acts { display: flex; gap: 8px; }
+  .cc-hero-win__acts span {
+    height: 30px; padding: 0 13px; border-radius: 99px;
+    display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 500;
+    background: #0d7480; color: #ffffff;
+  }
+  .cc-hero-win__acts span + span { background: #ecf0f2; color: #1f3038; }
 
-*, *::before, *::after { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font: 400 14px/1.6 var(--font-sans);
-  overflow: hidden;
-  -webkit-font-smoothing: antialiased;
-}
-button, a { font: inherit; color: inherit; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 639px) {
+    .cc-hero-win { width: calc(100% - 24px); margin-top: 16px; }
+    .cc-hero-win__body { grid-template-columns: 1fr; }
+    .cc-hero-win__side, .cc-hero-win__bar .sp ~ span, .cc-hero-win__tool, .cc-hero-win__ans small { display: none; }
+    .cc-hero-win__stream { padding: 12px 14px; }
+  }
 
-.app-shell {
-  height: 100dvh;
-  display: grid;
-  grid-template-rows: 56px minmax(0, 1fr) 38px;
-  background: var(--bg);
-}
+  /* Inline Full-Screen Porcelain-Teal Live Lab Report Workbench (#workspace) */
+  #workspace { padding-block: 88px 28px; }
+  #workspace > .wrap { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+  .cc-wb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .cc-wb-head h2 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15; margin: 0; }
+  .cc-wb-head p { margin: 4px 0 0; font-size: 14px; color: var(--p-muted); }
+  .cc-wb-ctrls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .cc-wbtn {
+    height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid #d2dfe3;
+    background: #ffffff; color: #1f3038; cursor: pointer; font: 500 12.5px/1 var(--font-text);
+    display: inline-flex; align-items: center; gap: 5px; transition: background .15s ease, border-color .15s ease;
+  }
+  .cc-wbtn:hover { background: #f2f6f8; border-color: #b7dde0; }
+  .cc-wbtn--primary { background: #0d7480; border-color: #0d7480; color: #ffffff; }
+  .cc-wbtn--primary:hover { background: #095c66; border-color: #095c66; }
+  .cc-wbtn.is-active { background: #e6f3f4; border-color: #0d7480; color: #0d7480; }
 
-/* Top Bar */
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 18px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-  z-index: 10;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.brand__mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.brand__title {
-  font-weight: 600;
-  font-size: 15px;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.brand__pill {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  padding: 2px 9px;
-  border-radius: 99px;
-  white-space: nowrap;
-}
+  .cc-wb {
+    display: grid; grid-template-rows: minmax(0, 1fr) 34px; min-height: 0;
+    background: #ffffff; border: 1px solid #d5e2e6; border-radius: 14px;
+    box-shadow: 0 18px 46px -26px rgb(31 48 56 / .20); overflow: hidden;
+    font: 400 13.5px/1.55 var(--font-text); color: #1f3038;
+  }
+  .cc-wb__body {
+    display: grid; grid-template-columns: 214px minmax(0, 1fr) minmax(0, 1.15fr);
+    min-height: 0; overflow: hidden;
+  }
+  .cc-wb__rail {
+    background: #f2f6f8; border-right: 1px solid #dbe5e8; padding: 12px 10px;
+    display: flex; flex-direction: column; gap: 5px; overflow-y: auto;
+  }
+  .cc-wb__rail-h {
+    font-family: var(--font-mono); font-size: 10.5px; color: #5d6b72;
+    padding: 2px 8px 4px; letter-spacing: .04em;
+  }
+  .cc-step {
+    width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+    border-radius: 9px; padding: 8px 9px; cursor: pointer; display: grid;
+    grid-template-columns: 18px 1fr; gap: 1px 7px; align-items: start;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .cc-step:hover { background: rgb(13 116 128 / .06); }
+  .cc-step.is-active { background: #ffffff; border-color: #b7dde0; box-shadow: 0 4px 12px -8px rgb(31 48 56 / .18); }
+  .cc-step__ico {
+    grid-row: 1 / span 2; width: 18px; height: 18px; border-radius: 50%; margin-top: 2px;
+    display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    background: #e3ebee; color: #5d6b72;
+  }
+  .cc-step.is-active .cc-step__ico { background: #0d7480; color: #ffffff; }
+  .cc-step.is-done .cc-step__ico { background: #e6f5ee; color: #13734a; }
+  .cc-step__t { font-size: 12.5px; font-weight: 500; color: #1f3038; line-height: 1.3; }
+  .cc-step__s { font-size: 11px; color: #5d6b72; line-height: 1.3; }
 
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: nowrap;
-}
-.btn {
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 99px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--ink);
-  font-size: 12.5px;
-  font-weight: 500;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background .15s ease, border-color .15s ease, transform .12s ease;
-}
-.btn:hover { background: var(--surface-soft); border-color: #c2d4d9; }
-.btn:active { transform: translateY(1px); }
-.btn--primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-.btn--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-.btn.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+  .cc-wb__pane { display: grid; grid-template-rows: 38px minmax(0, 1fr); min-height: 0; }
+  .cc-wb__pane--chat { background: #ffffff; border-right: 1px solid #dbe5e8; }
+  .cc-wb__pane--doc { background: #f7f9fa; }
+  .cc-wb__phead {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 0 14px; border-bottom: 1px solid #dbe5e8; background: #fafcfd;
+    font-size: 12px; color: #5d6b72;
+  }
+  .cc-wb__phead strong { color: #1f3038; font-weight: 600; }
+  .cc-wb__pbadge {
+    font-family: var(--font-mono); font-size: 10.5px; padding: 2px 8px; border-radius: 99px;
+    background: #e6f5ee; color: #13734a;
+  }
+  .cc-wb__scroll { padding: 14px 16px 22px; overflow-y: auto; scroll-behavior: smooth; }
+  .cc-wb__chat { display: flex; flex-direction: column; gap: 12px; }
 
-/* Main 3-column Workspace */
-.workspace {
-  display: grid;
-  grid-template-columns: 236px minmax(0, 1fr) minmax(0, 1.15fr);
-  min-height: 0;
-  overflow: hidden;
-}
+  .cc-m { animation: ccUp .24s ease both; }
+  .cc-m--user {
+    align-self: flex-end; max-width: 92%; background: #0d7480; color: #ffffff;
+    padding: 10px 13px; border-radius: 13px 13px 4px 13px; font-size: 13px; line-height: 1.5;
+  }
+  .cc-m--bot {
+    background: #f2f6f8; border: 1px solid #dbe5e8; border-radius: 11px;
+    padding: 10px 12px; font-size: 13px; color: #1f3038;
+  }
+  .cc-m__h {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 5px; font-family: var(--font-mono); font-size: 11px; color: #0d7480;
+  }
+  .cc-m__h small { color: #5d6b72; }
+  .cc-m__ul { margin: 5px 0 0; padding-left: 17px; display: grid; gap: 3px; font-size: 12.5px; color: #2b404a; }
+  .cc-m code, .cc-doc code {
+    font-family: var(--font-mono); font-size: 11.5px; background: #e6f3f4; color: #0d7480;
+    padding: 1px 5px; border-radius: 4px;
+  }
 
-/* Left Rail: Pipeline Steps */
-.rail {
-  background: var(--surface-soft);
-  border-right: 1px solid var(--line);
-  padding: 14px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow-y: auto;
-}
-.rail__label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--muted);
-  padding: 2px 8px 6px;
-  letter-spacing: 0.03em;
-}
-.step-item {
-  width: 100%;
-  text-align: left;
-  border: 1px solid transparent;
-  background: transparent;
-  border-radius: 10px;
-  padding: 9px 10px;
-  cursor: pointer;
-  display: grid;
-  grid-template-columns: 20px 1fr;
-  gap: 2px 8px;
-  align-items: start;
-  transition: background .15s ease, border-color .15s ease;
-}
-.step-item:hover { background: rgb(13 116 128 / .06); }
-.step-item.is-active {
-  background: var(--panel);
-  border-color: var(--accent-line);
-  box-shadow: 0 4px 14px -8px rgb(31 48 56 / .16);
-}
-.step-item__ico {
-  grid-row: 1 / span 2;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  margin-top: 1px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  background: var(--surface);
-  color: var(--muted);
-}
-.step-item.is-active .step-item__ico {
-  background: var(--accent);
-  color: #ffffff;
-}
-.step-item.is-done .step-item__ico {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-.step-item__title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  line-height: 1.3;
-}
-.step-item__sub {
-  font-size: 11.5px;
-  color: var(--muted);
-  line-height: 1.35;
-}
-.rail__meta {
-  margin-top: auto;
-  padding: 12px;
-  border-radius: 10px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  font-size: 12px;
-  color: var(--muted);
-  display: grid;
-  gap: 6px;
-}
-.rail__meta strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
-.rail__meta-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  padding-top: 5px;
-  border-top: 1px solid var(--surface);
-}
-.rail__meta-row b { color: var(--accent); font-weight: 500; }
+  .cc-tcard {
+    background: #ffffff; border: 1px solid #b7dde0; border-radius: 10px;
+    overflow: hidden; animation: ccUp .24s ease both;
+  }
+  .cc-tcard__h {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 11px; background: #e6f3f4; border-bottom: 1px solid #c5e3e6;
+    font-family: var(--font-mono); font-size: 11.5px; color: #1f3038;
+  }
+  .cc-tcard__n { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+  .cc-spin {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid rgb(13 116 128 / .25); border-top-color: #0d7480;
+    animation: ccSpin .75s linear infinite;
+  }
+  .cc-dok { width: 8px; height: 8px; border-radius: 50%; background: #13734a; }
+  .cc-tcard__st {
+    font-size: 10.5px; padding: 1px 7px; border-radius: 99px;
+    background: #ffffff; color: #0d7480; border: 1px solid #b7dde0;
+  }
+  .cc-tcard__st.is-ok { background: #e6f5ee; color: #13734a; border-color: #b7e4cf; }
+  .cc-tcard__b { padding: 9px 11px; display: grid; gap: 7px; }
+  .cc-kv { display: grid; grid-template-columns: 68px 1fr; gap: 3px 8px; font-size: 12px; margin: 0; }
+  .cc-kv dt { color: #5d6b72; font-family: var(--font-mono); font-size: 11px; }
+  .cc-kv dd { margin: 0; color: #1f3038; }
+  .cc-rubric { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding-top: 6px; border-top: 1px solid #ecf0f2; }
+  .cc-rubric div { background: #f2f6f8; border-radius: 6px; padding: 5px 4px; text-align: center; }
+  .cc-rubric strong { display: block; font-family: var(--font-mono); font-size: 12px; color: #0d7480; }
+  .cc-rubric span { font-size: 10.5px; color: #5d6b72; }
+  .cc-guard { padding: 7px 10px; border-radius: 7px; background: #e6f5ee; color: #13734a; font-size: 12px; font-weight: 500; }
 
-/* Middle Pane: ChatGPT + MCP Stream */
-.chat-pane {
-  background: var(--panel);
-  border-right: 1px solid var(--line);
-  display: grid;
-  grid-template-rows: 42px minmax(0, 1fr);
-  min-height: 0;
-}
-.pane-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--line);
-  background: #fafcfd;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.pane-head strong { color: var(--ink); font-weight: 600; }
-.pane-head__badge {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: var(--ok-soft);
-  color: var(--ok);
-}
+  .cc-doc {
+    background: #ffffff; border: 1px solid #dbe5e8; border-radius: 10px;
+    padding: 18px 20px; box-shadow: 0 8px 24px -18px rgb(31 48 56 / .15);
+  }
+  .cc-doc__empty { min-height: 300px; display: grid; place-items: center; text-align: center; color: #5d6b72; }
+  .cc-doc__tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .cc-doc__tag { font-family: var(--font-mono); font-size: 10.5px; padding: 2px 8px; border-radius: 99px; background: #e6f3f4; color: #0d7480; }
+  .cc-doc__tag--ok { background: #e6f5ee; color: #13734a; }
+  .cc-doc__tag--warn { background: #fdf3e4; color: #9a5b13; }
+  .cc-doc h3 { font-size: 17px; line-height: 1.3; margin: 0 0 4px; color: #1f3038; }
+  .cc-doc__sub { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid #e6eef0; font-size: 12px; color: #5d6b72; }
+  .cc-doc__sec { margin-top: 14px; animation: ccUp .24s ease both; }
+  .cc-doc__sec h4 { font-size: 13.5px; font-weight: 600; color: #0d7480; margin: 0 0 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .cc-doc__sec h4 small { font-family: var(--font-mono); font-weight: 400; font-size: 10.5px; color: #5d6b72; }
+  .cc-doc__sec ul { margin: 4px 0 0; padding-left: 17px; display: grid; gap: 4px; font-size: 12.5px; color: #2b404a; }
+  .cc-code { margin-top: 6px; border-radius: 8px; border: 1px solid #d0dde2; overflow: hidden; background: #f8fbfc; }
+  .cc-code__bar { display: flex; justify-content: space-between; padding: 5px 10px; background: #ecf0f2; border-bottom: 1px solid #dbe5e8; font-family: var(--font-mono); font-size: 11px; color: #5d6b72; }
+  .cc-code pre { margin: 0; padding: 10px 12px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55; color: #1f3038; overflow-x: auto; white-space: pre; }
+  .tok-kw { color: #0b6673; font-weight: 600; } .tok-str { color: #19744d; } .tok-num { color: #9a5b13; } .tok-cmt { color: #7a8b94; }
+  .cc-out { margin-top: 6px; padding: 8px 10px; border-radius: 7px; background: #f2f6f8; border: 1px solid #dbe5e8; font-family: var(--font-mono); font-size: 11.5px; color: #1f3038; white-space: pre-wrap; }
+  .cc-tbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+  .cc-tbl th, .cc-tbl td { padding: 5px 8px; border-bottom: 1px solid #e4ecee; text-align: left; }
+  .cc-tbl th { background: #f2f6f8; color: #5d6b72; font-weight: 500; }
+  .cc-bar { width: 92px; height: 6px; border-radius: 99px; background: #e6eef0; display: inline-block; overflow: hidden; vertical-align: middle; }
+  .cc-bar i { display: block; height: 100%; background: #0d7480; border-radius: 99px; }
+  .cc-caret { display: inline-block; width: 6px; height: 13px; background: #0d7480; vertical-align: -2px; margin-left: 2px; animation: ccBlink .9s steps(2) infinite; }
 
-.chat-feed {
-  padding: 18px 20px 28px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  scroll-behavior: smooth;
-}
+  .cc-wb__foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 14px; background: #fafcfd; border-top: 1px solid #dbe5e8;
+    font-family: var(--font-mono); font-size: 11px; color: #5d6b72;
+  }
+  .cc-wb__prog { width: 160px; height: 4px; border-radius: 99px; background: #e3ebee; overflow: hidden; flex-shrink: 0; }
+  .cc-wb__prog i { display: block; height: 100%; width: 0%; background: #0d7480; transition: width .3s ease; }
 
-.msg { animation: fadeUp .25s ease both; }
-.msg--user {
-  align-self: flex-end;
-  max-width: 90%;
-  background: var(--accent);
-  color: #ffffff;
-  padding: 11px 15px;
-  border-radius: 14px 14px 4px 14px;
-  font-size: 13.5px;
-  line-height: 1.55;
-  box-shadow: 0 8px 20px -14px rgb(13 116 128 / .55);
-}
-.msg--bot {
-  background: var(--surface-soft);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-size: 13.5px;
-  color: var(--ink);
-}
-.msg__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--accent);
-}
-.msg__head small { color: var(--muted); }
-.msg__list { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
-.msg__list li { font-size: 13px; color: #2b404a; }
+  @keyframes ccUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @keyframes ccSpin { to { transform: rotate(360deg); } }
+  @keyframes ccBlink { 50% { opacity: 0; } }
 
-/* Structured MCP Tool Call Card */
-.tool-card {
-  background: var(--panel);
-  border: 1px solid var(--accent-line);
-  border-radius: 11px;
-  overflow: hidden;
-  box-shadow: 0 6px 18px -12px rgb(31 48 56 / .16);
-  animation: fadeUp .25s ease both;
-}
-.tool-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-  background: var(--accent-soft);
-  border-bottom: 1px solid var(--accent-line);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink);
-}
-.tool-card__name { display: flex; align-items: center; gap: 7px; font-weight: 500; }
-.spinner {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 2px solid rgb(13 116 128 / .25);
-  border-top-color: var(--accent);
-  animation: spin .75s linear infinite;
-}
-.dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-.tool-card__status {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: var(--panel);
-  color: var(--accent);
-  border: 1px solid var(--accent-line);
-}
-.tool-card__status.is-ok { background: var(--ok-soft); color: var(--ok); border-color: #b7e4cf; }
-.tool-card__body { padding: 10px 12px; display: grid; gap: 8px; }
-.tool-kv {
-  display: grid;
-  grid-template-columns: 76px 1fr;
-  gap: 4px 10px;
-  font-size: 12.5px;
-}
-.tool-kv dt { color: var(--muted); font-family: var(--font-mono); font-size: 11.5px; }
-.tool-kv dd { margin: 0; color: var(--ink); }
-.tool-kv code {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  background: var(--surface-soft);
-  padding: 1px 5px;
-  border-radius: 4px;
-  color: var(--accent);
-}
-.rubric {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--surface);
-}
-.rubric div {
-  background: var(--surface-soft);
-  border-radius: 7px;
-  padding: 6px 8px;
-  text-align: center;
-}
-.rubric strong { display: block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
-.rubric span { font-size: 11px; color: var(--muted); }
-.guard-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--ok-soft);
-  color: var(--ok);
-  font-size: 12px;
-  font-weight: 500;
-}
+  @media (max-width: 1023px) {
+    .cc-wb__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+    .cc-wb__rail { display: none; }
+  }
+  @media (max-width: 720px) {
+    #workspace { height: auto; min-height: 100lvh; padding-block: 76px 24px; }
+    .cc-wb__body { grid-template-columns: 1fr; grid-template-rows: 340px 420px; }
+    .cc-wb__pane--chat { border-right: 0; border-bottom: 1px solid #dbe5e8; }
+    .cc-wb__prog { display: none; }
+  }
 
-/* Right Pane: Live Lab Report Document */
-.doc-pane {
-  background: var(--bg);
-  display: grid;
-  grid-template-rows: 42px minmax(0, 1fr);
-  min-height: 0;
-}
-.doc-scroll {
-  padding: 20px 26px 36px;
-  overflow-y: auto;
-  scroll-behavior: smooth;
-}
-.doc-sheet {
-  max-width: 760px;
-  margin: 0 auto;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 26px 30px;
-  box-shadow: 0 12px 32px -18px rgb(31 48 56 / .14);
-}
-.doc-empty {
-  min-height: 420px;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  color: var(--muted);
-  padding: 24px;
-}
-.doc-empty__box { display: grid; gap: 8px; justify-items: center; max-width: 340px; }
-.doc-empty__ico {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  display: grid;
-  place-items: center;
-}
-.doc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.doc-tag {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 2px 9px;
-  border-radius: 99px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.doc-tag--ok { background: var(--ok-soft); color: var(--ok); }
-.doc-tag--warn { background: var(--warn-soft); color: var(--warn); }
-.doc-sheet h1 {
-  font-size: 21px;
-  line-height: 1.3;
-  margin: 0 0 6px;
-  letter-spacing: -0.02em;
-}
-.doc-sub {
-  margin: 0 0 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.doc-sec { margin-top: 18px; animation: fadeUp .25s ease both; }
-.doc-sec h2 {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--accent);
-  margin: 0 0 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.doc-sec h2 small {
-  font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 11px;
-  color: var(--muted);
-}
-.doc-sec p, .doc-sec li { font-size: 13.5px; line-height: 1.65; color: #2b404a; margin: 0; }
-.doc-sec ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 5px; }
-.doc-sec code {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  background: var(--surface-soft);
-  color: var(--accent);
-  padding: 1px 5px;
-  border-radius: 4px;
-}
+  /* Feature cards & diagram heights */
+  #features .panel { --p-h: 312px; }
+  #skills .dg-panel { --p-h: 340px; height: var(--p-h); }
+  .menu-card .panel { --p-h: 160px; }
+  .cc-marquee-wrap { margin-top: var(--s-6); }
+  .cc-marquee-wrap .t-label { color: var(--muted); margin-bottom: var(--s-3); }
 
-/* Code Block (clean slate card with syntax colors) */
-.code-box {
-  margin-top: 8px;
-  border-radius: 9px;
-  border: 1px solid #d0dde2;
-  overflow: hidden;
-  background: #f8fbfc;
-}
-.code-box__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 12px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--muted);
-}
-.code-box pre {
-  margin: 0;
-  padding: 12px 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--ink);
-  overflow-x: auto;
-  white-space: pre;
-}
-.tok-kw { color: #0b6673; font-weight: 600; }
-.tok-str { color: #19744d; }
-.tok-num { color: #9a5b13; }
-.tok-cmt { color: #7a8b94; }
+  /* Runtime boundary box & deploy spec bar */
+  .cc-env-box {
+    margin-top: var(--s-6);
+    padding: 20px 22px;
+    border-radius: var(--r-md);
+    background: var(--p-surface);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .cc-env-box dl { margin: 0; display: grid; gap: 10px; }
+  .cc-env-box div { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .cc-env-box div:first-child { padding-top: 0; border-top: 0; }
+  .cc-env-box dt { color: var(--muted); }
+  .cc-env-box dd { margin: 0; color: var(--ink); font-family: var(--font-mono); font-size: 13px; text-align: right; }
 
-/* Output Table & Bars */
-.out-log {
-  margin-top: 8px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--surface-soft);
-  border: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink);
-  white-space: pre-wrap;
-}
-.dist-tbl {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 10px;
-  font-size: 12.5px;
-}
-.dist-tbl th, .dist-tbl td {
-  padding: 7px 10px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-}
-.dist-tbl th {
-  background: var(--surface-soft);
-  color: var(--muted);
-  font-weight: 500;
-  font-size: 12px;
-}
-.dist-bar {
-  width: 100%;
-  max-width: 120px;
-  height: 7px;
-  border-radius: 99px;
-  background: var(--surface);
-  overflow: hidden;
-  display: inline-block;
-  vertical-align: middle;
-}
-.dist-bar i {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  border-radius: 99px;
-}
+  .cc-release-bar {
+    margin-top: var(--s-7);
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .cc-release-bar dt { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .cc-release-bar dd { margin: 0; font-family: var(--font-mono); font-size: 13.5px; color: var(--ink); }
 
-.caret {
-  display: inline-block;
-  width: 7px;
-  height: 14px;
-  background: var(--accent);
-  vertical-align: -2px;
-  margin-left: 3px;
-  animation: blink .9s steps(2) infinite;
-}
+  /* Prevent .close__word from overlapping footer links on shorter laptop viewports */
+  footer.closing .close--word { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); min-height: 0; }
+  footer.closing .close__word { font-size: clamp(40px, min(9.5vw, 12svh), 124px); line-height: 1; margin-top: auto; }
+  @media (max-height: 820px) {
+    footer.closing { height: auto; min-height: 100svh; }
+    footer.closing > .wrap { row-gap: var(--s-6); }
+  }
 
-/* Bottom Status Bar */
-.statusbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 0 18px;
-  background: var(--panel);
-  border-top: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--muted);
-}
-.statusbar__left { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.statusbar__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-.prog {
-  width: 200px;
-  height: 5px;
-  border-radius: 99px;
-  background: var(--surface);
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.prog i {
-  display: block;
-  height: 100%;
-  width: 0%;
-  background: var(--accent);
-  transition: width .3s ease;
-}
-
-@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes blink { 50% { opacity: 0; } }
-
-@media (max-width: 1080px) {
-  .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
-  .rail, .brand__pill { display: none; }
-}
-@media (max-width: 780px) {
-  body { overflow: auto; }
-  .app-shell { height: auto; min-height: 100dvh; grid-template-rows: auto auto 38px; }
-  .topbar { flex-wrap: wrap; padding: 10px 12px; }
-  .controls { width: 100%; overflow-x: auto; padding-bottom: 2px; }
-  .workspace { grid-template-columns: 1fr; overflow: visible; }
-  .chat-pane { border-right: 0; border-bottom: 1px solid var(--line); max-height: 58dvh; }
-  .doc-scroll { padding: 14px; }
-  .doc-sheet { padding: 18px; }
-  .rubric { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prog { display: none; }
-}
+  @media (max-width: 767px) { .cc-release-bar { grid-template-columns: 1fr; gap: 14px; } }
+  @media (max-width: 1023px) {
+    #features { --h: 2; }
+    #features .panel { --p-h: 240px; }
+    #skills .dg-panel { --p-h: 300px; }
+  }
+  @media (max-width: 639px) {
+    #features .panel { --p-h: 210px; }
+    #features .ui-chat__day { display: none; }
+    #features .stage { --fade-h: 40px; }
+    #skills .dg-panel { --p-h: 270px; }
+    .close__word { font-size: clamp(32px, 11vw, 52px); }
+  }
 </style>
 </head>
 <body>
-<div class="app-shell">
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand__mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26 32 15l22 11-22 11zM20 31v12c7 7 17 7 24 0V31M54 26v15"/></svg>
-      </span>
-      <span class="brand__title">校园通 MCP</span>
-      <span class="brand__pill">ChatGPT × 只读 MCP × 5 Skill · 实景演练</span>
-    </div>
-    <div class="controls">
-      <button class="btn" type="button" id="btn-play">暂停</button>
-      <button class="btn" type="button" id="btn-speed">1.0×</button>
-      <button class="btn" type="button" id="btn-replay">重播</button>
-      <span class="sep" aria-hidden="true"></span>
-      <button class="btn btn--primary" type="button" id="btn-copy">复制报告 Markdown</button>
-      <button class="btn" type="button" id="btn-download">下载 .md</button>
-      <span class="sep" aria-hidden="true"></span>
-      <a class="btn" href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect" target="_blank" rel="noopener">GitHub 源码 ↗</a>
-      <a class="btn" href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/README.md#部署边界" target="_blank" rel="noopener">自部署说明 ↗</a>
-    </div>
-  </header>
+<!-- type: software
+     deal: palette blue-black-cornflower (near-black ground and cornflower blue accent fit a self-hosted developer MCP server and Cloudflare Worker runtime), type geist, hero centred, nav nav-mega, close close-word, footer footer-dark, rhythm surface-pairs, buttons solid, mark initial, ground sage, effect silk-folds, card-ground fluted-glass
+     moments: marquee-row (#skills)
+-->
 
-  <main class="workspace">
-    <!-- Left Rail: 6-Stage Interactive Pipeline -->
-    <aside class="rail" aria-label="做题与报告生成阶段">
-      <div class="rail__label">MCP × SKILL 执行阶段</div>
-      <button class="step-item" type="button" data-step="0">
-        <span class="step-item__ico">1</span>
-        <span class="step-item__title">提出实验报告请求</span>
-        <span class="step-item__sub">指定课程、附件与不提交要求</span>
-      </button>
-      <button class="step-item" type="button" data-step="1">
-        <span class="step-item__ico">2</span>
-        <span class="step-item__title">检索待交作业</span>
-        <span class="step-item__sub">list_pending_homework</span>
-      </button>
-      <button class="step-item" type="button" data-step="2">
-        <span class="step-item__ico">3</span>
-        <span class="step-item__title">分页解析教师 DOCX</span>
-        <span class="step-item__sub">parse_homework_attachment</span>
-      </button>
-      <button class="step-item" type="button" data-step="3">
-        <span class="step-item__ico">4</span>
-        <span class="step-item__title">拆解评分点与边界</span>
-        <span class="step-item__sub">assignment-coach 推导思路</span>
-      </button>
-      <button class="step-item" type="button" data-step="4">
-        <span class="step-item__ico">5</span>
-        <span class="step-item__title">编写可运行 Python 源码</span>
-        <span class="step-item__sub">逐行写入 lab3_stats.py</span>
-      </button>
-      <button class="step-item" type="button" data-step="5">
-        <span class="step-item__ico">6</span>
-        <span class="step-item__title">样例验证与只读收尾</span>
-        <span class="step-item__sub">输出统计表 · 0 次写入</span>
-      </button>
-
-      <div class="rail__meta">
-        <strong>校园通 MCP 运行规格</strong>
-        <div>基于 Cloudflare Worker 原生 ES 模块，免配 Python 服务器，MIT 开源可自部署至个人 ChatGPT Sites。</div>
-        <div class="rail__meta-row"><span>MCP 入口</span><b>POST /mcp</b></div>
-        <div class="rail__meta-row"><span>只读工具</span><b>25 项（候选 28）</b></div>
-        <div class="rail__meta-row"><span>附件解析</span><b>7 类 · 上限 8 MiB</b></div>
-        <div class="rail__meta-row"><span>写入权限</span><b>永久禁用</b></div>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">跳至正文</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">校</span>校园通 MCP</a>
+    <nav class="nav__links" aria-label="主导航">
+      <div class="nav__item">
+        <a class="nav__link" href="#features">核心能力 <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">只读 MCP 工具</p>
+              <a href="#workspace">待交作业汇总<span>跨课程聚合截止时间与逾期项</span></a>
+              <a href="#features">题面与作答复盘<span>读取题干、分值、错因与评语</span></a>
+              <a href="#features">七类附件解析<span>DOCX 图表与 PDF 按页读取</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Skill 联动与自部署</p>
+              <a href="#skills">五项内置 Skill<span>简报、讲题、资料、附件与通知</span></a>
+              <a href="#deploy">Cloudflare Worker<span>零外部 Python 服务器原生运行</span></a>
+              <a href="#faq">安全与只读边界<span>白名单隔离，不代交不改分</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#skills">
+              <div class="panel panel--lit">
+                <div class="stage stage--fade-br"><div class="at-corner" style="--ax:18px;--ay:20px;width:280px">
+                  <div class="ui ui-notify" data-ui-still>
+                    <ul class="ui-notify__list">
+                      <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">M</span><span class="ui-note__text"><span class="ui-note__title">Skill × MCP 双线交付<time>25 工具</time></span><span class="ui-note__body">复制 SKILL.md 即可定制工作流</span></span></li>
+                    </ul>
+                  </div>
+                </div></div>
+              </div>
+              <span class="t-card">自定义学习工作流</span>
+              <span class="t-small muted">改 SKILL.md 即可换讲题或周报格式</span>
+            </a>
+          </div>
+        </div>
       </div>
-    </aside>
-
-    <!-- Middle Pane: ChatGPT Conversation & Live MCP Tool Stream -->
-    <section class="chat-pane" aria-label="ChatGPT 对话与 MCP 工具调用流">
-      <div class="pane-head">
-        <span><strong>ChatGPT 对话流</strong> · 已连接个人校园通 MCP</span>
-        <span class="pane-head__badge">白名单已核验 · 只读</span>
-      </div>
-      <div class="chat-feed" id="chat-feed"></div>
-    </section>
-
-    <!-- Right Pane: Real-time Streaming Lab Report Canvas -->
-    <section class="doc-pane" aria-label="实时生成的实验报告画布">
-      <div class="pane-head">
-        <span><strong>实验报告画布</strong> · 实验三_文本日志解析与成绩统计.md</span>
-        <span id="doc-state">等待读取教师附件</span>
-      </div>
-      <div class="doc-scroll" id="doc-scroll">
-        <article class="doc-sheet" id="doc-sheet"></article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="statusbar">
-    <div class="statusbar__left">
-      <span class="statusbar__dot" aria-hidden="true"></span>
-      <span id="status-text">正在启动校园通 MCP 实景演练…</span>
+      <div class="nav__item"><a class="nav__link" href="#workspace">交互工作台</a></div>
+      <div class="nav__item"><a class="nav__link" href="#skills">Skill 联动</a></div>
+      <div class="nav__item"><a class="nav__link" href="#deploy">开源部署</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">边界说明</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn--primary" href="#deploy">查看源码与部署</a>
     </div>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <div class="prog" aria-hidden="true"><i id="prog-bar"></i></div>
-      <span>校园通 MCP · MIT 开源 · 点击左侧阶段可随时跳转</span>
-    </div>
-  </footer>
-</div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="打开菜单">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
 
+<main id="top">
+  <!-- HERO: dealt centred hero (x.ai layout) with silk-folds quiet ground & live MCP assistant window -->
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#deploy"><span>MIT 公开源码 · 25 项只读工具</span><span class="muted">Cloudflare Worker 原生运行</span></a>
+        <h1 id="hero-h">用 AI 查课表、读作业与附件</h1>
+        <p class="hero__lead">将公开源码部署到自己的 ChatGPT Sites 或 Claude 客户端。MCP 负责只读查询学习通与校园公告，Skill 负责串联学习工作流。</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#deploy">查看源码与部署<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#workspace">观看实时做实验报告</a>
+        </div>
+      </div>
+      <div class="hero__window" role="img" aria-label="校园通 MCP 对话演示窗口：查询本周待交作业并分页读取 Python 实验三 DOCX 附件">
+        <div class="ui cc-hero-win" aria-hidden="true">
+          <div class="cc-hero-win__bar">
+            <span class="cc-hero-win__dots"><i></i><i></i><i></i></span>
+            <span><b>校园通 MCP</b> · POST /mcp</span>
+            <span class="sp"></span>
+            <span>只读会话 · 白名单已验</span>
+          </div>
+          <div class="cc-hero-win__body">
+            <div class="cc-hero-win__side">
+              <div class="cc-hero-win__item is-on">
+                <i style="background:#d2eef2;color:#0b5d67">简</i>
+                <b>本周待交作业汇总</b><em>briefing</em>
+                <span>2 项未交 · 截止时间已核对</span>
+              </div>
+              <div class="cc-hero-win__item">
+                <i style="background:#d8f1e5;color:#115e3b">附</i>
+                <b>Python 实验三附件</b><em>DOCX</em>
+                <span>按段落与表格分页读取</span>
+              </div>
+              <div class="cc-hero-win__item">
+                <i style="background:#e6eaf7;color:#27448a">题</i>
+                <b>信号与系统作业四</b><em>coach</em>
+                <span>题干、分值与错因复盘</span>
+              </div>
+              <div class="cc-hero-win__item">
+                <i style="background:#e7edf2;color:#394a59">通</i>
+                <b>华水教务校历与公告</b><em>notices</em>
+                <span>公开来源 · 原文链接核对</span>
+              </div>
+            </div>
+            <div class="cc-hero-win__stream" data-ly-steps="900">
+              <div class="cc-hero-win__q">
+                <span>“查一下本周待交作业，再读一下 Python 实验三的附件要求”</span>
+                <small>POST /mcp</small>
+              </div>
+              <div class="cc-hero-win__tool" data-step>调用 list_pending_homework -&gt; parse_homework_attachment (DOCX · 142 KiB)</div>
+              <div class="cc-hero-win__ans" data-step>
+                本周 2 项未交：信号与系统作业四（明晚 23:00 截止）、Python 实验三（周五 18:00 截止）。已按段落读取实验三教师附件，共 3 道编程题与 2 组样例，不执行源码也不提交作业。<small>只读确认</small>
+              </div>
+              <div class="cc-hero-win__acts" data-step><span>原文与推导已分离</span><span>5 项 Skill 联动</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- SECTION 2: FULL-SCREEN INLINE LIVE GPT x MCP LAB REPORT WORKBENCH -->
+  <section class="section" id="workspace" aria-labelledby="workspace-h">
+    <div class="wrap">
+      <div class="cc-wb-head">
+        <div>
+          <h2 id="workspace-h">实景演练：读取 DOCX 附件，完整写出实验报告</h2>
+          <p>无需跳出页面：直观查看 ChatGPT 通过只读 MCP 定位未交实验、解析评分表并逐行编写代码与报告的全过程。</p>
+        </div>
+        <div class="cc-wb-ctrls">
+          <button class="cc-wbtn" type="button" id="wb-play">暂停</button>
+          <button class="cc-wbtn" type="button" id="wb-speed">1.0×</button>
+          <button class="cc-wbtn" type="button" id="wb-replay">重播</button>
+          <button class="cc-wbtn cc-wbtn--primary" type="button" id="wb-copy">复制 Markdown</button>
+          <button class="cc-wbtn" type="button" id="wb-download">下载 .md</button>
+        </div>
+      </div>
+
+      <div class="cc-wb" aria-label="ChatGPT 调用校园通 MCP 读取附件并生成完整实验报告的实时工作台">
+        <div class="cc-wb__body">
+          <aside class="cc-wb__rail" aria-label="做题与报告生成阶段">
+            <div class="cc-wb__rail-h">MCP × SKILL 阶段</div>
+            <button class="cc-step" type="button" data-wb-step="0"><span class="cc-step__ico">1</span><span class="cc-step__t">提出实验报告请求</span><span class="cc-step__s">指定课程与不提交要求</span></button>
+            <button class="cc-step" type="button" data-wb-step="1"><span class="cc-step__ico">2</span><span class="cc-step__t">检索待交作业</span><span class="cc-step__s">list_pending_homework</span></button>
+            <button class="cc-step" type="button" data-wb-step="2"><span class="cc-step__ico">3</span><span class="cc-step__t">分页解析教师 DOCX</span><span class="cc-step__s">parse_homework_attachment</span></button>
+            <button class="cc-step" type="button" data-wb-step="3"><span class="cc-step__ico">4</span><span class="cc-step__t">拆解评分点与边界</span><span class="cc-step__s">assignment-coach 推导</span></button>
+            <button class="cc-step" type="button" data-wb-step="4"><span class="cc-step__ico">5</span><span class="cc-step__t">编写 Python 源码</span><span class="cc-step__s">逐行写入 lab3_stats.py</span></button>
+            <button class="cc-step" type="button" data-wb-step="5"><span class="cc-step__ico">6</span><span class="cc-step__t">样例验证与只读收尾</span><span class="cc-step__s">统计分布 · 0 次写入</span></button>
+          </aside>
+
+          <div class="cc-wb__pane cc-wb__pane--chat">
+            <div class="cc-wb__phead">
+              <span><strong>ChatGPT 对话流</strong> · POST /mcp</span>
+              <span class="cc-wb__pbadge">白名单已核验 · 只读</span>
+            </div>
+            <div class="cc-wb__scroll cc-wb__chat" id="wb-chat"></div>
+          </div>
+
+          <div class="cc-wb__pane cc-wb__pane--doc">
+            <div class="cc-wb__phead">
+              <span><strong>实验报告画布</strong> · 实验三_文本日志解析与成绩统计.md</span>
+              <span id="wb-doc-state">等待读取教师附件</span>
+            </div>
+            <div class="cc-wb__scroll" id="wb-doc-scroll">
+              <article class="cc-doc" id="wb-doc"></article>
+            </div>
+          </div>
+        </div>
+
+        <div class="cc-wb__foot">
+          <span id="wb-status">滚动至此自动开始演示 · 点击左侧阶段可随时跳转</span>
+          <div class="cc-wb__prog" aria-hidden="true"><i id="wb-prog"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3-4: FEATURES 2x2 (two screens .g2, fluted-glass quiet card grounds, 4 live fragments) -->
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">能查什么，读到哪里。<span class="muted">资料不可见时明确标注，不猜测缺失内容。</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>汇总课表、考试与待交作业</h3>
+            <p>跨课程分页拉取明确未交的作业与截止时间，分离逾期项与无日期项，并同步已接入的华水公告、校历与空教室。</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="72" data-fx-palette='{"bg":"#cfe2ee","surface":"#e3eef4","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:36px;--ay-sm:14px" data-ui-loop>
+                <div class="ui ui-panel ui-chat" data-ui="chat">
+                  <div class="ui-head">
+                    <span class="ui-agent" aria-hidden="true"></span>
+                    <div class="ui-title">校园通 · campus-briefing</div>
+                    <span class="ui-chat__online">只读</span>
+                    <span class="ui-spacer"></span>
+                  </div>
+                  <div class="ui-chat__body">
+                    <div class="ui-chat__day">本周北京时间周简报</div>
+                    <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">这周先交哪份作业？顺便看下教务校历</span></div>
+                    <div class="ui-msg ui-msg--bot" data-chat-a>
+                      <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                      <span class="ui-msg__col">
+                        <span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="ui-chat__answer">优先处理<b>信号与系统作业四</b>（明晚 23:00 截止）；已附华水教务处校历原文链接。</span>
+                        <span class="ui-chat__srcs">
+                          <span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>get_weekly_briefing</span>
+                          <span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>campus-notices</span>
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="ui-chat__input"><span class="ui-chat__ph">继续追问课程、题面或附件</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open span-6">
+            <h3>分页读取七类文档与内嵌图片</h3>
+            <p>单文件上限 8 MiB，未提交作业仅读教师附件。DOCX 支持段落、表格与分页图片，扫描 PDF 标记 ocr_required，PY 源码不执行。</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="73" data-fx-palette='{"bg":"#d0e6e1","surface":"#e5f2ef","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:408px;--ax:max(24px, 50% - 204px);--ay:30px;--ay-sm:12px">
+                <div class="ui ui-files" data-ui="files" data-reading="正在分页解析 {n} / {total}">
+                  <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>6 份教师附件已就绪 · 上限 8 MiB</span></div>
+                  <ul class="ui-files__grid">
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">实验三要求.docx</span>
+                      <span class="ui-file__kind">段落 + 表格 + 图片</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">电路习题集.pdf</span>
+                      <span class="ui-file__kind">按页文本层</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">实验数据表.xlsx</span>
+                      <span class="ui-file__kind">工作表行</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">第6章讲义.pptx</span>
+                      <span class="ui-file__kind">幻灯片文字</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">starter_code.py</span>
+                      <span class="ui-file__kind">按行只读不执行</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                      <span class="ui-file__name">观测样本.csv</span>
+                      <span class="ui-file__kind">按记录解析</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>守住只读权限与白名单边界</h3>
+          <p>仅放行 ALLOWED_USER_IDS 精确匹配的站点所有者。不提交作业、不读取未公布答案、不修改成绩，遇人机验证即刻停止。</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="74" data-fx-palette='{"bg":"#d5e4ef","surface":"#e8f1f7","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+            <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:28px;--ay:34px;--ay-sm:16px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                  <div class="ui-title">Worker 安全边界</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-tg-count>4 / 5 强制启用</div>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">所有者白名单精确校验</span><span class="ui-tg__sub">核对可信网关 oai-authenticated-user-id</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="所有者白名单精确校验"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">会话隔离缓存 10 分钟</span><span class="ui-tg__sub">按站点、调用者与凭据隔离 Cookie</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="会话隔离缓存 10 分钟"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">未交作业仅读教师附件</span><span class="ui-tg__sub">不读草稿、不读未公布参考答案</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="未交作业仅读教师附件"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">遇人机验证立即终止</span><span class="ui-tg__sub">不绕过验证码，明示受阻状态</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="遇人机验证立即终止"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">允许提交作业或改写进度</span><span class="ui-tg__sub">服务端永久禁用所有写入接口</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="允许提交作业或改写进度"><i></i></button></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="card card--row card--open span-6">
+          <h3>原生 Worker 运行，免配 Python 服务器</h3>
+          <p>用 JavaScript ES 模块完整移植协议客户端，直接部署至 ChatGPT Sites；自带 59 项回归测试与 Claude 插件打包脚本。</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="75" data-fx-palette='{"bg":"#d6e5dc","surface":"#eaf3ee","ink":"#1f3038","accent":"#0d7480"}' data-fx-params='{"drift":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:30px;--ay-sm:14px">
+              <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                <div class="ui-term__head">
+                  <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ui-term__title">campus-connect</span>
+                  <span class="ui-meta">Node 24</span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-chip ui-chip--plain ui-term__branch">MIT</span>
+                </div>
+                <div class="ui-term__screen" data-term-screen>
+                  <div class="ui-term__track" data-term-track>
+                    <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">campus-connect/</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>npm test &amp;&amp; npm run build</span></div>
+                    <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>59 / 59 回归验收通过</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">test:mcp worker + tools.mjs</span><span class="ui-term__n">25 tools</span><span class="ui-term__t">OK</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">test:skills 5 项边界与路由</span><span class="ui-term__n">5 skills</span><span class="ui-term__t">OK</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">test:package Claude ZIP 核验</span><span class="ui-term__n">19 条目</span><span class="ui-term__t">SHA-256</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">build worker.mjs (ES Module)</span><span class="ui-term__n">零 Python</span><span class="ui-term__t">就绪</span></div>
+                    <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Worker 构建产物校验完成</b><span class="ui-term__dim">可部署 Sites</span></div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: SKILL x MCP ARCHITECTURE (dark inverse band + pulsing diagram + dealt marquee-row moment) -->
+  <section class="section ground-inverse" id="skills" aria-labelledby="skills-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="skills-h" class="span-5">MCP 负责查，Skill 决定怎么做。</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="muted">查询能力与学习工作流彻底解耦。想更换讲题格式或自定义 Python 实验助手，只需复制修改一份 SKILL.md，无需改动连接器；Skill 也无法读取工具未返回的内容。</p>
+          <p><a class="link" href="#deploy">查看开源仓库与 Skill 打包说明</a></p>
+        </div>
+      </div>
+
+      <div class="panel dg-panel fill" style="margin-top: var(--s-6);">
+        <div class="dg" data-diagram>
+          <script type="application/json">
+          {
+            "layout": "lanes",
+            "size": "band",
+            "ground": "dots",
+            "alt": "校园通 Skill 与 MCP 双线架构：自然语言请求经由五项内置 Skill 路由，调用底层 25 项只读 MCP 工具，分别输出学习简报、附件与题面讲解、资料目录与校园公告",
+            "input": { "label": "AI 客户端对话", "meta": "ChatGPT / Claude" },
+            "core": { "label": "五项内置 Skill", "meta": "SKILL.md 工作流" },
+            "lanes": [
+              { "label": "学习简报 · briefing", "meta": "课表 / 考试 / 待交", "result": "北京时间周汇总" },
+              { "label": "附件阅读 + 作业讲解", "meta": "reading · coach", "result": "原文与推导分离" },
+              { "label": "资料导航与校园通知", "meta": "materials · notices", "result": "目录与华水校历" }
+            ],
+            "motion": { "cycle": 3.4 }
+          }
+          </script>
+        </div>
+      </div>
+
+      <div class="cc-marquee-wrap">
+        <p class="t-label">内置五项 Skill、核心只读工具与七类受支持附件格式</p>
+        <div data-moment="marquee-row" data-moment-opts='{"speed": 34}'>
+          <ul class="mo-mq__track">
+            <li>campus-briefing</li>
+            <li>assignment-coach</li>
+            <li>course-materials-tutor</li>
+            <li>document-reading</li>
+            <li>campus-notices</li>
+            <li>get_weekly_briefing</li>
+            <li>list_pending_homework</li>
+            <li>list_homework_questions</li>
+            <li>parse_homework_attachment</li>
+            <li>DOCX 段落与表格</li>
+            <li>PDF 按页文本层</li>
+            <li>XLSX 工作表行</li>
+            <li>PPTX 幻灯片</li>
+            <li>CSV / TXT / PY 只读</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: DEPLOY & OPEN SOURCE (light base ground, pricing-two recipe) -->
+  <section class="section" id="deploy" aria-labelledby="deploy-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-4 stack-5">
+          <h2 id="deploy-h">公开源码，自行部署</h2>
+          <p class="muted">MIT 协议公开 Worker 源码、五份 SKILL.md 与完整回归测试。演示站仅限授权账号使用，自部署完全独立运行，不依赖演示站地址。</p>
+          <p><a class="link" href="#faq">阅读部署边界与常见问题</a></p>
+        </div>
+        <article class="card card--plan is-featured span-4 start-5">
+          <span class="badge">推荐自部署</span>
+          <h3>ChatGPT Sites 原生 Worker</h3>
+          <p class="muted">零外部服务器，直接托管到自己的私有站点</p>
+          <p class="price">MIT <span class="t-small muted">Node 24 · POST /mcp</span></p>
+          <a class="btn btn--primary btn--wide" href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect" target="_blank" rel="noopener">打开 GitHub 源码仓库</a>
+          <ul class="plan__list">
+            <li>原生 JavaScript ES 模块，免配 Python 进程</li>
+            <li>配置 .openai/hosting.json 开启 mcp 能力</li>
+            <li>在 Sites 安全设置配置 ALLOWED_USER_IDS</li>
+            <li>凭据仅存于自己的环境变量，不进代码库</li>
+            <li>内置 25 项只读工具（候选版含 28 项）</li>
+            <li>自带 59 项回归测试与本地 PDF 冒烟脚本</li>
+          </ul>
+        </article>
+        <article class="card card--plan span-4 start-9">
+          <h3>Claude Skill 独立插件包</h3>
+          <p class="muted">打包五项标准 Skill，支持自由复制定制工作流</p>
+          <p class="price">19 条目 <span class="t-small muted">SHA-256 确定性打包</span></p>
+          <a class="btn btn--secondary btn--wide" href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/README.md#skill-与-mcp-双线交付" target="_blank" rel="noopener">查看 Skill 打包文档</a>
+          <ul class="plan__list">
+            <li>npm run package:plugin 一键产出 ZIP 包</li>
+            <li>包含五项 SKILL.md、工具映射与路由矩阵</li>
+            <li>打包校验拒绝符号链接、越界路径与密钥</li>
+            <li>可复制模板定制 Python 实验助手等流程</li>
+            <li>不含 Worker 源码、凭据或私有站点绑定</li>
+            <li>与私有 ChatGPT App 共用同一套 Skill 契约</li>
+          </ul>
+        </article>
+      </div>
+      <dl class="cc-release-bar">
+        <div><dt>MCP 服务入口与协议</dt><dd>worker.mjs · POST /mcp · 25 项只读工具</dd></div>
+        <div><dt>本地测试与构建命令</dt><dd>npm ci &amp;&amp; npm test &amp;&amp; npm run build</dd></div>
+        <div><dt>上游移植来源</dt><dd>DanMo661/xuexitong-cli (MIT License)</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- SECTION 7: FAQ (one screen, bg-halo ground, all answers open + runtime spec card) -->
+  <section class="section bg-halo" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">边界与常见问题</h2>
+          <p class="muted">关于只读权限、学校覆盖范围、附件解析与账号凭据存放的直接说明。</p>
+          <div class="ui cc-env-box" role="img" aria-label="校园通 MCP 运行规格：Cloudflare Worker 原生 ES 模块，25 项只读工具，附件上限 8 MiB 支持 7 种格式，MIT 开源协议">
+            <dl>
+              <div><dt>运行载体</dt><dd>Cloudflare Worker (ES Module)</dd></div>
+              <div><dt>工具与 Skill</dt><dd>25 项只读工具 · 5 项内置 Skill</dd></div>
+              <div><dt>附件解析上限</dt><dd>8 MiB · DOCX/PDF/XLSX/PPTX/CSV/TXT/PY</dd></div>
+              <div><dt>源码仓库</dt><dd>07xh/mcp-hub · MIT</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item">
+            <h3>校园通 MCP 会替我提交作业、作答或修改成绩吗？</h3>
+            <p>不会。所有工具均为严格只读，服务端未开放任何提交、作答、给同学互评或写入学习进度的接口；读取未提交作业时也只返回已核验可见的题干与教师附件。</p>
+          </div>
+          <div class="faq__item">
+            <h3>自部署需要额外租用 Python 服务器吗？</h3>
+            <p>不需要。项目已用原生 JavaScript ES 模块移植上游 HTTP 客户端，直接通过 ChatGPT Sites 的 Cloudflare Worker 运行，无需单独维护 Python 3.10+ 进程。</p>
+          </div>
+          <div class="faq__item">
+            <h3>支持哪些学校的教务公告与校历？</h3>
+            <p>学习通课表、作业、题面与附件面向使用学习通的本人账号；学校公开信息目前接入华水官网公告、校历与空教室，并不代表已接入所有高校官网。</p>
+          </div>
+          <div class="faq__item">
+            <h3>如何定制自己的专属学习工作流？</h3>
+            <p>从项目自带示例复制一份 SKILL.md，修改触发条件、工具调用顺序与输出模板（如 Python 实验助手），安装到支持 Skill 的客户端并连接自己部署的 MCP 即可。</p>
+          </div>
+          <div class="faq__item">
+            <h3>账号密码和学习通 Cookie 会被第三方看到吗？</h3>
+            <p>不会。自部署后凭据保存在你自己的 Sites 安全环境变量中，白名单仅放行你本人的所有者 ID，会话 Cookie 在 Worker 实例内按调用者隔离并最多复用 10 分钟。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER.CLOSING: dealt footer-dark + close-word -->
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">用公开源码自部署校园通</h2>
+          <p class="t-lead">MIT 开源 · Cloudflare Worker 原生运行 · 25 项只读 MCP 工具与 5 项内置 Skill。</p>
+        </div>
+        <a class="btn btn--primary" href="#deploy">查看源码与部署<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">校园通 MCP</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">校</span>校园通 MCP</a>
+          <p class="footer__lede">可自部署的只读学习通查询与校园学习助手。</p>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>核心能力</h3>
+          <ul>
+            <li><a href="#workspace">待交作业汇总</a></li>
+            <li><a href="#features">题面与作答复盘</a></li>
+            <li><a href="#features">七类附件解析</a></li>
+            <li><a href="#features">华水公开信息</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Skill 联动</h3>
+          <ul>
+            <li><a href="#skills">学习简报 briefing</a></li>
+            <li><a href="#skills">作业讲解 coach</a></li>
+            <li><a href="#skills">附件阅读 reading</a></li>
+            <li><a href="#skills">自定义 SKILL.md</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>开源部署</h3>
+          <ul>
+            <li><a href="#deploy">ChatGPT Sites</a></li>
+            <li><a href="#deploy">Claude Skill 包</a></li>
+            <li><a href="#faq">安全与只读边界</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>仓库文档</h3>
+          <ul>
+            <li><a href="https://github.com/07xh/mcp-hub/tree/main/projects/campus-connect" target="_blank" rel="noopener">GitHub 源码</a></li>
+            <li><a href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/docs/SKILL_TOOL_MAPPING.md" target="_blank" rel="noopener">工具映射契约</a></li>
+            <li><a href="https://github.com/07xh/mcp-hub/blob/main/projects/campus-connect/README.md#部署边界" target="_blank" rel="noopener">部署边界说明</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 校园通 MCP &nbsp;·&nbsp; MIT 开源协议 &nbsp;·&nbsp; 07xh/mcp-hub</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
 <script>
 (() => {
-  const chatFeed = document.getElementById('chat-feed');
-  const docSheet = document.getElementById('doc-sheet');
-  const docScroll = document.getElementById('doc-scroll');
-  const docState = document.getElementById('doc-state');
-  const statusText = document.getElementById('status-text');
-  const progBar = document.getElementById('prog-bar');
-  const btnPlay = document.getElementById('btn-play');
-  const btnSpeed = document.getElementById('btn-speed');
-  const btnReplay = document.getElementById('btn-replay');
-  const btnCopy = document.getElementById('btn-copy');
-  const btnDownload = document.getElementById('btn-download');
-  const stepItems = [...document.querySelectorAll('[data-step]')];
+  const sec = document.getElementById('workspace');
+  const chat = document.getElementById('wb-chat');
+  const doc = document.getElementById('wb-doc');
+  const docScroll = document.getElementById('wb-doc-scroll');
+  const docState = document.getElementById('wb-doc-state');
+  const statusEl = document.getElementById('wb-status');
+  const prog = document.getElementById('wb-prog');
+  const btnPlay = document.getElementById('wb-play');
+  const btnSpeed = document.getElementById('wb-speed');
+  const btnReplay = document.getElementById('wb-replay');
+  const btnCopy = document.getElementById('wb-copy');
+  const btnDl = document.getElementById('wb-download');
+  const steps = [...document.querySelectorAll('[data-wb-step]')];
+  if (!sec || !chat || !doc) return;
 
-  const CODE_LINES = [
+  const CODE = [
     `<span class="tok-kw">import</span> csv`,
     `<span class="tok-kw">from</span> pathlib <span class="tok-kw">import</span> Path`,
     ``,
-    `<span class="tok-cmt"># 对应教师任务书评分表：5 个分数段区间定义</span>`,
+    `<span class="tok-cmt"># 对应教师评分表：5 个分数段区间</span>`,
     `BANDS = [`,
     `    (<span class="tok-str">"优秀 (90-100)"</span>, <span class="tok-num">90</span>, <span class="tok-num">100</span>),`,
     `    (<span class="tok-str">"良好 (80-89)"</span>,  <span class="tok-num">80</span>, <span class="tok-num">89.99</span>),`,
@@ -761,7 +949,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     ``,
     `<span class="tok-kw">def</span> analyze_scores(csv_path: str, out_path: str = <span class="tok-str">"summary.txt"</span>) -&gt; <span class="tok-kw">None</span>:`,
     `    records, skipped = [], []`,
-    `    <span class="tok-cmt"># 使用 utf-8-sig 兼容 Excel 导出的带 BOM CSV</span>`,
     `    <span class="tok-kw">with</span> Path(csv_path).open(<span class="tok-str">"r"</span>, encoding=<span class="tok-str">"utf-8-sig"</span>, newline=<span class="tok-str">""</span>) <span class="tok-kw">as</span> f:`,
     `        <span class="tok-kw">for</span> line_no, row <span class="tok-kw">in</span> enumerate(csv.DictReader(f), start=<span class="tok-num">2</span>):`,
     `            <span class="tok-kw">try</span>:`,
@@ -790,455 +977,172 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     `    print(<span class="tok-str">"\\n"</span>.join(lines))`
   ];
 
-  const REPORT_MD = `# Python 程序设计基础 · 实验三实验报告
+  const REPORT_MD = `# Python 程序设计基础 · 实验三实验报告\n\n**实验名称**：文本日志解析与成绩统计\n**原文依据**：学习通教师附件 \`实验三_任务书与评分标准.docx\`（校园通 MCP 只读解析，不自动提交）\n\n## 一、实验目的与任务要求\n1. 读取 UTF-8 编码的 \`scores.csv\`，按 \`总评 = 0.4 × 平时 + 0.6 × 期末\` 计算总评。\n2. 统计优秀（≥90）、良好（80–89）、中等（70–79）、及格（60–69）、不及格（<60）人数与占比。\n3. 对空行、缺考缺失值与超界成绩执行异常捕获并记录行号，结果写入 \`summary.txt\`。\n\n## 二、核心实现代码（lab3_stats.py）\n\`\`\`python\nimport csv\nfrom pathlib import Path\n\nBANDS = [("优秀 (90-100)", 90, 100), ("良好 (80-89)", 80, 89.99), ("中等 (70-79)", 70, 79.99), ("及格 (60-69)", 60, 69.99), ("不及格 (<60)", 0, 59.99)]\n\ndef analyze_scores(csv_path: str, out_path: str = "summary.txt") -> None:\n    records, skipped = [], []\n    with Path(csv_path).open("r", encoding="utf-8-sig", newline="") as f:\n        for line_no, row in enumerate(csv.DictReader(f), start=2):\n            try:\n                usual = float((row.get("平时成绩") or "").strip())\n                final = float((row.get("期末成绩") or "").strip())\n                if not (0 <= usual <= 100 and 0 <= final <= 100):\n                    raise ValueError("成绩超出 0-100 范围")\n                total = round(0.4 * usual + 0.6 * final, 1)\n                records.append((row["学号"].strip(), row["姓名"].strip(), total))\n            except (KeyError, ValueError) as exc:\n                skipped.append((line_no, str(exc)))\n    counts = {name: 0 for name, _, _ in BANDS}\n    for _, _, score in records:\n        for name, lo, hi in BANDS:\n            if lo <= score <= hi:\n                counts[name] += 1; break\n    avg = round(sum(r[2] for r in records) / len(records), 2) if records else 0.0\n    lines = [f"有效记录：{len(records)} 条 | 异常跳过：{len(skipped)} 条 | 班级均分：{avg}", "-" * 52, *[f"{k:<14} {v:>3} 人 ({v / len(records) * 100:5.1f}%)" for k, v in counts.items()]]\n    Path(out_path).write_text("\\n".join(lines) + "\\n", encoding="utf-8")\n    print("\\n".join(lines))\n\`\`\`\n\n## 三、测试样例与运行结果\n- 有效记录：31 条 ｜ 异常跳过：1 条（第 19 行缺考空值）｜ 班级均分：81.42\n- 分布：优秀 7 人（22.6%）、良好 12 人（38.7%）、中等 7 人（22.6%）、及格 3 人（9.7%）、不及格 2 人（6.5%）\n\n## 四、异常边界分析与实验总结\n1. 采用 \`utf-8-sig\` 兼容 Excel 导出的带 BOM CSV，避免首列表头匹配失败。\n2. 单行异常隔离记录行号，避免脏数据中断整体统计。`;
 
-**实验名称**：文本日志解析与成绩统计  
-**原文依据**：学习通教师附件 \`实验三_任务书与评分标准.docx\`（校园通 MCP 只读解析）  
-**实现说明**：代码、样例验证与边界复盘为模型推导，请本机运行核对后自行提交。
+  let runId = 0, playing = true, speed = 1, started = false, pauseRes = [];
+  const sleep = ms => new Promise(r => setTimeout(r, Math.max(18, Math.round(ms / speed))));
+  async function waitPause(id) { while (!playing && id === runId) await new Promise(r => pauseRes.push(r)); return id === runId; }
+  async function pSleep(ms, id) { let left = ms; while (left > 0) { if (!(await waitPause(id))) return false; const d = Math.min(80, left); await sleep(d); left -= d; } return await waitPause(id); }
+  function scrollEnd() { chat.scrollTop = chat.scrollHeight; docScroll.scrollTop = docScroll.scrollHeight; }
 
-## 一、实验目的与任务要求
-1. 读取 UTF-8 编码的 \`scores.csv\`（学号、姓名、平时成绩、期末成绩），按 \`总评 = 0.4 × 平时 + 0.6 × 期末\` 计算总评成绩。
-2. 统计优秀（≥90）、良好（80–89）、中等（70–79）、及格（60–69）、不及格（<60）五个分数段的人数与占比。
-3. 对空行、缺考缺失值与超界成绩执行异常捕获并记录行号，将格式化统计结果写入 \`summary.txt\`。
-
-## 二、核心实现代码（lab3_stats.py）
-\`\`\`python
-import csv
-from pathlib import Path
-
-BANDS = [
-    ("优秀 (90-100)", 90, 100),
-    ("良好 (80-89)", 80, 89.99),
-    ("中等 (70-79)", 70, 79.99),
-    ("及格 (60-69)", 60, 69.99),
-    ("不及格 (<60)", 0, 59.99),
-]
-
-def analyze_scores(csv_path: str, out_path: str = "summary.txt") -> None:
-    records, skipped = [], []
-    with Path(csv_path).open("r", encoding="utf-8-sig", newline="") as f:
-        for line_no, row in enumerate(csv.DictReader(f), start=2):
-            try:
-                usual = float((row.get("平时成绩") or "").strip())
-                final = float((row.get("期末成绩") or "").strip())
-                if not (0 <= usual <= 100 and 0 <= final <= 100):
-                    raise ValueError("成绩超出 0-100 范围")
-                total = round(0.4 * usual + 0.6 * final, 1)
-                records.append((row["学号"].strip(), row["姓名"].strip(), total))
-            except (KeyError, ValueError) as exc:
-                skipped.append((line_no, str(exc)))
-
-    counts = {name: 0 for name, _, _ in BANDS}
-    for _, _, score in records:
-        for name, lo, hi in BANDS:
-            if lo <= score <= hi:
-                counts[name] += 1
-                break
-
-    avg = round(sum(r[2] for r in records) / len(records), 2) if records else 0.0
-    lines = [
-        f"有效记录：{len(records)} 条 | 异常跳过：{len(skipped)} 条 | 班级均分：{avg}",
-        "-" * 52,
-        *[f"{k:<14} {v:>3} 人 ({v / len(records) * 100:5.1f}%)" for k, v in counts.items()],
-    ]
-    Path(out_path).write_text("\\n".join(lines) + "\\n", encoding="utf-8")
-    print("\\n".join(lines))
-\`\`\`
-
-## 三、测试样例与运行结果
-- 输入样本：\`scores.csv\`（32 行，其中第 19 行为缺考空值异常行，已安全跳过）
-- 汇总指标：有效记录 31 条 ｜ 异常跳过 1 条 ｜ 班级均分 81.42
-- 分数段分布：优秀 7 人（22.6%）、良好 12 人（38.7%）、中等 7 人（22.6%）、及格 3 人（9.7%）、不及格 2 人（6.5%）
-
-## 四、异常边界分析与实验总结
-1. 采用 \`utf-8-sig\` 读取 CSV，解决 Excel 导出文件首列带 BOM 导致的表头键名匹配失败。
-2. 对缺失值与 0–100 越界成绩独立捕获并记录行号，确保单条脏数据不中断整体统计。`;
-
-  let runId = 0;
-  let playing = true;
-  let speed = 1;
-  let currentStep = 0;
-  let pauseResolvers = [];
-
-  const sleep = ms => new Promise(res => setTimeout(res, Math.max(20, Math.round(ms / speed))));
-
-  async function waitIfPaused(id) {
-    while (!playing && id === runId) {
-      await new Promise(r => pauseResolvers.push(r));
-    }
-    return id === runId;
-  }
-
-  async function pauseableSleep(ms, id) {
-    const slice = 80;
-    let left = ms;
-    while (left > 0) {
-      if (!(await waitIfPaused(id))) return false;
-      const step = Math.min(slice, left);
-      await sleep(step);
-      left -= step;
-    }
-    return await waitIfPaused(id);
-  }
-
-  function setStepUI(idx, status, docLabel) {
-    currentStep = idx;
-    stepItems.forEach((btn, i) => {
-      btn.classList.toggle('is-active', i === idx);
-      btn.classList.toggle('is-done', i < idx);
-      const ico = btn.querySelector('.step-item__ico');
-      ico.textContent = i < idx ? '✓' : String(i + 1);
+  function setStep(idx, st, dl) {
+    steps.forEach((b, i) => {
+      b.classList.toggle('is-active', i === idx);
+      b.classList.toggle('is-done', i < idx);
+      b.querySelector('.cc-step__ico').textContent = i < idx ? '✓' : String(i + 1);
     });
-    if (status) statusText.textContent = status;
-    if (docLabel) docState.textContent = docLabel;
-    progBar.style.width = `${Math.round(((idx + 1) / 6) * 100)}%`;
+    if (st) statusEl.textContent = st;
+    if (dl) docState.textContent = dl;
+    prog.style.width = `${Math.round(((idx + 1) / 6) * 100)}%`;
   }
 
-  function scrollBottom() {
-    chatFeed.scrollTop = chatFeed.scrollHeight;
-    docScroll.scrollTop = docScroll.scrollHeight;
-  }
-
-  async function typeText(el, text, msPerChar, id) {
+  async function typeInto(el, text, ms, id) {
     el.textContent = '';
-    const caret = document.createElement('span');
-    caret.className = 'caret';
-    el.appendChild(caret);
+    const c = document.createElement('span'); c.className = 'cc-caret'; el.appendChild(c);
     for (let i = 0; i < text.length; i++) {
-      if (!(await waitIfPaused(id))) return false;
-      caret.before(text[i]);
-      if (i % 4 === 0) scrollBottom();
-      await sleep(msPerChar);
+      if (!(await waitPause(id))) return false;
+      c.before(text[i]);
+      if (i % 5 === 0) scrollEnd();
+      await sleep(ms);
     }
-    caret.remove();
-    scrollBottom();
-    return true;
+    c.remove(); scrollEnd(); return true;
   }
 
-  function docHeaderHtml(doneTag = false) {
-    return `
-      <div class="doc-tags">
-        <span class="doc-tag">原文依据：实验三_任务书与评分标准.docx</span>
-        <span class="doc-tag doc-tag--warn">实现与分析：模型推导</span>
-        ${doneTag ? '<span class="doc-tag doc-tag--ok">只读核验通过 · 0 次写入</span>' : ''}
-      </div>
-      <h1>实验三：文本日志解析与成绩统计</h1>
-      <p class="doc-sub">课程：Python 程序设计基础 · 截止时间：2026-12-18 18:00 · 教师 4 项评分维度逐条对齐</p>
-    `;
-  }
-
-  const SEC1_HTML = `
-    <div class="doc-sec">
-      <h2>一、实验目的与任务要求 <small>核对自教师 DOCX 原文</small></h2>
-      <ul>
-        <li>读取 UTF-8 编码的 <code>scores.csv</code>（学号、姓名、平时成绩、期末成绩），按 <code>0.4 × 平时 + 0.6 × 期末</code> 计算总评。</li>
-        <li>统计优秀（≥90）、良好（80–89）、中等（70–79）、及格（60–69）、不及格（&lt;60）人数与占比。</li>
-        <li>对空行、缺考缺失值与超界成绩做异常捕获并记录行号，格式化汇总写入 <code>summary.txt</code>。</li>
-      </ul>
-    </div>`;
-
-  const SEC2_SHELL = `
-    <div class="doc-sec">
-      <h2>二、核心实现代码（lab3_stats.py） <small>对应代码 40% + 异常处理 25%</small></h2>
-      <div class="code-box">
-        <div class="code-box__bar"><span>lab3_stats.py · Python 3</span><span id="code-progress">编写中…</span></div>
-        <pre id="code-pre"></pre>
-      </div>
-    </div>`;
-
-  const SEC3_HTML = `
-    <div class="doc-sec">
-      <h2>三、测试样例运行与分布汇总 <small>对应样例输出 20%</small></h2>
-      <div class="out-log">$ python lab3_stats.py
+  const docHead = done => `<div class="cc-doc__tags"><span class="cc-doc__tag">原文：实验三_任务书与评分标准.docx</span><span class="cc-doc__tag cc-doc__tag--warn">实现：模型推导</span>${done ? '<span class="cc-doc__tag cc-doc__tag--ok">只读核验 · 0 写入</span>' : ''}</div><h3>实验三：文本日志解析与成绩统计</h3><p class="cc-doc__sub">Python 程序设计基础 · 截止 2026-12-18 18:00 · 评分标准 4/4 已对齐</p>`;
+  const S1 = `<div class="cc-doc__sec"><h4>一、实验目的与任务要求 <small>教师 DOCX 原文</small></h4><ul><li>读取 UTF-8 <code>scores.csv</code>，按 <code>0.4 × 平时 + 0.6 × 期末</code> 计算总评。</li><li>统计 5 个分数段人数与占比，结果写入 <code>summary.txt</code>。</li><li>对空行、缺考缺失值与越界成绩执行容错并记录异常行号。</li></ul></div>`;
+  const S2 = `<div class="cc-doc__sec"><h4>二、核心实现代码（lab3_stats.py） <small>代码 40% + 异常 25%</small></h4><div class="cc-code"><div class="cc-code__bar"><span>lab3_stats.py · Python 3</span><span id="wb-cp">编写中…</span></div><pre id="wb-pre"></pre></div></div>`;
+  const S3 = `<div class="cc-doc__sec"><h4>三、测试样例运行与分布汇总 <small>样例输出 20%</small></h4><div class="cc-out">$ python lab3_stats.py
 [WARN] 跳过第 19 行异常记录：期末成绩为空值（缺考）
-有效记录：31 条 | 异常跳过：1 条 | 班级均分：81.42
-已写入 summary.txt（UTF-8）</div>
-      <table class="dist-tbl">
-        <thead><tr><th>分数段</th><th>人数</th><th>占比</th><th>分布</th></tr></thead>
-        <tbody>
-          <tr><td>优秀 (90-100)</td><td>7 人</td><td>22.6%</td><td><span class="dist-bar"><i style="width:22.6%"></i></span></td></tr>
-          <tr><td>良好 (80-89)</td><td>12 人</td><td>38.7%</td><td><span class="dist-bar"><i style="width:38.7%"></i></span></td></tr>
-          <tr><td>中等 (70-79)</td><td>7 人</td><td>22.6%</td><td><span class="dist-bar"><i style="width:22.6%"></i></span></td></tr>
-          <tr><td>及格 (60-69)</td><td>3 人</td><td>9.7%</td><td><span class="dist-bar"><i style="width:9.7%"></i></span></td></tr>
-          <tr><td>不及格 (&lt;60)</td><td>2 人</td><td>6.5%</td><td><span class="dist-bar"><i style="width:6.5%"></i></span></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="doc-sec">
-      <h2>四、异常边界分析与实验总结 <small>对应分析总结 15%</small></h2>
-      <ul>
-        <li>采用 <code>utf-8-sig</code> 打开 CSV，避免 Excel 导出文件首列带 BOM 导致 <code>row["学号"]</code> 键名匹配失败。</li>
-        <li>将单行类型转换与 0–100 越界校验隔离在 <code>try/except</code> 内，记录异常行号而不中断整体统计。</li>
-      </ul>
-    </div>`;
+有效记录：31 条 | 异常跳过：1 条 | 班级均分：81.42</div><table class="cc-tbl"><thead><tr><th>分数段</th><th>人数</th><th>占比</th><th>分布</th></tr></thead><tbody><tr><td>优秀 (90-100)</td><td>7 人</td><td>22.6%</td><td><span class="cc-bar"><i style="width:22.6%"></i></span></td></tr><tr><td>良好 (80-89)</td><td>12 人</td><td>38.7%</td><td><span class="cc-bar"><i style="width:38.7%"></i></span></td></tr><tr><td>中等 (70-79)</td><td>7 人</td><td>22.6%</td><td><span class="cc-bar"><i style="width:22.6%"></i></span></td></tr><tr><td>及格 (60-69)</td><td>3 人</td><td>9.7%</td><td><span class="cc-bar"><i style="width:9.7%"></i></span></td></tr><tr><td>不及格 (&lt;60)</td><td>2 人</td><td>6.5%</td><td><span class="cc-bar"><i style="width:6.5%"></i></span></td></tr></tbody></table></div><div class="cc-doc__sec"><h4>四、异常边界分析与实验总结 <small>分析总结 15%</small></h4><ul><li>采用 <code>utf-8-sig</code> 兼容 Excel 带 BOM 的 CSV，避免首列表头匹配失败。</li><li>将单行解析与 0–100 校验隔离在 <code>try/except</code> 内，记录行号不中断统计。</li></ul></div>`;
 
-  function buildInstantUpTo(target) {
-    chatFeed.innerHTML = '';
-    docSheet.innerHTML = '';
-
-    if (target >= 0) {
-      chatFeed.insertAdjacentHTML('beforeend', `<div class="msg msg--user">帮我查一下 Python 程序设计这周的未交实验，把老师发的实验三 DOCX 附件读出来，按评分标准一步步把实验报告写完整（含可运行代码、样例输出和边界分析），不要提交。</div>`);
-      docSheet.innerHTML = `<div class="doc-empty"><div class="doc-empty__box"><div class="doc-empty__ico">📄</div><strong>实验报告画布待命</strong><span>等待校园通 MCP 定位未交实验并读取教师 DOCX 附件…</span></div></div>`;
+  function snapUpTo(t) {
+    chat.innerHTML = ''; doc.innerHTML = '<div class="cc-doc__empty">等待校园通 MCP 读取教师 DOCX 附件…</div>';
+    if (t >= 0) chat.insertAdjacentHTML('beforeend', `<div class="cc-m cc-m--user">帮我查一下 Python 程序设计这周的未交实验，把老师发的实验三 DOCX 附件读出来，按评分标准一步步把实验报告写完整（含可运行代码、样例输出和边界分析），不要提交。</div>`);
+    if (t >= 1) chat.insertAdjacentHTML('beforeend', `<div class="cc-tcard"><div class="cc-tcard__h"><span class="cc-tcard__n"><i class="cc-dok"></i>list_pending_homework</span><span class="cc-tcard__st is-ok">200 OK · 412ms</span></div><div class="cc-tcard__b"><dl class="cc-kv"><dt>鉴权核验</dt><dd><code>oai-authenticated-user-id</code> 命中白名单</dd><dt>命中作业</dt><dd><strong>Python 程序设计 · 实验三：文本日志解析与成绩统计</strong></dd><dt>教师附件</dt><dd><code>实验三_任务书与评分标准.docx</code>（142 KiB · 未提交）</dd></dl></div></div>`);
+    if (t >= 2) {
+      chat.insertAdjacentHTML('beforeend', `<div class="cc-tcard"><div class="cc-tcard__h"><span class="cc-tcard__n"><i class="cc-dok"></i>parse_homework_attachment</span><span class="cc-tcard__st is-ok">DOCX · 18 段 + 2 表</span></div><div class="cc-tcard__b"><dl class="cc-kv"><dt>核心公式</dt><dd><code>总评 = 0.4 × 平时 + 0.6 × 期末</code>，输出 <code>summary.txt</code></dd></dl><div class="cc-rubric"><div><strong>40%</strong><span>核心代码</span></div><div><strong>25%</strong><span>异常处理</span></div><div><strong>20%</strong><span>样例输出</span></div><div><strong>15%</strong><span>边界总结</span></div></div></div></div>`);
+      doc.innerHTML = docHead(false) + S1;
     }
-    if (target >= 1) {
-      chatFeed.insertAdjacentHTML('beforeend', `
-        <div class="tool-card">
-          <div class="tool-card__head"><span class="tool-card__name"><i class="dot-ok"></i>list_pending_homework</span><span class="tool-card__status is-ok">200 OK · 412ms</span></div>
-          <div class="tool-card__body">
-            <dl class="tool-kv">
-              <dt>鉴权核验</dt><dd><code>oai-authenticated-user-id</code> 命中本人白名单</dd>
-              <dt>命中作业</dt><dd><strong>Python 程序设计基础 · 实验三：文本日志解析与成绩统计</strong></dd>
-              <dt>状态截止</dt><dd>未提交 · 2026-12-18 18:00（北京时间）</dd>
-              <dt>教师附件</dt><dd><code>实验三_任务书与评分标准.docx</code>（142 KiB · 可读）</dd>
-            </dl>
-          </div>
-        </div>`);
+    if (t >= 3) chat.insertAdjacentHTML('beforeend', `<div class="cc-m cc-m--bot"><div class="cc-m__h"><span>assignment-coach · 拆题与避坑推导</span><small>Skill 接手</small></div><div>核对 4 项评分权重，先锁定 3 个易扣分点：</div><ul class="cc-m__ul"><li><strong>BOM 坑</strong>：用 <code>utf-8-sig</code> 防 Excel 导出首列报错。</li><li><strong>脏数据容错</strong>：缺考空值或越界单行跳过并记录行号。</li><li><strong>输出对齐</strong>：同步打印终端并写入 <code>summary.txt</code>。</li></ul></div>`);
+    if (t >= 4) {
+      chat.insertAdjacentHTML('beforeend', `<div class="cc-m cc-m--bot"><div class="cc-m__h"><span>assignment-coach · 源码编写完成</span><small>40 行 Python 3</small></div><div>已将完整可运行的 <code>lab3_stats.py</code> 写入右侧实验报告第二节。</div></div>`);
+      doc.innerHTML = docHead(false) + S1 + S2;
+      document.getElementById('wb-pre').innerHTML = CODE.join('\n');
+      document.getElementById('wb-cp').textContent = `已完成 · ${CODE.length} 行`;
     }
-    if (target >= 2) {
-      chatFeed.insertAdjacentHTML('beforeend', `
-        <div class="tool-card">
-          <div class="tool-card__head"><span class="tool-card__name"><i class="dot-ok"></i>parse_homework_attachment</span><span class="tool-card__status is-ok">DOCX · 18 段 + 2 表</span></div>
-          <div class="tool-card__body">
-            <dl class="tool-kv">
-              <dt>解析范围</dt><dd>分页读取教师附件正文、评分权重表与 1 张样例图（14 KiB）</dd>
-              <dt>核心公式</dt><dd><code>总评 = 0.4 × 平时 + 0.6 × 期末</code>，输出至 <code>summary.txt</code></dd>
-            </dl>
-            <div class="rubric">
-              <div><strong>40%</strong><span>核心代码</span></div>
-              <div><strong>25%</strong><span>异常处理</span></div>
-              <div><strong>20%</strong><span>样例输出</span></div>
-              <div><strong>15%</strong><span>边界总结</span></div>
-            </div>
-          </div>
-        </div>`);
-      docSheet.innerHTML = docHeaderHtml(false) + SEC1_HTML;
+    if (t >= 5) {
+      chat.insertAdjacentHTML('beforeend', `<div class="cc-tcard"><div class="cc-tcard__h"><span class="cc-tcard__n"><i class="cc-dok"></i>只读边界核验通过</span><span class="cc-tcard__st is-ok">0 次写入</span></div><div class="cc-tcard__b"><div class="cc-guard">✓ 原文来自教师 DOCX，源码与样例为模型推导；服务端未触碰提交接口。</div></div></div>`);
+      doc.innerHTML = docHead(true) + S1 + S2 + S3;
+      document.getElementById('wb-pre').innerHTML = CODE.join('\n');
+      document.getElementById('wb-cp').textContent = `已完成 · ${CODE.length} 行`;
     }
-    if (target >= 3) {
-      chatFeed.insertAdjacentHTML('beforeend', `
-        <div class="msg msg--bot">
-          <div class="msg__head"><span>assignment-coach · 拆题与避坑推导</span><small>Skill 接手</small></div>
-          <div>核对完教师 4 项评分权重，开始动笔前先锁定 3 个易扣分点：</div>
-          <ul class="msg__list">
-            <li><strong>BOM 坑</strong>：Excel 导出 CSV 常带 <code>\\ufeff</code>，必须用 <code>utf-8-sig</code> 防止首列键名报错。</li>
-            <li><strong>脏数据容错</strong>：缺考空字符串或负数/超 100 成绩单行跳过并记录行号，不能让程序崩溃。</li>
-            <li><strong>输出对齐</strong>：同时打印终端并写入 <code>summary.txt</code>，保留 1 位小数与百分比分布。</li>
-          </ul>
-        </div>`);
-    }
-    if (target >= 4) {
-      chatFeed.insertAdjacentHTML('beforeend', `
-        <div class="msg msg--bot">
-          <div class="msg__head"><span>assignment-coach · 源码编写完成</span><small>41 行 Python 3</small></div>
-          <div>已将完整可运行的 <code>lab3_stats.py</code> 写入右侧实验报告第二节，覆盖 5 个分数段统计与异常行捕获。</div>
-        </div>`);
-      docSheet.innerHTML = docHeaderHtml(false) + SEC1_HTML + SEC2_SHELL;
-      document.getElementById('code-pre').innerHTML = CODE_LINES.join('\n');
-      document.getElementById('code-progress').textContent = '已完成 · 41 行';
-    }
-    if (target >= 5) {
-      chatFeed.insertAdjacentHTML('beforeend', `
-        <div class="tool-card">
-          <div class="tool-card__head"><span class="tool-card__name"><i class="dot-ok"></i>只读边界核验完成</span><span class="tool-card__status is-ok">0 次写入</span></div>
-          <div class="tool-card__body">
-            <div class="guard-banner">✓ 原文要求来自教师 DOCX，源码与样例标明为模型推导；服务端未触碰任何提交接口。</div>
-          </div>
-        </div>`);
-      docSheet.innerHTML = docHeaderHtml(true) + SEC1_HTML + SEC2_SHELL + SEC3_HTML;
-      document.getElementById('code-pre').innerHTML = CODE_LINES.join('\n');
-      document.getElementById('code-progress').textContent = '已完成 · 41 行';
-    }
-    scrollBottom();
+    scrollEnd();
   }
 
-  async function runFrom(startStep = 0) {
+  async function runFrom(s = 0) {
     const id = ++runId;
-    playing = true;
-    btnPlay.textContent = '暂停';
+    playing = true; btnPlay.textContent = '暂停';
+    if (s > 0) snapUpTo(s - 1); else { chat.innerHTML = ''; doc.innerHTML = '<div class="cc-doc__empty">等待校园通 MCP 读取教师 DOCX 附件…</div>'; }
 
-    if (startStep > 0) {
-      buildInstantUpTo(startStep - 1);
-    } else {
-      chatFeed.innerHTML = '';
-      docSheet.innerHTML = `<div class="doc-empty"><div class="doc-empty__box"><div class="doc-empty__ico">📄</div><strong>实验报告画布待命</strong><span>等待校园通 MCP 定位未交实验并读取教师 DOCX 附件…</span></div></div>`;
+    if (s <= 0) {
+      setStep(0, '步骤 1/6 · 提出实验报告请求，路由至 campus-briefing 与 document-reading', '等待读取教师附件');
+      const u = document.createElement('div'); u.className = 'cc-m cc-m--user'; chat.appendChild(u);
+      if (!(await typeInto(u, '帮我查一下 Python 程序设计这周的未交实验，把老师发的实验三 DOCX 附件读出来，按评分标准一步步把实验报告写完整（含可运行代码、样例输出和边界分析），不要提交。', 18, id))) return;
+      if (!(await pSleep(450, id))) return;
     }
-
-    // Step 0: User prompt typing
-    if (startStep <= 0) {
-      setStepUI(0, '步骤 1/6 · 用户提出实验报告需求，路由至 campus-briefing 与 document-reading', '等待读取教师附件');
-      const userEl = document.createElement('div');
-      userEl.className = 'msg msg--user';
-      chatFeed.appendChild(userEl);
-      const ok = await typeText(userEl, '帮我查一下 Python 程序设计这周的未交实验，把老师发的实验三 DOCX 附件读出来，按评分标准一步步把实验报告写完整（含可运行代码、样例输出和边界分析），不要提交。', 20, id);
-      if (!ok || !(await pauseableSleep(500, id))) return;
+    if (s <= 1) {
+      setStep(1, '步骤 2/6 · POST /mcp 调用 list_pending_homework（核验白名单）', '正在检索未交实验…');
+      const c = document.createElement('div'); c.className = 'cc-tcard';
+      c.innerHTML = `<div class="cc-tcard__h"><span class="cc-tcard__n"><i class="cc-spin"></i>list_pending_homework</span><span class="cc-tcard__st">调用中…</span></div><div class="cc-tcard__b"><dl class="cc-kv"><dt>参数</dt><dd><code>course_limit: 4, include_deadlines: true</code></dd></dl></div>`;
+      chat.appendChild(c); scrollEnd();
+      if (!(await pSleep(900, id))) return;
+      c.innerHTML = `<div class="cc-tcard__h"><span class="cc-tcard__n"><i class="cc-dok"></i>list_pending_homework</span><span class="cc-tcard__st is-ok">200 OK · 412ms</span></div><div class="cc-tcard__b"><dl class="cc-kv"><dt>鉴权核验</dt><dd><code>oai-authenticated-user-id</code> 命中白名单</dd><dt>命中作业</dt><dd><strong>Python 程序设计 · 实验三：文本日志解析与成绩统计</strong></dd><dt>教师附件</dt><dd><code>实验三_任务书与评分标准.docx</code>（142 KiB · 未提交）</dd></dl></div>`;
+      scrollEnd();
+      if (!(await pSleep(800, id))) return;
     }
-
-    // Step 1: MCP list_pending_homework
-    if (startStep <= 1) {
-      setStepUI(1, '步骤 2/6 · POST /mcp 调用 list_pending_homework（校验所有者白名单）', '正在检索未交实验…');
-      const card = document.createElement('div');
-      card.className = 'tool-card';
-      card.innerHTML = `<div class="tool-card__head"><span class="tool-card__name"><i class="spinner"></i>list_pending_homework</span><span class="tool-card__status">调用中…</span></div>
-        <div class="tool-card__body"><dl class="tool-kv"><dt>请求参数</dt><dd><code>course_limit: 4, include_deadlines: true</code></dd></dl></div>`;
-      chatFeed.appendChild(card);
-      scrollBottom();
-      if (!(await pauseableSleep(950, id))) return;
-      card.innerHTML = `<div class="tool-card__head"><span class="tool-card__name"><i class="dot-ok"></i>list_pending_homework</span><span class="tool-card__status is-ok">200 OK · 412ms</span></div>
-        <div class="tool-card__body">
-          <dl class="tool-kv">
-            <dt>鉴权核验</dt><dd><code>oai-authenticated-user-id</code> 命中本人白名单</dd>
-            <dt>命中作业</dt><dd><strong>Python 程序设计基础 · 实验三：文本日志解析与成绩统计</strong></dd>
-            <dt>状态截止</dt><dd>未提交 · 2026-12-18 18:00（北京时间）</dd>
-            <dt>教师附件</dt><dd><code>实验三_任务书与评分标准.docx</code>（142 KiB · 可读）</dd>
-          </dl>
-        </div>`;
-      scrollBottom();
-      if (!(await pauseableSleep(850, id))) return;
+    if (s <= 2) {
+      setStep(2, '步骤 3/6 · POST /mcp 调用 parse_homework_attachment 分页解析 DOCX', '正在解析 DOCX 附件…');
+      const c = document.createElement('div'); c.className = 'cc-tcard';
+      c.innerHTML = `<div class="cc-tcard__h"><span class="cc-tcard__n"><i class="cc-spin"></i>parse_homework_attachment</span><span class="cc-tcard__st">解析中…</span></div><div class="cc-tcard__b"><dl class="cc-kv"><dt>守卫</dt><dd>未提交作业仅读教师附件区；Python 源码不执行</dd></dl></div>`;
+      chat.appendChild(c); scrollEnd();
+      if (!(await pSleep(1050, id))) return;
+      c.innerHTML = `<div class="cc-tcard__h"><span class="cc-tcard__n"><i class="cc-dok"></i>parse_homework_attachment</span><span class="cc-tcard__st is-ok">DOCX · 18 段 + 2 表</span></div><div class="cc-tcard__b"><dl class="cc-kv"><dt>核心公式</dt><dd><code>总评 = 0.4 × 平时 + 0.6 × 期末</code>，输出 <code>summary.txt</code></dd></dl><div class="cc-rubric"><div><strong>40%</strong><span>核心代码</span></div><div><strong>25%</strong><span>异常处理</span></div><div><strong>20%</strong><span>样例输出</span></div><div><strong>15%</strong><span>边界总结</span></div></div></div>`;
+      doc.innerHTML = docHead(false) + S1; docState.textContent = '已写入：一、实验目的与要求'; scrollEnd();
+      if (!(await pSleep(900, id))) return;
     }
-
-    // Step 2: MCP parse_homework_attachment
-    if (startStep <= 2) {
-      setStepUI(2, '步骤 3/6 · POST /mcp 调用 parse_homework_attachment 分页解析教师 DOCX', '正在解析 DOCX 附件…');
-      const card = document.createElement('div');
-      card.className = 'tool-card';
-      card.innerHTML = `<div class="tool-card__head"><span class="tool-card__name"><i class="spinner"></i>parse_homework_attachment</span><span class="tool-card__status">解析 DOCX 中…</span></div>
-        <div class="tool-card__body"><dl class="tool-kv"><dt>安全守卫</dt><dd>未提交作业仅读教师附件区；Python 源码不执行</dd></dl></div>`;
-      chatFeed.appendChild(card);
-      scrollBottom();
-      if (!(await pauseableSleep(1100, id))) return;
-      card.innerHTML = `<div class="tool-card__head"><span class="tool-card__name"><i class="dot-ok"></i>parse_homework_attachment</span><span class="tool-card__status is-ok">DOCX · 18 段 + 2 表</span></div>
-        <div class="tool-card__body">
-          <dl class="tool-kv">
-            <dt>解析范围</dt><dd>分页读取教师附件正文、评分权重表与 1 张样例图（14 KiB）</dd>
-            <dt>核心公式</dt><dd><code>总评 = 0.4 × 平时 + 0.6 × 期末</code>，输出至 <code>summary.txt</code></dd>
-          </dl>
-          <div class="rubric">
-            <div><strong>40%</strong><span>核心代码</span></div>
-            <div><strong>25%</strong><span>异常处理</span></div>
-            <div><strong>20%</strong><span>样例输出</span></div>
-            <div><strong>15%</strong><span>边界总结</span></div>
-          </div>
-        </div>`;
-      docSheet.innerHTML = docHeaderHtml(false) + SEC1_HTML;
-      docState.textContent = '已写入：一、实验目的与要求';
-      scrollBottom();
-      if (!(await pauseableSleep(950, id))) return;
-    }
-
-    // Step 3: assignment-coach reasoning
-    if (startStep <= 3) {
-      setStepUI(3, '步骤 4/6 · assignment-coach Skill 拆解评分点与边界陷阱', '正在拆解评分点…');
-      const msg = document.createElement('div');
-      msg.className = 'msg msg--bot';
-      msg.innerHTML = `<div class="msg__head"><span>assignment-coach · 拆题与避坑推导</span><small>Skill 接手</small></div><div id="reason-lead"></div><ul class="msg__list" id="reason-list"></ul>`;
-      chatFeed.appendChild(msg);
-      const lead = msg.querySelector('#reason-lead');
-      const list = msg.querySelector('#reason-list');
-      if (!(await typeText(lead, '核对完教师 4 项评分权重，写代码前先锁定 3 个最容易丢分的边界点：', 18, id))) return;
-      const points = [
-        '<strong>BOM 坑</strong>：Excel 导出 CSV 常带 <code>\\ufeff</code>，必须用 <code>utf-8-sig</code> 防止首列键名报错。',
-        '<strong>脏数据容错</strong>：缺考空字符串或负数/超 100 成绩单行跳过并记录行号，不能让程序崩溃。',
-        '<strong>输出对齐</strong>：同时打印终端并写入 <code>summary.txt</code>，保留 1 位小数与百分比分布。'
-      ];
-      for (const p of points) {
-        if (!(await pauseableSleep(420, id))) return;
-        list.insertAdjacentHTML('beforeend', `<li style="animation:fadeUp .22s ease both">${p}</li>`);
-        scrollBottom();
+    if (s <= 3) {
+      setStep(3, '步骤 4/6 · assignment-coach Skill 拆解评分点与边界陷阱', '正在拆解评分点…');
+      const m = document.createElement('div'); m.className = 'cc-m cc-m--bot';
+      m.innerHTML = `<div class="cc-m__h"><span>assignment-coach · 拆题与避坑推导</span><small>Skill 接手</small></div><div class="cc-rl"></div><ul class="cc-m__ul"></ul>`;
+      chat.appendChild(m);
+      if (!(await typeInto(m.querySelector('.cc-rl'), '核对 4 项评分权重，写代码前先锁定 3 个易扣分点：', 16, id))) return;
+      for (const p of ['<strong>BOM 坑</strong>：用 <code>utf-8-sig</code> 防 Excel 导出首列报错。', '<strong>脏数据容错</strong>：缺考空值或越界单行跳过并记录行号。', '<strong>输出对齐</strong>：同步打印终端并写入 <code>summary.txt</code>。']) {
+        if (!(await pSleep(380, id))) return;
+        m.querySelector('ul').insertAdjacentHTML('beforeend', `<li style="animation:ccUp .2s ease both">${p}</li>`); scrollEnd();
       }
-      if (!(await pauseableSleep(700, id))) return;
+      if (!(await pSleep(650, id))) return;
     }
-
-    // Step 4: Live line-by-line Python code streaming in Right Canvas
-    if (startStep <= 4) {
-      setStepUI(4, '步骤 5/6 · 右侧实验报告画布逐行编写可运行 Python 源码 lab3_stats.py', '正在编写 lab3_stats.py…');
-      const msg = document.createElement('div');
-      msg.className = 'msg msg--bot';
-      msg.innerHTML = `<div class="msg__head"><span>assignment-coach · 实时编写源码</span><small>Python 3</small></div><div>正在右侧画布逐行写入 <code>lab3_stats.py</code>，覆盖 5 个分数段统计与异常处理…</div>`;
-      chatFeed.appendChild(msg);
-
-      docSheet.innerHTML = docHeaderHtml(false) + SEC1_HTML + SEC2_SHELL;
-      const pre = document.getElementById('code-pre');
-      const cp = document.getElementById('code-progress');
+    if (s <= 4) {
+      setStep(4, '步骤 5/6 · 右侧画布逐行编写可运行 Python 源码 lab3_stats.py', '正在编写 lab3_stats.py…');
+      const m = document.createElement('div'); m.className = 'cc-m cc-m--bot';
+      m.innerHTML = `<div class="cc-m__h"><span>assignment-coach · 实时编写源码</span><small>Python 3</small></div><div>正在右侧实验报告画布逐行写入 <code>lab3_stats.py</code>…</div>`;
+      chat.appendChild(m);
+      doc.innerHTML = docHead(false) + S1 + S2;
+      const pre = document.getElementById('wb-pre'), cp = document.getElementById('wb-cp');
       let buf = [];
-      for (let i = 0; i < CODE_LINES.length; i++) {
-        if (!(await waitIfPaused(id))) return;
-        buf.push(CODE_LINES[i]);
-        pre.innerHTML = buf.join('\n') + '<span class="caret"></span>';
-        cp.textContent = `编写中 ${i + 1} / ${CODE_LINES.length} 行`;
-        if (i % 3 === 0) scrollBottom();
-        await sleep(85);
+      for (let i = 0; i < CODE.length; i++) {
+        if (!(await waitPause(id))) return;
+        buf.push(CODE[i]);
+        pre.innerHTML = buf.join('\n') + '<span class="cc-caret"></span>';
+        cp.textContent = `编写中 ${i + 1} / ${CODE.length} 行`;
+        if (i % 3 === 0) scrollEnd();
+        await sleep(75);
       }
-      pre.innerHTML = buf.join('\n');
-      cp.textContent = `已完成 · ${CODE_LINES.length} 行`;
-      msg.querySelector('.msg__head span').textContent = 'assignment-coach · 源码编写完成';
-      scrollBottom();
-      if (!(await pauseableSleep(750, id))) return;
+      pre.innerHTML = buf.join('\n'); cp.textContent = `已完成 · ${CODE.length} 行`;
+      m.querySelector('.cc-m__h span').textContent = 'assignment-coach · 源码编写完成';
+      scrollEnd();
+      if (!(await pSleep(700, id))) return;
     }
-
-    // Step 5: Sample output, distribution table & read-only guard
-    if (startStep <= 5) {
-      setStepUI(5, '步骤 6/6 · 生成 32 行测试样例分布表与边界复盘，只读核验通过', '报告已生成 · 可复制/下载');
-      docSheet.innerHTML = docHeaderHtml(true) + SEC1_HTML + SEC2_SHELL + SEC3_HTML;
-      document.getElementById('code-pre').innerHTML = CODE_LINES.join('\n');
-      document.getElementById('code-progress').textContent = `已完成 · ${CODE_LINES.length} 行`;
-
-      chatFeed.insertAdjacentHTML('beforeend', `
-        <div class="tool-card">
-          <div class="tool-card__head"><span class="tool-card__name"><i class="dot-ok"></i>只读边界核验完成</span><span class="tool-card__status is-ok">0 次写入</span></div>
-          <div class="tool-card__body">
-            <div class="guard-banner">✓ 原文要求来自教师 DOCX，源码与样例标明为模型推导；服务端未触碰任何提交接口。</div>
-          </div>
-        </div>`);
-      scrollBottom();
-      playing = false;
-      btnPlay.textContent = '重播';
-      stepItems.forEach(b => { b.classList.remove('is-active'); b.classList.add('is-done'); b.querySelector('.step-item__ico').textContent = '✓'; });
-      stepItems[5].classList.add('is-active');
+    if (s <= 5) {
+      setStep(5, '步骤 6/6 · 32 行测试样例分布表与边界复盘完成，只读核验通过', '报告已生成 · 可复制/下载');
+      doc.innerHTML = docHead(true) + S1 + S2 + S3;
+      document.getElementById('wb-pre').innerHTML = CODE.join('\n');
+      document.getElementById('wb-cp').textContent = `已完成 · ${CODE.length} 行`;
+      chat.insertAdjacentHTML('beforeend', `<div class="cc-tcard"><div class="cc-tcard__h"><span class="cc-tcard__n"><i class="cc-dok"></i>只读边界核验通过</span><span class="cc-tcard__st is-ok">0 次写入</span></div><div class="cc-tcard__b"><div class="cc-guard">✓ 原文来自教师 DOCX，源码与样例为模型推导；服务端未触碰提交接口。</div></div></div>`);
+      scrollEnd(); playing = false; btnPlay.textContent = '重播';
+      steps.forEach(b => { b.classList.remove('is-active'); b.classList.add('is-done'); b.querySelector('.cc-step__ico').textContent = '✓'; });
+      steps[5].classList.add('is-active');
     }
   }
 
   btnPlay.addEventListener('click', () => {
     if (btnPlay.textContent === '重播') { runFrom(0); return; }
-    playing = !playing;
-    btnPlay.textContent = playing ? '暂停' : '继续';
-    if (playing) {
-      pauseResolvers.splice(0).forEach(r => r());
-    }
+    playing = !playing; btnPlay.textContent = playing ? '暂停' : '继续';
+    if (playing) pauseRes.splice(0).forEach(r => r());
   });
-
   btnReplay.addEventListener('click', () => runFrom(0));
-
   btnSpeed.addEventListener('click', () => {
     speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1;
-    btnSpeed.textContent = `${speed.toFixed(1)}×`;
-    btnSpeed.classList.toggle('is-active', speed > 1);
+    btnSpeed.textContent = `${speed.toFixed(1)}×`; btnSpeed.classList.toggle('is-active', speed > 1);
   });
-
-  stepItems.forEach(btn => btn.addEventListener('click', () => {
-    runFrom(Number(btn.dataset.step));
-  }));
-
+  steps.forEach(b => b.addEventListener('click', () => { started = true; runFrom(Number(b.dataset.wbStep)); }));
   btnCopy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(REPORT_MD);
-      btnCopy.textContent = '已复制 Markdown ✓';
-      setTimeout(() => { btnCopy.textContent = '复制报告 Markdown'; }, 1800);
-    } catch {
-      btnCopy.textContent = '请手动选中复制';
-      setTimeout(() => { btnCopy.textContent = '复制报告 Markdown'; }, 1800);
-    }
+    try { await navigator.clipboard.writeText(REPORT_MD); btnCopy.textContent = '已复制 ✓'; } catch { btnCopy.textContent = '复制失败'; }
+    setTimeout(() => { btnCopy.textContent = '复制 Markdown'; }, 1800);
   });
-
-  btnDownload.addEventListener('click', () => {
-    const blob = new Blob([REPORT_MD], { type: 'text/markdown;charset=utf-8' });
+  btnDl.addEventListener('click', () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '实验三_文本日志解析与成绩统计.md';
-    a.click();
+    a.href = URL.createObjectURL(new Blob([REPORT_MD], { type: 'text/markdown;charset=utf-8' }));
+    a.download = '实验三_文本日志解析与成绩统计.md'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
-  // Start live demo immediately on page load
-  runFrom(0);
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting) && !started) { started = true; runFrom(0); io.disconnect(); }
+    }, { threshold: 0.25 });
+    io.observe(sec);
+  } else { started = true; runFrom(0); }
 })();
 </script>
 </body>
