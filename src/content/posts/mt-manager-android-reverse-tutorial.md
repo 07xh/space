@@ -9,17 +9,31 @@ slug: "mt-manager-android-reverse-tutorial"
 lang: zh-CN
 ---
 
-**第一次看代码，可以先把手机放在一旁。** 想象屏幕上有个计数器，现在显示 3。按一下按钮，新数字是多少？如果你觉得还得先问“每次加几”，就已经抓住了读代码的关键。知道起点，还得知道中间做了什么，才能算出结果。
+计数器上显示着 **3**。按一下按钮，它会变成 **4** 吗？
+
+得看按钮背后的规则。如果每次加 1，答案是 4。如果每次加 2，答案就是 5。读程序时也可以这样想。先找它拿到了什么，再看它做了什么，最后看它把什么交了回来。
 
 <div class="mt-reading" id="mt-start">
-<strong>先记住这三个动作</strong>
-<ol><li><b>接收</b>　把当前的数字 3 交给一段有名字的程序。这段程序叫<strong>方法</strong>，交给它的 3 叫<strong>实参</strong>。</li><li><b>计算</b>　方法暂时把收到的数字叫作 <code>count</code>。假设规则是加 1，就会算出 4。</li><li><b>返回</b>　方法把 4 交回去。接下来要不要把 4 显示在屏幕上，由调用它的那段程序决定。</li></ol>
-<a href="#mt-first">先学读符号</a> · <a href="#mt-compare">直接看第 11 节的逐行练习</a>
+<strong>第一次读，从这三步开始</strong>
+<div class="mt-route">
+<a href="#mt-first"><span>01</span><b>读懂一句话</b><small>认出名字、输入和输出</small></a>
+<a href="#mt-slots"><span>02</span><b>跟着数字走</b><small>看 3 在哪里变成了 4</small></a>
+<a href="#mt-compare"><span>03</span><b>动手算一次</b><small>切换语言，比较两次按键</small></a>
+</div>
+<p>这三个练习都可以直接在网页上完成。遇到陌生词，随时回来查<a href="#mt-terms">术语表</a>。</p>
 </div>
 
-如果想知道这些代码在手机里放在哪里，可以从外往里看。**APK** 是 Android 应用的安装包。包里的 **DEX** 文件保存着可以由 Android 运行的指令。相关的数据和方法通常组织在同一个**类**里。打开一个类，就能看到它有哪些方法。
+**先认清谁在做什么。** 按钮把当前数字交给一段叫 `next` 的程序。我们把这样一段有名字、能被调用的程序叫作**方法**。`next(3)` 读作“把 3 交给 next，算一次”。至于怎么算，要看方法里面写了什么。
 
-同一个计算可以有两种读法。**Java 视图**把几步动作合成一句，适合先读大意。**smali** 用文字表示 DEX 指令，适合跟着一个数字逐步算。反编译工具会尝试还原变量名和表达式，生成的 Java 不一定和开发者当初写下的源码完全相同。
+<div class="mt-terms" id="mt-terms">
+<strong>术语速查</strong>
+<details><summary>APK、DEX、类和方法，是什么关系？</summary><p>APK 是 Android 应用的安装包。包里可以有多个 DEX 文件，里面保存着类的定义和可执行指令等内容。一个类可以把相关数据和方法组织在一起。比如，一个计数器类可以有“读出数字”和“计算下一个数字”两个方法。</p></details>
+<details><summary>参数、实参和返回值，分别指什么？</summary><p>方法声明里的 <code>count</code> 是参数名，也叫形参。调用 <code>next(3)</code> 时传进去的 3 叫实参。如果规则是加 1，方法交回的 4 就是返回值。屏幕是否显示 4，还要看收到结果的代码接下来做了什么。</p></details>
+<details><summary>Java 和 smali，为什么要看两遍？</summary><p>Java 容易读出大意，smali 用文字表示 DEX 指令，能看清一次计算拆成了哪些动作。比如 Java 的一条返回语句，在 smali 里可能分成“先计算”和“再交回结果”两行。</p></details>
+<details><summary>源码、反编译结果和注释，有什么区别？</summary><p>源码由开发者编写。反编译工具根据已有指令尝试还原较易阅读的代码，变量名和原来的写法可能已经改变。本文的中文注释是阅读笔记，解释也需要核对。</p></details>
+<details><summary>静态方法和实例方法，差别在哪里？</summary><p>静态方法属于类，可以直接用类名调用。实例方法需要一个具体对象。假设有两个计数器，各自保存着数字，读取时就要说明读哪一个。实例方法里的 <code>this</code> 指的正是当前这个对象。</p></details>
+<details><summary>界面、客户端、服务器，指的是同一处吗？</summary><p>你看到的按钮和数字是界面。手机上运行的程序是客户端。远端负责接收或处理请求的程序叫服务器。看到数字改变，只能直接证明界面更新了。</p></details>
+</div>
 
 > **案例范围**　本文记录的是已失效的某运动 App 6.14（versionCode 157），样本为 `base.apk`，涉及 `classes3.dex`。分析在授权范围内进行。平台名称、包名、域名及签名指纹已脱敏，`com.example.runapp` 和 `api.example.com` 是占位符。文中界面以 MT 管理器 2.x 为准。计数器是另写的教学例子，旧版的观察结果不能直接推广到其他版本。
 
@@ -140,13 +154,13 @@ RunningActivity 结束 → RunLimitHelper.finishRun()  action=finish-run
 
 ## 0.6 第一次读，学到哪一步就够了？
 
-先把下面三件事讲给自己听。讲不清哪一步，就回到对应的小节。
+先试着回答下面三个问题。哪一道说不清，就点开哪一道。
 
-- **看懂一句话。** 第 2.8 节里，试着指出方法叫什么、接收什么、返回什么。先不用背指令名。
-- **算出一个结果。** 到第 11 节把起始值从 3 换成 8，先心算，再展开答案。能说清中间结果放在哪里，就可以读下一段。
-- **分清事实和推测。** 假如一个按钮按下后显示“已保存”，你能确定屏幕上的字变了。关掉应用再打开，数据还在吗？换一台设备呢？这两个问题需要另外的证据。
-
-遇到陌生术语时，可以这样问 AI：“请用计数器举例，先解释这个词，再给我一道只改一个数字的题。等我回答后，告诉我哪一步算错了。”
+<div class="mt-terms">
+<details><summary>只看到 next(3)，知道结果吗？</summary><p>不知道。3 是传进去的数字，名字 next 没有说明每次加几。还要读方法体，也就是花括号里的内容。<a href="#mt-first">读一行声明</a></p></details>
+<details><summary>方法交回了 4，屏幕就一定显示 4 吗？</summary><p>不一定。调用它的代码可以显示 4、保存 4，也可以不用这个结果。<a href="#mt-slots">看一次计算的过程</a></p></details>
+<details><summary>按第二次时，该从 3 算还是从 4 算？</summary><p>取决于按钮有没有把第一次的结果保存下来。保存并传入 4，下一次就从 4 算。每次都传 3，就永远从 3 算。<a href="#mt-compare">在计数器里试一次</a></p></details>
+</div>
 
 ---
 
@@ -616,25 +630,57 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 
 <span id="mt-first" class="mt-old-link"></span>
 
-先看一行 Java，试着把它读成一句话。
+**第一步，读声明。** 想象你拿到一张只写着方法名字和收发要求的说明卡。这张卡能告诉你该传什么，却没有写计算规则。
 
-**`public static int next(int count)`**
+<div class="mt-reading mt-signature">
+<small>Java</small>
+<code>public static int next(int count)</code>
+<small>smali</small>
+<code>.method public static next(I)I</code>
+<dl>
+<dt>next</dt><dd>两个名字相同。先找到它，左右两边的内容就容易区分了。</dd>
+<dt>(int count) ↔ (I)</dt><dd>括号里是输入。这里需要一个整数，Java 里给它取名 count。smali 的 I 只告诉你它的类型。</dd>
+<dt>int ↔ 最后的 I</dt><dd>两者都表示交回一个整数。Java 把返回类型写在方法名前，smali 把它写在右括号后。</dd>
+<dt>public static</dt><dd>public 表示公开访问，static 表示可以通过类调用，不需要先创建对象。</dd>
+</dl>
+</div>
 
-从方法名 **`next`** 开始读，先向右看，再向左看。
+**第二步，读方法体。** 假如里面写着 `return count + 1;`，就先取出 count，加 1，再把结果交给调用者。分号结束这条语句。把 3 代进去，得到 4。
 
-1. **右边的 `(int count)`** 说明调用它时要给一个整数。这里的 `count` 是参数名，像表格中留出的空格。调用 `next(3)` 时，填进去的就是 3。
-2. **左边的 `int`** 说明它算完也会交回一个整数。括号内外各有一个 `int`，一个管输入，一个管输出。
-3. **最左边的 `public static`** 说明其他代码可以公开访问它，并且可以通过类来调用，不需要先创建该类的对象。
+**第三步，看谁接收。** 在 `int shown = next(3);` 中，等号右边先算，左边的变量 `shown` 接住 4。这里的 `=` 叫赋值。比较两个整数是否相等时才写 `==`。
 
-在 smali 里，相同的声明可以写成 **`.method public static next(I)I`**。把 `I` 读成“整数”，就能认出刚才那两个 `int`。参数名没有出现在括号里，类型和顺序仍然保留。
+<div class="mt-terms">
+<details><summary>括号、花括号、分号和点号分别怎么读？</summary><p><code>next(3)</code> 的圆括号装着传入的值。方法声明后的 <code>{ }</code> 圈出方法体。Java 中的 <code>;</code> 常用来结束一条语句。<code>Counter.next(3)</code> 里的点号把类名和它的方法连在一起。</p></details>
+<details><summary>为什么 3 和 "3" 看起来一样，算出来却可能不同？</summary><p>在 Java 里，<code>3 + 1</code> 是整数相加，结果为 4。<code>"3" + 1</code> 从字符串开始，结果是文字 <code>"31"</code>。引号会改变值的类型。</p></details>
+<details><summary>0、false、null 和空字符串有什么区别？</summary><p>0 是数字，false 表示假，null 表示引用没有指向对象。空字符串 <code>""</code> 是一个存在但长度为零的字符串。在 Java 里，这几种写法不能随便互换。</p></details>
+</div>
 
 <details class="mt-quiz"><summary>试一试　如果写成 <code>next()I</code>，变了什么？</summary><p>括号里空了，调用者不再传入显式参数。括号后的 I 还在，所以仍会返回整数。只凭这一行，看不出它究竟返回几。</p></details>
+
+<div class="mt-links"><a href="#mt-start">回到导读</a><a href="#mt-slots">接着看寄存器 →</a></div>
 
 <span id="281-先扫盲读-smali-只需要认-7-类词" class="mt-old-link"></span>
 
 ### 2.8.1 读 smali 时，怎样知道一个数去了哪里？
 
+<span id="mt-slots" class="mt-old-link"></span>
+
 **先把寄存器想成有编号的小格子。** 它们在方法运行时暂存数据。同一个格子可以先装 3，稍后又装 4。看到它第二次出现时，要找最近一次写入的值。
+
+先沿用“每次加 1”的规则。下面只看一次调用。**p0 存传入的数字，v0 暂存算出的数字。** 这两个名字在本例里指向不同的位置。
+
+<div class="mt-reading mt-trace">
+<strong>跟着 next(3) 走一遍</strong>
+<ol>
+<li><b>收到 3</b><p>调用刚开始，p0 已经有值，v0 还没有写入结果。</p><samp>p0 = 3　 v0 未赋值</samp></li>
+<li><b>计算 3 + 1</b><p>读出 p0 里的 3，加 1，把 4 写进 v0。读一个值不会自动清空它。</p><samp>p0 = 3　 v0 = 4</samp></li>
+<li><b>返回 4</b><p>调用者收到 4。这次调用结束，下一次调用不会自动沿用这次的 v0。</p><samp>shown = 4</samp></li>
+</ol>
+<details class="mt-quiz"><summary>如果下一次仍然传入 3，会得到 5 吗？</summary><p>仍然是 4。只有调用者把刚得到的 4 作为下次输入，再加 1 才得到 5。</p></details>
+<div class="mt-links"><a href="#mt-first">重看方法声明</a><a href="#mt-compare">试试连续按键 →</a></div>
+</div>
+
+**换一个方法，p0 还代表同一个东西吗？** 先看有没有 `static`，再看参数占几个位置。
 
 - **`p` 从参数开始编号。** 在刚才的静态方法里，`p0` 装的是传进来的整数。实例方法还需要知道“哪个对象在做这件事”，所以它的 `p0` 是当前对象（`this`），显式参数从 `p1` 开始。
 - **`v` 从整个寄存器区的开头编号。** 如果有一个局部位置和一个单格参数，`v0` 是局部位置，`v1` 和 `p0` 指的是同一个参数位置。
@@ -642,7 +688,13 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 
 **再看数字怎么写。** `0x` 提醒你接下来按十六进制读。`0x1` 是 1，`0x10` 是 16。计数器里的 1 表示数量。如果一个值表示“是或否”，才按布尔值理解。
 
-下面七类写法可以按需查阅。第一次看到长指令时，先读第一列，再读最后一列。
+<div class="mt-terms">
+<details><summary>为什么从 0x9 再加 1 会得到 0xA？</summary><p>十六进制用 0 至 9 和 A 至 F 表示一位数。A 是十，F 是十五。十五再加一才进位，写成 0x10。前面的 0x 只说明记数方式。</p></details>
+<details><summary>类型名很长，怎样判断有几个参数？</summary><p>把 <code>(ILjava/lang/String;)V</code> 分成三段。括号里的 I 是一个整数，L 开始到分号为止是一个字符串类型。括号外的 V 表示没有返回值。所以有两个显式参数。这里的分号属于类型名，和 Java 的语句结尾含义不同。</p></details>
+<details><summary>为什么一个 long 参数会占两个位置？</summary><p>一个普通寄存器位置能容纳 32 位数据。long 和 double 各用 64 位，需要两个相邻位置。一个静态方法只接收一个 long，如果还留一个局部位置，就需要三个位置。</p></details>
+</div>
+
+**语法速查**　下表列出七类常见写法。第一次读到这里，可以先去[做逐行练习](#mt-compare)，遇到陌生指令再回来查。
 
 | 类别 | 长什么样（例） | 白话 |
 |---|---|---|
@@ -746,14 +798,14 @@ public final boolean checkSecurity(Context context) {
 
 ### 2.8.4 用 AI 读代码的 6 条规矩（决定你得到“模型在带你看”还是“模型在编”）
 
-| 规矩 | 怎么做 | 为什么 |
-|---|---|---|
-| ① **只喂一小段** | 一个方法（或 ≤40 行）一次；多了 AI 会偷懒概括、漏分支 | 上下文越短，逐行解释越准 |
-| ② **先脱敏** | 包名 → `com.example.demo`；域名 → `API_HOST`；序列号/token → `SERIAL`/`TOKEN`；删除证书哈希、路径 | 不给真实信息，也避免被当成敏感请求拒答 |
-| ③ **说清背景和你已经知道什么** | “入口是 LicenseActivity，按钮文字‘立即验证’”“我在学 smali，零基础” | 回答会围绕你的目的，而不是泛泛讲语法 |
-| ④ **问“是什么/为什么”，别问“帮我改”** | ✅“这个方法返回什么？哪个分支决定通过？” ❌“帮我改成通过” | 解释类请求几乎都能得到高质量回答；改写补丁类常被拒或瞎编 |
-| ⑤ **要它给“逐行注释 + 等价 Java + 一句话总结”三件套** | 见下面模板 I | 三种表述互相印证，比只给一段白话更稳 |
-| ⑥ **自己回译核对** | 读完 AI 的解释，自己用一句话写出来，再贴回给 AI 让它“对照原代码挑错”（模板 N） | AI 可能看错寄存器/跳转方向；用“回译”能立即发现不一致 |
+假如 AI 解释说“这个方法每次都会让屏幕加 1”，你可以这样核对。
+
+1. **先保护隐私。** 只使用能公开的教学片段。真实账号、设备标识、密钥和私人记录不要放进提问里。
+2. **说明自己已经懂了什么。** 例如“我知道 count 是输入，但不理解 return 把值交给谁”。
+3. **给足必要的上下文。** 连同方法声明一起看。只留一个加号，看不出它在做加法还是连接文字。
+4. **要求逐句标明依据。** `return count + 1;` 能说明方法交回一个结果。屏幕是否刷新，还要看调用方。
+5. **换一组输入。** 把 3 换成 0，再换成 8。若解释在某次计算中对不上，先核对那一步。
+6. **用自己的话复述。** 可以说“这个方法把收到的整数加 1 再交回去。只看这段，还不知道界面显示什么”。
 
 ### 2.8.5 可直接复制的 AI 提示词模板（零基础读代码专用）
 
@@ -830,13 +882,11 @@ public final boolean checkSecurity(Context context) {
 
 ### 2.8.8 10 分钟读懂一个陌生方法的 SOP
 
-1. **脱敏、截取**：把方法单独复制出来（带 `.method … .end method`）。
-2. **让 AI 跑模板 I**（三件套），通读中文注释。
-3. **对不上号的词**贴模板 J 逐词问；一次别超过 5 个词。
-4. **自己用一句话复述**这个方法干嘛、返回什么，再用模板 N 让 AI 挑错。
-5. **回 MT 核对**：AI 说哪行是哪条件，你在 MT 里翻到那一行看一眼是不是（**只信 MT 里看到的，AI 说的只当提示**）。
-6. **判断性质**：返回值是不是被 `if` 用来决定“继续/拦截”？是 → 记录进你的门禁清单（2.7.2 的表）；否 → 标“工具/展示”，不用管。
-7. **练习题**：用模板 O 让 AI 出 3 道题自测，全对再读下一个方法。
+1. **遮住方法体，读声明。** 先说出参数类型和返回类型，再猜一个合法的输入。
+2. **把名字换成数字。** 例如把 `count` 换成 3，在纸上写出每次计算后的值。
+3. **遇到条件，分两次走。** 假设规则是“数字等于 0 时显示暂无记录，否则显示数量”，分别用 0 和 3 试一次。
+4. **标出方法结束的位置。** 说出哪一步算出结果、哪一步返回结果，以及谁收到它。
+5. **写一句结论。** 把能确定的内容和仍然缺少的证据分开。最后用[计数器](#mt-compare)换一个起始值，看看预测是否正确。
 
 > 建议练习顺序（由浅入深）：`LicenseHelper.verify`（布尔包装）→ `SecurityHelper.isSuspicious` → `LicenseHelper.isValidAndroidId`（纯字符串校验，分支多但不涉及网络）→ `RunLimitHelper.request`（异步+JSON，最后再读）。读懂 3 个简单方法后，复杂的那个你会发现也就多几行调用。
 
@@ -1609,19 +1659,19 @@ invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/Strin
 
 ### 2.12.3 Java / Kotlin：只读（看懂了再翻成 smali 改）
 
-**为什么不能直接改 Java**：APK 里没有 `.java`，只有 dex；jadx 出来的 Java 是“反编译的近似还原”，有 `/* JADX WARN */` 的地方再编译不回去，而且没有原工程/依赖。所以规则是：**Java 用来读懂逻辑 → 把改动落到 smali**。
+**反编译视图能回答什么？** APK 运行时用到的是编译后的指令。JADX 尝试把这些指令还原成容易阅读的 Java。局部变量名、循环和条件的写法都可能和原始源码不同。遇到 `/* JADX WARN */`，先把附近的还原结果标成待核对。警告本身不能证明原程序有错。
 
-读 Java 的 8 个抓手：
+下面的表把常见写法分成八类。读完一个例子，试着指出是哪几个字符支持你的判断。
 
 | 抓手 | 长什么样 | 怎么读 |
 |---|---|---|
 | 方法头 | `public final boolean verify(Context context)` | 谁都能调（public）、返回什么 |
-| 分支 | `if (x) { … } return y;` | 每个 `if` 都是一道门；`return` 是结论 |
-| 常量 | `"尚未授权"`、`2099-12-31`、`-1` | 直接告诉你用途（`-1` 在这包里 = 永久） |
+| 分支 | `if (x) { … } return y;` | 条件成立才执行花括号内的语句。花括号外的返回语句要单独读。 |
+| 常量 | `"尚未授权"`、`2099-12-31`、`-1` | 数字的含义由使用它的代码决定。同一个数在别处可能代表不同的事。 |
 | 字段读写 | `prefs.putBoolean("env_suspicious", true)` | 谁在写标记、谁在读 |
 | 调用 | `verifyDetailed(context)`、`issueToken(context)` | 顺着方法名往下点就是调用链 |
 | 异常 | `try { … } catch (Exception unused) {}` | 失败被吞掉了，不是“不会失败” |
-| Kotlin 噪声 | `Intrinsics.checkNotNullParameter`、`INSTANCE`、`$$ExternalSyntheticLambda8` | 直接跳过/点开 lambda 看 `invoke` |
+| Kotlin 编译产物 | `Intrinsics.checkNotNullParameter`、`INSTANCE`、`$$ExternalSyntheticLambda8` | 先辨认编译器生成的辅助代码，再看它会不会影响正常或异常路径。 |
 | 匿名类 | `new Function1() { public Object invoke(Object obj) { … } }` | 回调真正干的活在里面 |
 
 Kotlin 编译痕迹速查：
@@ -1653,6 +1703,8 @@ Kotlin 编译痕迹速查：
 
 ### 2.12.4 XML / Manifest / 资源：能改，改完必须重签
 
+**看清配置和界面的区别。** Manifest 用来声明应用的组件等信息。界面的文字和布局可以放在资源文件里。看到一个名为“计数”的按钮，只能说明界面上有这段文字。每次究竟加几，要回到计算规则。
+
 **AndroidManifest.xml 常用可改项**
 
 | 属性 | 作用 | 什么时候用 | 注意 |
@@ -1676,6 +1728,8 @@ MT 操作路径：`AndroidManifest.xml` → 点开 → 右上角“编辑/反编
 
 ### 2.12.5 JSON / 配置 / 本地存储
 
+**先看值两边有没有引号。** 在 JSON 里，`{"count": 3}` 保存的是数字，`{"count": "3"}` 保存的是文字。两者打印出来可能都是 3，程序读取时却要按不同类型处理。JSON 描述数据的组织方式，文件存在哪、关掉应用后是否还在，是另外两个问题。
+
 | 类型 | 位置 | 读/改 |
 |---|---|---|
 | assets 里的 JSON/配置 | `assets/*.json` | 直接读；改的话替换文件后重打包+重签 |
@@ -1687,6 +1741,8 @@ MT 操作路径：`AndroidManifest.xml` → 点开 → 右上角“编辑/反编
 
 ### 2.12.6 HTML / JS（WebView / H5）
 
+**同一个按钮，也可以写成网页。** HTML 描述页面上有什么，CSS 决定它看起来怎样，JavaScript 可以响应点击。WebView 是 Android 应用里显示网页的组件。仅看按钮外观，通常分不清它来自网页还是原生界面。
+
 - 位置：`assets/*.html`、`assets/*.js`、`assets/www/`；或 `WebView.loadUrl("https://…")` 远程加载（不在包里）。
 - 本地 assets 页面：直接改文件 → 重打包 + 重签。
 - 远程页面：改不了（除非动服务端/中间人）；与门禁通常无关。
@@ -1694,6 +1750,8 @@ MT 操作路径：`AndroidManifest.xml` → 点开 → 右上角“编辑/反编
 - 本包：`LegalActivity` 打开的是远程隐私政策/用户协议网页，不是门禁；assets 里没有业务 JS。
 
 ### 2.12.7 C / C++ / `.so` / JNI：什么时候才需要碰
+
+**先读懂缩写。** JNI 是 Java 和原生代码之间的接口。一个方法可以在 Java 这边声明，具体计算却由原生库完成。只看到声明时，可以确认输入和输出类型，计算过程仍然未知。
 
 **先判断有没有**：搜 smali 里的 `System.loadLibrary`、`.method public static native`、`RegisterNatives`；解压看 `lib/<abi>/*.so` 是谁家的（`libapssdk.so`、`libAMap*` 这类是高德/定位 SDK，不是校验）。
 
@@ -1774,6 +1832,8 @@ if (p) {
 ## 2.13 AI 时代：没加壳的包，哪些逆向环节可以交给 AI、哪些不用学
 
 如果样本里的方法名还保留着原意，AI 往往可以给出通顺的解释。检验它是否讲对，有个简单办法。先让它预测 `next(3)` 会返回几，再请它指出每一步的输入和结果。接着自己把 3 换成 8，看看解释是否仍然成立。分享片段前，去掉个人信息、账号标识和密钥。
+
+> **自测**　如果回答写着“这个方法返回 4，所以用户能在别的设备上看到 4”，试着在“所以”前停住。前半句可以用输入和计算规则核对，后半句还需要保存与同步的证据。
 
 ### 2.13.1 先看分层：哪些能交、哪些交完必须验收、哪些不能交
 
@@ -2335,6 +2395,8 @@ if (p) {
 ## 4. 检查修改是否真的写进了 APK
 
 查看文件内容和运行程序回答的是两个问题。前者能说明文件里有什么，后者才能说明某次运行时发生了什么。记录结果时，请把两项分开。
+
+**记录示例**　“把 3 交给计数器，返回 4”描述的是本次计算。“关闭后再次打开，屏幕仍显示 4”描述的是另一次观察。即使两个数字相同，两句话也不能互相替代。
 回到 `/sdcard/MT工作/`，点 `6.14_work.apk` → 查看 → 点 `classes3.dex` → Dex 编辑器++（不用改，只看）：
 - 搜索 `SecurityHelper` → 进类 → 看 `checkSecurity` 方法是不是只剩 4 行（`.registers 2 / const/4 v0, 0x1 / return v0 / .end method`）。不是的话说明当时没保存/没更新压缩包，回去补。
 - 再抽查 `LicenseHelper.verifyDetailed`、`RunLimitHelper.request` 两个。
@@ -2382,8 +2444,9 @@ if (p) {
 
 ## 7. MT 里最容易踩的坑（对着查）
 
-排查时先记下报错原文、出现的界面和软件版本。表中列出的是可能原因。同一句提示有时会对应不同的问题。
-| 现象（哪里不对） | 原因 | 怎么改 |
+先记下提示原文、出现的界面、版本号和当时的操作。同一句提示可能有不同原因。表里的解释是旧版案例的排查记录，不能只看一条消息就下结论。
+
+| 观察到的现象 | 可能原因 | 旧版记录 |
 |---|---|---|
 | 打开类/方法跟本文写的不一样、搜不到 `SecurityHelper` | 打开错了 dex（MT 进了 `classes.dex` 或没勾 `classes3.dex`） | 退出，重新点 `classes3.dex` → Dex 编辑器++ → 勾 `classes3.dex` |
 | 保存时报错 `... expected / got ...`、`Invalid ...` 或红色报错行 | 粘贴时少了 `.end method`、用了中文弯引号 `“ ”`、大小写抄错、方法首行修饰符不对 | 重新全选粘贴本文对应代码块（**建议直接复制粘贴，别手打**）；`const-string` 的引号必须是英文 `"`；`DEFAULTS` 全大写；`request` 首行是 `private final` |
@@ -2466,16 +2529,51 @@ if (p) {
 
 ## 11. 附录 C：6.14 原版与改版对照（逐行注释与分段摘要）
 
-**第一次看对照，先试这道小题。** 从 3 开始，A 版每次加 1，B 版每次加 2。按一次按钮，A 得到 4，B 得到 5。下面这个独立练习把同一个动作放在一起，手机上先读 A，再看紧接着的 B。
+**从同一个数字开始，每按一次，A 加 1，B 加 2。** 第一次都从 3 出发，各自算出 4 和 5。再按一次，两个版本的输入还一样吗？
 
 <div id="mt-compare" class="mt-reading">
-<strong>读一遍计数器</strong>
-<p>选择一种写法，或者同时看两种。底色标出发生变化的数字。</p>
-<fieldset><legend>显示方式</legend><label><input type="radio" name="mt-language" value="java" checked> Java</label><label><input type="radio" name="mt-language" value="smali"> smali</label><label><input type="radio" name="mt-language" value="both"> 两种都看</label></fieldset>
-<div class="mt-java"><b>Java · 3 行</b><div class="mt-action"><strong>① 接收数字</strong><div class="mt-pair"><div><b>A 版 · 第 1 行</b><code>public static int next(int count) {</code><span>count 收到 3。左花括号标出方法体的开始。</span></div><div><b>B 版 · 第 1 行</b><code>public static int next(int count) {</code><span>count 收到 3。左花括号标出方法体的开始。</span></div></div></div><div class="mt-action"><strong>② 计算并交回结果</strong><div class="mt-pair"><div><b>A 版 · 第 2 行</b><code>return count + <mark>1</mark>;</code><span>先算 3 + 1，再交回 4。分号表示语句结束。</span></div><div><b>B 版 · 第 2 行</b><code>return count + <mark>2</mark>;</code><span>先算 3 + 2，再交回 5。分号表示语句结束。</span></div></div></div><div class="mt-action"><strong>③ 方法写完了</strong><div class="mt-pair"><div><b>A 版 · 第 3 行</b><code>}</code><span>右花括号和开头的左花括号配对，这里没有新的计算。</span></div><div><b>B 版 · 第 3 行</b><code>}</code><span>右花括号和开头的左花括号配对，这里没有新的计算。</span></div></div></div></div>
-<div class="mt-smali"><b>smali · 5 行</b><div class="mt-action"><strong>① 声明方法</strong><div class="mt-pair"><div><b>A 版 · 第 1 行</b><code>.method public static next(I)I</code><span>括号里是输入类型，右边是返回类型。两个 I 都表示整数。</span></div><div><b>B 版 · 第 1 行</b><code>.method public static next(I)I</code><span>括号里是输入类型，右边是返回类型。两个 I 都表示整数。</span></div></div></div><div class="mt-action"><strong>② 留出一个临时位置</strong><div class="mt-pair"><div><b>A 版 · 第 2 行</b><code>.locals 1</code><span>v0 用来存结果。传进来的 3 在 p0 里，单独计算位置。</span></div><div><b>B 版 · 第 2 行</b><code>.locals 1</code><span>v0 用来存结果。传进来的 3 在 p0 里，单独计算位置。</span></div></div></div><div class="mt-action"><strong>③ 做加法</strong><div class="mt-pair"><div><b>A 版 · 第 3 行</b><code>add-int/lit8 v0, p0, <mark>0x1</mark></code><span>读 p0 中的 3，加上 1，把 4 写到 v0。lit8 表示指令里这个常数用 8 位有符号数表示。</span></div><div><b>B 版 · 第 3 行</b><code>add-int/lit8 v0, p0, <mark>0x2</mark></code><span>读 p0 中的 3，加上 2，把 5 写到 v0。lit8 表示指令里这个常数用 8 位有符号数表示。</span></div></div></div><div class="mt-action"><strong>④ 交回结果</strong><div class="mt-pair"><div><b>A 版 · 第 4 行</b><code>return v0</code><span>取出 v0 里的 4，交回给调用者。</span></div><div><b>B 版 · 第 4 行</b><code>return v0</code><span>取出 v0 里的 5，交回给调用者。</span></div></div></div><div class="mt-action"><strong>⑤ 结束声明</strong><div class="mt-pair"><div><b>A 版 · 第 5 行</b><code>.end method</code><span>方法的文字到这里结束。上一行已经交回了结果。</span></div><div><b>B 版 · 第 5 行</b><code>.end method</code><span>方法的文字到这里结束。上一行已经交回了结果。</span></div></div></div></div>
-<p><strong>为什么行数不同？</strong> Java 第 2 行写了两件事。smali 第 3 行只负责算出数字，第 4 行才把结果交回去。对照时，先找相同的动作。</p>
-<details class="mt-quiz"><summary>从 8 开始，连续按两次，两个版本分别显示几？</summary><p>A 版从 8 到 9，再到 10。B 版从 8 到 10，再到 12。这里假定调用者每次都会保存结果，再把它传给下一次调用。如果两次都传 8，第二次仍然只会得到 9 和 10。</p></details>
+<strong>计数器 · 比较同一次按键</strong>
+<div class="mt-controls" hidden>
+<label for="mt-number">起始数字　<span data-count="start">3</span></label>
+<input id="mt-number" type="range" min="0" max="20" step="1" value="3">
+<p>拖动滑块，从新数字开始第一次计算。</p>
+</div>
+<div class="mt-scores" aria-live="polite" aria-atomic="true">
+<b>第 <span data-count="turn">1</span> 次按键</b>
+<div><small>A 版 · 每次加 1</small><samp><span data-count="Ain">3</span> + 1 = <strong><span data-count="Aout">4</span></strong></samp></div>
+<div><small>B 版 · 每次加 2</small><samp><span data-count="Bin">3</span> + 2 = <strong><span data-count="Bout">5</span></strong></samp></div>
+</div>
+<div class="mt-controls" hidden>
+<button type="button" id="mt-next">再按一次</button>
+<button type="button" id="mt-reset">回到第 1 次</button>
+</div>
+<fieldset><legend>下面每一步显示哪种写法？</legend>
+<label><input type="radio" name="mt-language" value="java" checked> Java</label>
+<label><input type="radio" name="mt-language" value="smali"> smali</label>
+<label><input type="radio" name="mt-language" value="both"> 两种都看</label>
+</fieldset>
+<p>行号按语言分别计算。变动的数字有底色，相同的代码在第二次按键时也可能收到不同的值。</p>
+<div class="mt-action"><strong>01　接收输入</strong>
+<div class="mt-java"><small>Java · 第 1 行</small><div class="mt-pair"><div><b>A 版</b><code>public static int next(int count) {</code><span>count 收到 <span data-count="Ain">3</span>。左花括号表示方法体从这里开始。</span></div><div><b>B 版</b><code>public static int next(int count) {</code><span>count 收到 <span data-count="Bin">3</span>。左花括号表示方法体从这里开始。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 1 行</small><div class="mt-pair"><div><b>A 版</b><code>.method public static next(I)I</code><span>这是静态方法。传入的整数 <span data-count="Ain">3</span> 放在 p0。末尾的 I 表示还会交回一个整数。</span></div><div><b>B 版</b><code>.method public static next(I)I</code><span>这是静态方法。传入的整数 <span data-count="Bin">3</span> 放在 p0。末尾的 I 表示还会交回一个整数。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 2 行</small><div class="mt-pair"><div><b>A 版</b><code>.locals 1</code><span>为这次计算留出一个局部位置 v0。它现在还没有结果。</span></div><div><b>B 版</b><code>.locals 1</code><span>为这次计算留出一个局部位置 v0。它现在还没有结果。</span></div></div></div>
+</div>
+<div class="mt-action"><strong>02　计算并返回</strong>
+<div class="mt-java"><small>Java · 第 2 行</small><div class="mt-pair"><div><b>A 版</b><code>return count + <mark>1</mark>;</code><span>先算 <span data-count="Ain">3</span> + 1，再交回 <span data-count="Aout">4</span>。分号结束这条语句。</span></div><div><b>B 版</b><code>return count + <mark>2</mark>;</code><span>先算 <span data-count="Bin">3</span> + 2，再交回 <span data-count="Bout">5</span>。分号结束这条语句。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 3 行</small><div class="mt-pair"><div><b>A 版</b><code>add-int/lit8 v0, p0, <mark>0x1</mark></code><span>从 p0 读出 <span data-count="Ain">3</span>，加 1，把 <span data-count="Aout">4</span> 写进 v0。这里还没有返回。</span></div><div><b>B 版</b><code>add-int/lit8 v0, p0, <mark>0x2</mark></code><span>从 p0 读出 <span data-count="Bin">3</span>，加 2，把 <span data-count="Bout">5</span> 写进 v0。这里还没有返回。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 4 行</small><div class="mt-pair"><div><b>A 版</b><code>return v0</code><span>从 v0 取出 <span data-count="Aout">4</span>，交给调用者。下次按键会把这个结果作为新输入。</span></div><div><b>B 版</b><code>return v0</code><span>从 v0 取出 <span data-count="Bout">5</span>，交给调用者。下次按键会把这个结果作为新输入。</span></div></div></div>
+</div>
+<div class="mt-smali"><details class="mt-quiz"><summary>add-int/lit8 里的 8 是要加的数吗？</summary><p>这里的 8 说明指令中的常数按 8 位有符号数编码。要加几，看最后一项。0x1 是 1，0x2 是 2。前面的 v0 是结果写入的位置，p0 是读取的位置。</p></details></div>
+<div class="mt-action"><strong>03　标明方法的范围</strong>
+<div class="mt-java"><small>Java · 第 3 行</small><div class="mt-pair"><div><b>A 版</b><code>}</code><span>右花括号和第 1 行的左花括号配对。这里不再做计算。</span></div><div><b>B 版</b><code>}</code><span>右花括号和第 1 行的左花括号配对。这里不再做计算。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 5 行</small><div class="mt-pair"><div><b>A 版</b><code>.end method</code><span>这行标明方法声明到此结束。返回结果的是第 4 行。</span></div><div><b>B 版</b><code>.end method</code><span>这行标明方法声明到此结束。返回结果的是第 4 行。</span></div></div></div>
+</div>
+<div class="mt-terms">
+<details><summary>为什么 Java 第 2 行对应两行 smali？</summary><p>Java 把计算和返回写成一句。smali 第 3 行算出数字，第 4 行才把结果交回。按动作对照，就不需要让两边的行号一致。</p></details>
+<details><summary>从 8 开始，连续按两次，答案是什么？</summary><p>A 从 8 到 9，再到 10。B 从 8 到 10，再到 12。第二次输入已经不同。把滑块调到 8，页面会先算第 1 次，再点一次按钮就能验证。</p></details>
+<details><summary>如果按了两次，第二次仍然从 8 开始呢？</summary><p>这说明调用者又传入了 8。即使按很多次，A 每次也只返回 9，B 每次只返回 10。上面的练习会保存每次结果，这个假设则不会。</p></details>
+</div>
+<div class="mt-links"><a href="#mt-slots">回看寄存器</a><a href="#mt-terms">查术语</a><a href="#mt-start">回到导读 ↑</a></div>
 </div>
 
 **下面回到 6.14 的历史资料。** 主案例从 C-01 到 C-14，C-15 是补充记录。大部分条目依次展示两份反编译 Java 和两份 smali。**C-09** 将原版 smali 的 724 行按 14 段概述。**C-15** 只提供两份 smali。
@@ -2483,6 +2581,8 @@ if (p) {
 **行号怎么看？** 竖线左侧是原文件行号，右侧是原文和说明。原版依据 `re2/smali_src3` 与 `re2/jadx_out`，改版依据 `re2/smali_patched3` 与 `re2/jadx_patched`。同一个行号在不同文件里未必指向同一个动作。原版摘录省略了部分空行、调试信息和注解，说明文字也可能单独占行。因此，屏幕上的行数、文件的行数和执行的指令数往往不同。
 
 **注释里的箭头**表示接下来读到的位置。“否则”是条件不成立时的另一种情况。注释和行号只属于本文，带有这些标记的展示文本不能当成原始源文件。
+
+<details class="mt-quiz"><summary>为什么有些原文中的行号不连续？</summary><p>假设文件第 8 行写声明，第 9 行是空行，第 10 行才写下一句。摘录略去空行后，你会连续看到 8 和 10。相反，一条长注释在小屏幕上可能折成好几行，也不会因此多出几条指令。</p></details>
 
 | 编号 | 方法 | 原版 smali | 改版 smali | 动作 | 改版做了什么 |
 |---|---|---:|---:|---|---|

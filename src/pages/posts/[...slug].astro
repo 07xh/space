@@ -600,9 +600,11 @@ const serializedJsonLd = serializeJsonLd(jsonLd);
     import dayjs from "dayjs";
     import { mountPostAccordion } from "@/utils/post-accordion-controller";
     import { mountPostShare } from "@/utils/post-share-controller";
+    import { mountReadingCounter } from "@/utils/reading-counter-controller";
     import { definePageIsland } from "@/utils/swup-lifecycle";
 
     let cleanupPostShare: (() => void) | null = null;
+    let cleanupReadingCounter: (() => void) | undefined;
     let cleanupPostAccordion: (() => void) | null = null;
 
     function initPostCoverImage() {
@@ -678,11 +680,14 @@ const serializedJsonLd = serializeJsonLd(jsonLd);
         initPostCoverImage();
         checkOutdated();
         cleanupPostShare = mountPostShare();
+        cleanupReadingCounter = mountReadingCounter();
         cleanupPostAccordion = mountPostAccordion();
       },
       unmount: () => {
         cleanupPostShare?.();
         cleanupPostShare = null;
+        cleanupReadingCounter?.();
+        cleanupReadingCounter = undefined;
         cleanupPostAccordion?.();
         cleanupPostAccordion = null;
       },

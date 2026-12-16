@@ -513,6 +513,7 @@
 
 /* MT 读码练习。原文章节的片段链接保留在标题前。 */
 .custom-md .mt-old-link,
+.custom-md .mt-terms,
 .custom-md .mt-reading {
   scroll-margin-top: 6rem;
 }
@@ -529,8 +530,49 @@
     overflow-wrap: anywhere;
   }
 
-  .horizontal-scroll-container td {
-    max-inline-size: min(32rem, 72vw);
+  :is(b, strong) {
+    text-decoration: none;
+  }
+
+  :is(h2, h3, h4) {
+    text-wrap: pretty;
+    scroll-margin-top: 6rem;
+    line-height: 1.55;
+  }
+
+  :is(p, li, dd) {
+    line-height: 1.9;
+  }
+
+  .horizontal-scroll-container {
+    scrollbar-width: thin;
+    scrollbar-color: var(--content-meta) transparent;
+  }
+
+  :is(th, td) {
+    min-inline-size: 7rem;
+    max-inline-size: min(30rem, 66vw);
+    vertical-align: top;
+    line-height: 1.7;
+  }
+
+  /* 宽表仅在表格自身滚动，避免脚本挂载前撑开页面。 */
+  :not(.horizontal-scroll-container) > table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  @media (max-width: 48rem) {
+    padding-inline: 0.25rem;
+
+    :is(ul, ol) {
+      padding-inline-start: 1.4rem;
+    }
+
+    :is(th, td) {
+      padding: 0.55rem 0.65rem;
+    }
   }
 }
 
@@ -551,7 +593,8 @@
     min-inline-size: 0;
   }
 
-  label {
+  fieldset label,
+  .mt-controls button {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -564,9 +607,10 @@
 
   input {
     accent-color: var(--link-color);
+    min-inline-size: 0;
   }
 
-  label:has(input:checked) {
+  fieldset label:has(input:checked) {
     border-color: var(--link-color);
     background: color-mix(in oklab, var(--link-color) 12%, transparent);
   }
@@ -577,7 +621,112 @@
   }
 
   .mt-action {
-    margin-block: 0.7rem 1.4rem;
+    border-top: 1px solid var(--line-divider);
+    padding-top: 1.2rem;
+    margin-block: 1.4rem;
+  }
+
+  .mt-action > div {
+    margin-top: 0.65rem;
+  }
+
+  .mt-action > strong,
+  > strong {
+    display: block;
+    font-size: 1.15rem;
+  }
+
+  .mt-action small,
+  .mt-route small,
+  .mt-controls p {
+    color: var(--content-meta);
+    font-size: 0.92rem;
+  }
+
+  .mt-controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.7rem;
+    margin-block: 1rem;
+  }
+
+  .mt-controls p {
+    width: 100%;
+    margin: 0;
+  }
+
+  #mt-number {
+    cursor: pointer;
+    flex: 1 1 9rem;
+    block-size: 2.75rem;
+  }
+
+  #mt-next {
+    background: var(--link-color);
+    color: var(--page-bg);
+  }
+
+  .mt-scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin-block: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mt-scores b {
+    grid-column: 1 / -1;
+  }
+
+  .mt-scores > div {
+    background: color-mix(in oklab, var(--link-color) 8%, transparent);
+    padding: 0.7rem;
+    border-radius: 0.6rem;
+  }
+
+  .mt-scores samp {
+    display: block;
+    font: 600 clamp(1rem, 4cqi, 1.5rem) / 1.6 ui-monospace, monospace;
+  }
+
+  .mt-scores strong {
+    color: var(--link-color);
+  }
+
+  .mt-route {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 1rem;
+  }
+
+  .mt-route a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.8rem;
+    align-items: center;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--line-divider);
+    border-radius: 0.65rem;
+    text-decoration: none;
+    border-image: none;
+  }
+
+  .mt-route a:hover {
+    border-color: var(--link-color);
+  }
+
+  .mt-route span {
+    grid-row: span 2;
+    font: 600 1.1rem ui-monospace, monospace;
+  }
+
+  .mt-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    justify-content: space-between;
+    margin-top: 1rem;
   }
 
   .mt-pair {
@@ -588,7 +737,7 @@
   }
 
   .mt-pair > div {
-    background: var(--card-bg);
+    background: color-mix(in oklab, var(--deep-text) 3%, transparent);
     border: 1px solid var(--card-border);
     border-radius: 0.75rem;
     padding: 0.85rem;
@@ -625,9 +774,78 @@
   }
 }
 
+@container (min-width: 44rem) {
+  .custom-md .mt-reading .mt-route {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 21rem) {
+  .custom-md .mt-reading .mt-scores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.custom-md .mt-terms {
+  margin-block: 1.25rem;
+}
+
+.custom-md .mt-terms details {
+  margin: 0;
+  border-bottom: 1px solid var(--line-divider);
+}
+
+.custom-md .mt-terms summary,
 .custom-md .mt-quiz summary {
   padding-block: 0.7rem;
   cursor: pointer;
   font-weight: 600;
   color: var(--link-color);
+}
+
+.custom-md .mt-signature {
+  small, code {
+    display: block;
+  }
+
+  > code {
+    border: none;
+    border-radius: 0;
+    padding: 0.1rem 0;
+    margin-bottom: 0.8rem;
+    background: transparent;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    color: var(--link-color);
+    font-weight: bold;
+    margin-top: 0.85rem;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.custom-md .mt-trace {
+  li {
+    padding-left: 0.35rem;
+    margin-block: 1rem;
+  }
+
+  p {
+    margin: 0.25rem 0;
+  }
+
+  samp {
+    color: var(--link-color);
+    font-weight: 600;
+  }
+}
+
+.custom-md:has(#mt-start) :is(.mt-reading, .mt-terms, .mt-quiz, .mt-links) :focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 3px;
 }
