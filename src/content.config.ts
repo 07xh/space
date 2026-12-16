@@ -35,20 +35,48 @@ const postsCollection = defineCollection({
 
 // Preserve public project and moment Markdown data from the former Firefly site.
 const projectsCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
-  schema: z.object({
-    title:z.string(), published:z.date(), draft:z.boolean().optional().default(false),
-    order:z.number().optional(),subtitle:z.string().optional().default(""),
-    description:z.string().optional().default(""),status:z.string().optional().default(""),
-    image:z.string().optional().default(""),tags:z.array(z.string()).optional().default([]),
-    repository:z.string().optional().default(""),
-    highlights:z.array(z.object({title:z.string(),detail:z.string(),state:z.enum(["implemented","verifying","planned"])})).optional().default([]),
-    link:z.array(z.object({label:z.string(),value:z.string(),icon:z.string().optional()})).optional().default([]),
-  }).passthrough(),
+	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
+	schema: z.looseObject({
+		title: z.string(),
+		published: z.date(),
+		draft: z.boolean().optional().default(false),
+		order: z.number().optional(),
+		subtitle: z.string().optional().default(""),
+		description: z.string().optional().default(""),
+		status: z.string().optional().default(""),
+		image: z.string().optional().default(""),
+		tags: z.array(z.string()).optional().default([]),
+		repository: z.string().optional().default(""),
+		highlights: z
+			.array(
+				z.object({
+					title: z.string(),
+					detail: z.string(),
+					state: z.enum(["implemented", "verifying", "planned"]),
+				}),
+			)
+			.optional()
+			.default([]),
+		link: z
+			.array(
+				z.object({
+					label: z.string(),
+					value: z.string(),
+					icon: z.string().optional(),
+				}),
+			)
+			.optional()
+			.default([]),
+	}),
 });
 const dynamicCollection = defineCollection({
-  loader: glob({ pattern:"**/*.md",base:"./src/content/dynamic" }),
-  schema: z.object({published:z.date(),draft:z.boolean().optional().default(false),pinned:z.boolean().optional().default(false),location:z.string().optional().default("")}).passthrough(),
+	loader: glob({ pattern: "**/*.md", base: "./src/content/dynamic" }),
+	schema: z.looseObject({
+		published: z.date(),
+		draft: z.boolean().optional().default(false),
+		pinned: z.boolean().optional().default(false),
+		location: z.string().optional().default(""),
+	}),
 });
 
 const specCollection = defineCollection({

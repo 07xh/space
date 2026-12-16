@@ -31,6 +31,18 @@ const HOME_LAYER_SELECTORS = {
 	mobile: "#home-mobile",
 };
 const readyLayers = new WeakMap<Element, Set<string>>();
+let pendingBreakpointScrollReset = false;
+
+function scheduleBreakpointScrollReset(): void {
+	if (pendingBreakpointScrollReset) return;
+	pendingBreakpointScrollReset = true;
+	window.requestAnimationFrame(() => {
+		pendingBreakpointScrollReset = false;
+		if (window.scrollY > 0) {
+			window.scrollTo({ top: 0, behavior: "instant" });
+		}
+	});
+}
 
 export type HomeLayerHooks = {
 	boot: (context: PageIslandContext) => void | Promise<void>;
@@ -121,11 +133,15 @@ export function bindHomeLayer(
 				unmount();
 				mount();
 			};
+			const onMediaChange = (): void => {
+				restart();
+				scheduleBreakpointScrollReset();
+			};
 			cleanup = () => {
 				controller.abort();
 				unmount();
 			};
-			mediaQuery?.addEventListener("change", restart, {
+			mediaQuery?.addEventListener("change", onMediaChange, {
 				signal: controller.signal,
 			});
 			motionQuery.addEventListener("change", restart, {
