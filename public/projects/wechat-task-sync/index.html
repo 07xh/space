@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f5">
-  <meta name="description" content="在 Windows 本地筛选已选择的微信群通知，将需要跟进的事项去重同步到滴答清单，再通过 ChatGPT MCP 和 Dot 汇总与提醒。">
+  <meta name="description" content="校序 Windows 本地微信读取器直连滴答清单：复用 wechat-cli-plus、本机规则筛选、MCP over HTTP 写入「微信读取」四分栏、只读 audit 查重、DPAPI 加密凭据，再由 ChatGPT 08:00 简报与 Dot 整理提醒。">
   <link rel="canonical" href="https://0701000.xyz/projects/wechat-task-sync/">
-  <title>微信任务同步 · 让通知成为待办</title>
+  <title>微信任务同步 · 校序本地直连滴答清单</title>
   <style>
     :root {
       color-scheme: light;
@@ -19,12 +19,12 @@
       --border: rgba(17, 24, 21, 0.09);
       --border-strong: rgba(17, 24, 21, 0.16);
 
-      --dark-bg: #0e1412;
-      --dark-surface: #151e1b;
-      --dark-surface-2: #1b2723;
-      --dark-ink: #f1f5f3;
-      --dark-muted: #94a89e;
-      --dark-border: rgba(241, 245, 243, 0.1);
+      --dark-bg: #111827;
+      --dark-surface: #ffffff;
+      --dark-surface-2: #f8fafc;
+      --dark-ink: #0f172a;
+      --dark-muted: #526071;
+      --dark-border: rgba(15, 23, 42, 0.09);
 
       --wechat: #07c160;
       --wechat-soft: rgba(7, 193, 96, 0.12);
@@ -36,6 +36,8 @@
       --amber-soft: rgba(217, 130, 24, 0.12);
       --rose: #d6455d;
       --rose-soft: rgba(214, 69, 93, 0.1);
+      --violet: #7c5cff;
+      --violet-soft: rgba(124, 92, 255, 0.11);
 
       --radius-xl: 24px;
       --radius-lg: 18px;
@@ -70,11 +72,10 @@
     }
 
     .container {
-      width: min(1220px, calc(100% - 48px));
+      width: min(1240px, calc(100% - 48px));
       margin-inline: auto;
     }
 
-    /* Ambient grid backdrop */
     .ambient-bg {
       position: relative;
       background:
@@ -89,8 +90,8 @@
       pointer-events: none;
       background-image: radial-gradient(rgba(17, 24, 21, 0.065) 1px, transparent 1px);
       background-size: 24px 24px;
-      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 82%);
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 82%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent 84%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent 84%);
     }
 
     /* Sticky Topbar */
@@ -100,7 +101,7 @@
       z-index: 50;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      background: rgba(246, 247, 245, 0.78);
+      background: rgba(246, 247, 245, 0.8);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
@@ -129,6 +130,14 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
       flex: none;
     }
+    .brand-sub {
+      padding: 0.14rem 0.45rem;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
     .nav-pills {
       display: inline-flex;
       align-items: center;
@@ -154,18 +163,18 @@
     .topbar-actions {
       display: inline-flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
     }
     .btn-ghost {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.46rem 0.85rem;
+      gap: 0.38rem;
+      padding: 0.45rem 0.82rem;
       border-radius: 10px;
       border: 1px solid var(--border-strong);
       background: var(--bg-elevated);
       color: var(--ink);
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 650;
       text-decoration: none;
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
@@ -180,28 +189,28 @@
     .hero {
       position: relative;
       z-index: 1;
-      padding: clamp(3.2rem, 6vw, 5.2rem) 0 clamp(2.5rem, 5vw, 4rem);
+      padding: clamp(3rem, 5.5vw, 4.8rem) 0 clamp(2.5rem, 5vw, 4rem);
     }
     .hero-head {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
       gap: clamp(1.5rem, 4vw, 3.5rem);
       align-items: end;
-      margin-bottom: clamp(2rem, 4vw, 3rem);
+      margin-bottom: clamp(1.8rem, 3.6vw, 2.8rem);
     }
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.34rem 0.78rem;
+      padding: 0.34rem 0.82rem;
       border-radius: 999px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       box-shadow: var(--shadow-sm);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 650;
       color: var(--ink-2);
-      margin-bottom: 1.15rem;
+      margin-bottom: 1.1rem;
     }
     .pulse-dot {
       width: 8px;
@@ -216,7 +225,7 @@
       50% { transform: scale(1.18); opacity: 0.72; }
     }
     .hero h1 {
-      font-size: clamp(2.4rem, 4.8vw, 4.1rem);
+      font-size: clamp(2.35rem, 4.6vw, 3.95rem);
       font-weight: 850;
       line-height: 1.12;
       letter-spacing: -0.045em;
@@ -231,30 +240,45 @@
     .hero-side {
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
-      padding-bottom: 0.2rem;
+      gap: 1.15rem;
+      padding-bottom: 0.15rem;
     }
     .hero-lead {
-      font-size: 1.03rem;
+      font-size: 1.01rem;
       line-height: 1.72;
+      color: var(--ink-2);
+    }
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .fact-chip {
+      padding: 0.24rem 0.58rem;
+      border-radius: 7px;
+      background: rgba(17, 24, 21, 0.05);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 650;
       color: var(--ink-2);
     }
     .hero-cta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.7rem;
     }
     .btn-primary {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.72rem 1.2rem;
+      padding: 0.7rem 1.18rem;
       border-radius: 12px;
       border: 0;
       background: var(--ink);
       color: #fff;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
@@ -269,12 +293,12 @@
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.72rem 1.1rem;
+      padding: 0.7rem 1.08rem;
       border-radius: 12px;
       border: 1px solid var(--border-strong);
       background: var(--bg-elevated);
       color: var(--ink);
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       font-weight: 650;
       text-decoration: none;
       transition: transform 0.16s ease, border-color 0.16s ease;
@@ -298,14 +322,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.85rem;
-      padding: 0.9rem 1.25rem;
+      padding: 0.85rem 1.25rem;
       background: #fbfcfb;
       border-bottom: 1px solid var(--border);
     }
     .wb-bar-left {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      gap: 0.8rem;
     }
     .win-dots {
       display: inline-flex;
@@ -315,63 +339,64 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: #d8dfd9;
     }
     .win-dots span:nth-child(1) { background: #f27c72; }
     .win-dots span:nth-child(2) { background: #f3c15b; }
     .win-dots span:nth-child(3) { background: #59c97b; }
     .wb-title {
-      font-size: 0.86rem;
-      font-weight: 750;
+      font-size: 0.85rem;
+      font-weight: 780;
       color: var(--ink);
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
     }
-    .wb-badge {
-      padding: 0.16rem 0.5rem;
+    .wb-cmd-pill {
+      font-family: var(--font-mono);
+      padding: 0.16rem 0.52rem;
       border-radius: 6px;
-      background: var(--wechat-soft);
-      color: var(--wechat-ink);
+      background: var(--dark-bg);
+      color: #6ee7a8;
       font-size: 0.72rem;
-      font-weight: 700;
-    }
-    .wb-presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-    .preset-btn {
-      padding: 0.36rem 0.72rem;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--ink-2);
-      font-size: 0.78rem;
       font-weight: 650;
+    }
+    .mode-switch {
+      display: inline-flex;
+      padding: 0.22rem;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      gap: 0.2rem;
+    }
+    .mode-btn {
+      padding: 0.34rem 0.72rem;
+      border-radius: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.16s ease;
     }
-    .preset-btn:hover {
-      border-color: var(--ink);
+    .mode-btn:hover { color: var(--ink); }
+    .mode-btn[aria-pressed="true"] {
+      background: var(--bg-elevated);
       color: var(--ink);
-    }
-    .preset-btn[aria-pressed="true"] {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #fff;
+      box-shadow: var(--shadow-sm);
     }
 
     .wb-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.82fr) minmax(0, 1.13fr);
-      min-height: 460px;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.86fr) minmax(0, 1.15fr);
+      min-height: 490px;
     }
     .wb-col {
       min-width: 0;
       display: flex;
       flex-direction: column;
-      padding: 1.15rem 1.2rem;
+      padding: 1.1rem 1.2rem;
     }
     .wb-col + .wb-col {
       border-left: 1px solid var(--border);
@@ -385,15 +410,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      margin-bottom: 0.95rem;
-      padding-bottom: 0.7rem;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.65rem;
       border-bottom: 1px solid var(--border);
     }
     .col-label {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      font-size: 0.84rem;
+      gap: 0.48rem;
+      font-size: 0.83rem;
       font-weight: 780;
       color: var(--ink);
     }
@@ -410,8 +435,8 @@
     .col-icon.engine { background: var(--ink); }
     .col-icon.tick { background: var(--tick); }
     .col-meta {
-      font-size: 0.73rem;
-      font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 650;
       color: var(--muted);
     }
 
@@ -419,13 +444,13 @@
     .chat-list {
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 0.6rem;
       flex: 1;
     }
     .chat-card {
       width: 100%;
       text-align: left;
-      padding: 0.75rem 0.85rem;
+      padding: 0.72rem 0.82rem;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #fff;
@@ -444,68 +469,65 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.35rem;
-      font-size: 0.72rem;
+      gap: 0.45rem;
+      margin-bottom: 0.3rem;
+      font-size: 0.71rem;
       color: var(--muted);
     }
     .chat-group {
       font-weight: 700;
       color: var(--ink-2);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
     }
     .chat-tag {
       padding: 0.1rem 0.42rem;
       border-radius: 5px;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 700;
+      white-space: nowrap;
     }
-    .chat-tag.task { background: var(--wechat-soft); color: var(--wechat-ink); }
-    .chat-tag.undated { background: var(--tick-soft); color: var(--tick-ink); }
-    .chat-tag.noise { background: rgba(17, 24, 21, 0.06); color: var(--muted); }
-    .chat-tag.dup { background: var(--amber-soft); color: var(--amber); }
+    .chat-tag.study { background: var(--tick-soft); color: var(--tick-ink); }
+    .chat-tag.exam { background: var(--rose-soft); color: var(--rose); }
+    .chat-tag.confirm { background: var(--amber-soft); color: var(--amber); }
+    .chat-tag.dup { background: var(--violet-soft); color: var(--violet); }
     .chat-text {
-      font-size: 0.84rem;
-      line-height: 1.55;
+      font-size: 0.83rem;
+      line-height: 1.52;
       color: var(--ink);
     }
 
-    /* Custom input tester */
     .custom-tester {
-      margin-top: 0.85rem;
-      padding-top: 0.85rem;
+      margin-top: 0.8rem;
+      padding-top: 0.8rem;
       border-top: 1px dashed var(--border-strong);
     }
     .custom-tester label {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       color: var(--ink-2);
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.38rem;
     }
     .tester-row {
       display: flex;
-      gap: 0.45rem;
+      gap: 0.42rem;
     }
     .tester-row input {
       flex: 1;
       min-width: 0;
-      padding: 0.52rem 0.72rem;
+      padding: 0.5rem 0.7rem;
       border-radius: 9px;
       border: 1px solid var(--border-strong);
       background: #fff;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--ink);
     }
     .tester-row button {
-      padding: 0.52rem 0.82rem;
+      padding: 0.5rem 0.8rem;
       border-radius: 9px;
       border: 0;
       background: var(--wechat);
       color: #fff;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -513,34 +535,33 @@
     }
     .tester-row button:hover { filter: brightness(0.94); }
 
-    /* Local Filter Engine column */
+    /* Engine column */
     .pipeline-steps {
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
+      gap: 0.55rem;
       flex: 1;
     }
     .pipe-step {
-      padding: 0.68rem 0.78rem;
+      padding: 0.65rem 0.76rem;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: #fff;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
     .pipe-step-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.22rem;
+      gap: 0.45rem;
+      margin-bottom: 0.2rem;
     }
     .pipe-name {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 750;
       color: var(--ink);
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.38rem;
     }
     .pipe-num {
       display: inline-grid;
@@ -550,53 +571,82 @@
       border-radius: 5px;
       background: var(--bg-subtle);
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       color: var(--ink-2);
     }
     .pipe-status {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
-      padding: 0.12rem 0.42rem;
+      padding: 0.11rem 0.4rem;
       border-radius: 5px;
     }
     .pipe-status.ok { background: var(--wechat-soft); color: var(--wechat-ink); }
     .pipe-status.warn { background: var(--amber-soft); color: var(--amber); }
     .pipe-status.skip { background: var(--rose-soft); color: var(--rose); }
+    .pipe-status.info { background: var(--tick-soft); color: var(--tick-ink); }
     .pipe-detail {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       line-height: 1.48;
       color: var(--muted);
     }
     .engine-verdict {
-      margin-top: 0.85rem;
-      padding: 0.75rem 0.85rem;
+      margin-top: 0.8rem;
+      padding: 0.78rem 0.88rem;
       border-radius: 11px;
-      background: var(--dark-bg);
-      color: var(--dark-ink);
+      background: #f1f5f9;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: #0f172a;
       font-family: var(--font-mono);
-      font-size: 0.74rem;
-      line-height: 1.55;
+      font-size: 0.73rem;
+      line-height: 1.56;
     }
     .engine-verdict .verdict-tag {
       display: inline-block;
-      color: #6ee7a8;
-      font-weight: 700;
-      margin-bottom: 0.2rem;
+      color: var(--wechat-ink);
+      font-weight: 800;
+      margin-bottom: 0.18rem;
+    }
+    .engine-verdict .cursor-note {
+      margin-top: 0.3rem;
+      color: #475569;
+      font-size: 0.7rem;
     }
 
-    /* TickTick & AI column */
+    /* TickTick 4-column board preview */
+    .board-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+      margin-bottom: 0.75rem;
+    }
+    .board-tab {
+      padding: 0.24rem 0.56rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-2);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .board-tab[aria-pressed="true"] {
+      background: var(--tick);
+      border-color: var(--tick);
+      color: #fff;
+    }
     .tick-list {
       display: flex;
       flex-direction: column;
-      gap: 0.58rem;
+      gap: 0.55rem;
       flex: 1;
     }
     .tick-item {
       display: flex;
       align-items: flex-start;
-      gap: 0.65rem;
-      padding: 0.75rem 0.82rem;
+      gap: 0.6rem;
+      padding: 0.7rem 0.78rem;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #fbfcff;
@@ -607,12 +657,8 @@
       background: #f4f7ff;
       box-shadow: 0 0 0 3px var(--tick-soft);
     }
-    .tick-item.is-done {
-      opacity: 0.56;
-    }
-    .tick-item.is-done .tick-title {
-      text-decoration: line-through;
-    }
+    .tick-item.is-done { opacity: 0.54; }
+    .tick-item.is-done .tick-title { text-decoration: line-through; }
     .tick-check {
       margin-top: 2px;
       width: 20px;
@@ -626,17 +672,13 @@
       cursor: pointer;
       flex: none;
       padding: 0;
-      transition: background-color 0.16s ease;
     }
-    .tick-item.is-done .tick-check {
-      background: var(--tick);
-    }
-    .tick-content {
-      min-width: 0;
-      flex: 1;
-    }
+    .tick-check.p5 { border-color: var(--rose); }
+    .tick-check.p3 { border-color: var(--amber); }
+    .tick-item.is-done .tick-check { background: var(--tick); border-color: var(--tick); }
+    .tick-content { min-width: 0; flex: 1; }
     .tick-title {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 750;
       color: var(--ink);
       line-height: 1.38;
@@ -646,32 +688,25 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.4rem;
-      font-size: 0.71rem;
-      color: var(--muted);
+      gap: 0.35rem;
+      font-size: 0.69rem;
     }
-    .due-chip {
-      padding: 0.1rem 0.44rem;
+    .chip {
+      padding: 0.1rem 0.42rem;
       border-radius: 5px;
       font-weight: 700;
-      background: var(--amber-soft);
-      color: var(--amber);
     }
-    .due-chip.none {
-      background: rgba(17, 24, 21, 0.06);
-      color: var(--muted);
-    }
-    .src-chip {
-      padding: 0.1rem 0.44rem;
-      border-radius: 5px;
-      background: var(--tick-soft);
-      color: var(--tick-ink);
-      font-weight: 650;
-    }
+    .chip.col { background: var(--tick-soft); color: var(--tick-ink); }
+    .chip.due { background: var(--amber-soft); color: var(--amber); }
+    .chip.none { background: rgba(17, 24, 21, 0.06); color: var(--muted); }
+    .chip.prio-high { background: var(--rose-soft); color: var(--rose); }
+    .chip.prio-med { background: var(--amber-soft); color: var(--amber); }
+    .chip.prio-low { background: var(--wechat-soft); color: var(--wechat-ink); }
+    .chip.tag { background: rgba(17, 24, 21, 0.055); color: var(--ink-2); }
 
     .ai-brief {
-      margin-top: 0.85rem;
-      padding: 0.85rem 0.95rem;
+      margin-top: 0.8rem;
+      padding: 0.82rem 0.9rem;
       border-radius: 12px;
       background: linear-gradient(135deg, #f0f4ff 0%, #eef9f2 100%);
       border: 1px solid rgba(71, 114, 250, 0.2);
@@ -680,14 +715,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 0.35rem;
-      font-size: 0.74rem;
+      margin-bottom: 0.3rem;
+      font-size: 0.73rem;
       font-weight: 780;
       color: var(--tick-ink);
     }
     .ai-brief-text {
-      font-size: 0.8rem;
-      line-height: 1.58;
+      font-size: 0.78rem;
+      line-height: 1.56;
       color: var(--ink-2);
     }
     .wb-foot {
@@ -696,19 +731,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      padding: 0.7rem 1.25rem;
+      padding: 0.68rem 1.25rem;
       background: #f7f9f7;
       border-top: 1px solid var(--border);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
-    /* Dark Workflow Band */
+    /* Crisp Porcelain-Slate Engineering Band */
     .workflow-band {
-      margin-top: clamp(3rem, 6vw, 5rem);
-      padding: clamp(4rem, 7vw, 6rem) 0;
-      background: var(--dark-bg);
-      color: var(--dark-ink);
+      margin-top: clamp(3rem, 6vw, 4.8rem);
+      padding: clamp(4rem, 7vw, 5.8rem) 0;
+      background: linear-gradient(180deg, #eef3f7 0%, #f4f7fa 100%);
+      border-block: 1px solid var(--border);
+      color: var(--ink);
       position: relative;
       overflow: hidden;
     }
@@ -718,8 +754,8 @@
       inset: 0;
       pointer-events: none;
       background:
-        radial-gradient(48rem 26rem at 15% 0%, rgba(7, 193, 96, 0.12), transparent 60%),
-        radial-gradient(44rem 24rem at 85% 100%, rgba(71, 114, 250, 0.14), transparent 60%);
+        radial-gradient(46rem 24rem at 8% 0%, rgba(7, 193, 96, 0.08), transparent 62%),
+        radial-gradient(44rem 24rem at 92% 100%, rgba(71, 114, 250, 0.09), transparent 62%);
     }
     .section-head {
       position: relative;
@@ -728,32 +764,32 @@
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 2rem;
       align-items: end;
-      margin-bottom: 2.75rem;
+      margin-bottom: 2.5rem;
     }
     .kicker {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #6ee7a8;
-      margin-bottom: 0.8rem;
+      color: var(--tick-ink);
+      margin-bottom: 0.75rem;
     }
     .kicker.light { color: var(--wechat-ink); }
     .section-head h2 {
-      font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+      font-size: clamp(1.85rem, 3.3vw, 2.75rem);
       font-weight: 820;
       line-height: 1.15;
       letter-spacing: -0.04em;
     }
     .section-head p {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       line-height: 1.72;
-      color: var(--dark-muted);
-      max-width: 48ch;
+      color: var(--muted);
+      max-width: 50ch;
       justify-self: end;
     }
 
@@ -765,20 +801,20 @@
       gap: 1rem;
     }
     .arch-card {
-      position: relative;
-      padding: 1.5rem 1.35rem;
+      padding: 1.45rem 1.3rem;
       border-radius: var(--radius-lg);
-      background: var(--dark-surface);
-      border: 1px solid var(--dark-border);
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
-      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      gap: 0.85rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .arch-card:hover {
       transform: translateY(-3px);
-      border-color: rgba(110, 231, 168, 0.35);
-      background: var(--dark-surface-2);
+      border-color: rgba(71, 114, 250, 0.32);
+      box-shadow: var(--shadow-md);
     }
     .arch-top {
       display: flex;
@@ -791,77 +827,165 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: rgba(7, 193, 96, 0.14);
-      color: #6ee7a8;
+      background: var(--wechat-soft);
+      color: var(--wechat-ink);
     }
-    .arch-card:nth-child(2) .arch-icon { background: rgba(71, 114, 250, 0.18); color: #90b0ff; }
-    .arch-card:nth-child(3) .arch-icon { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
-    .arch-card:nth-child(4) .arch-icon { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .arch-card:nth-child(2) .arch-icon { background: var(--tick-soft); color: var(--tick-ink); }
+    .arch-card:nth-child(3) .arch-icon { background: var(--amber-soft); color: var(--amber); }
+    .arch-card:nth-child(4) .arch-icon { background: var(--violet-soft); color: var(--violet); }
     .arch-step {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--dark-muted);
+      font-size: 0.72rem;
+      font-weight: 650;
+      color: var(--muted);
     }
     .arch-card h3 {
-      font-size: 1.06rem;
+      font-size: 1.04rem;
       font-weight: 780;
       letter-spacing: -0.02em;
+      color: var(--ink);
     }
     .arch-card p {
-      font-size: 0.87rem;
-      line-height: 1.66;
-      color: var(--dark-muted);
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: var(--ink-2);
       flex: 1;
     }
     .arch-foot {
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--dark-border);
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border);
       font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: #b7cbc0;
-    }
-
-    /* Data Boundary Split */
-    .boundary-section {
-      padding: clamp(4rem, 7vw, 6rem) 0;
-    }
-    .boundary-section .section-head p {
+      font-size: 0.71rem;
+      font-weight: 650;
       color: var(--muted);
     }
+
+    /* CLI Safe Command Explorer */
+    .cli-panel {
+      position: relative;
+      z-index: 1;
+      margin-top: 2rem;
+      border-radius: var(--radius-xl);
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .cli-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .cli-head h3 {
+      font-size: 0.96rem;
+      font-weight: 780;
+      color: var(--ink);
+    }
+    .cli-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .cli-tab {
+      padding: 0.34rem 0.72rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .cli-tab:hover { color: var(--ink); border-color: var(--tick); }
+    .cli-tab[aria-pressed="true"] {
+      background: var(--tick);
+      border-color: var(--tick);
+      color: #ffffff;
+    }
+    .cli-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 1.35rem;
+      padding: 1.35rem;
+      align-items: center;
+    }
+    .cli-code {
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      background: #141b26;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: #e2e8f0;
+      overflow-x: auto;
+    }
+    .cli-code .prompt { color: #5eead4; }
+    .cli-code .comment { color: #94a3b8; }
+    .cli-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .cli-spec {
+      padding: 0.88rem 0.95rem;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .cli-spec span {
+      display: block;
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .cli-spec strong {
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+
+    /* Data Boundary & Evolution */
+    .boundary-section {
+      padding: clamp(4rem, 7vw, 5.8rem) 0;
+    }
+    .boundary-section .section-head p { color: var(--muted); }
     .split-matrix {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.25rem;
     }
     .matrix-card {
-      padding: 1.75rem;
+      padding: 1.7rem;
       border-radius: var(--radius-xl);
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       box-shadow: var(--shadow-md);
     }
-    .matrix-card.local {
-      border-top: 4px solid var(--wechat);
-    }
-    .matrix-card.synced {
-      border-top: 4px solid var(--tick);
-    }
+    .matrix-card.local { border-top: 4px solid var(--wechat); }
+    .matrix-card.synced { border-top: 4px solid var(--tick); }
     .matrix-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.2rem;
     }
     .matrix-head h3 {
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: -0.025em;
     }
     .matrix-pill {
       padding: 0.24rem 0.62rem;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
     }
     .matrix-card.local .matrix-pill { background: var(--wechat-soft); color: var(--wechat-ink); }
@@ -869,32 +993,85 @@
     .matrix-list {
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.82rem;
     }
     .matrix-list li {
       display: flex;
       align-items: flex-start;
-      gap: 0.7rem;
-      font-size: 0.9rem;
+      gap: 0.68rem;
+      font-size: 0.89rem;
       color: var(--ink-2);
     }
-    .matrix-list svg {
-      flex: none;
-      margin-top: 3px;
-    }
+    .matrix-list svg { flex: none; margin-top: 3px; }
     .matrix-card.local .matrix-list svg { color: var(--wechat); }
     .matrix-card.synced .matrix-list svg { color: var(--tick); }
     .matrix-list strong {
       display: block;
       color: var(--ink);
-      font-size: 0.92rem;
-      margin-bottom: 0.1rem;
+      font-size: 0.91rem;
+      margin-bottom: 0.08rem;
     }
 
-    /* Honest Status Banner */
+    /* Ecosystem Evolution: Academic-OS -> WeChat Cloud */
+    .evo-grid {
+      margin-top: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .evo-card {
+      padding: 1.4rem 1.55rem;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .evo-card.highlight {
+      background: linear-gradient(135deg, #ffffff 0%, #f3f7ff 100%);
+      border-color: rgba(71, 114, 250, 0.28);
+    }
+    .evo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .evo-top h3 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .s-tag {
+      padding: 0.22rem 0.56rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .s-tag.live { background: var(--wechat-soft); color: var(--wechat-ink); }
+    .s-tag.next { background: var(--tick-soft); color: var(--tick-ink); }
+    .s-tag.wip { background: var(--amber-soft); color: var(--amber); }
+    .evo-card p {
+      font-size: 0.86rem;
+      line-height: 1.62;
+      color: var(--ink-2);
+    }
+    .evo-links {
+      margin-top: 0.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--tick-ink);
+    }
+    .evo-links a { text-decoration: none; }
+    .evo-links a:hover { text-decoration: underline; }
+
     .status-strip {
       margin-top: 1.25rem;
-      padding: 1.25rem 1.5rem;
+      padding: 1.2rem 1.45rem;
       border-radius: var(--radius-lg);
       background: #fffdf7;
       border: 1px solid rgba(217, 130, 24, 0.28);
@@ -907,8 +1084,8 @@
     .status-strip-main {
       display: flex;
       align-items: flex-start;
-      gap: 0.8rem;
-      max-width: 70ch;
+      gap: 0.75rem;
+      max-width: 72ch;
     }
     .status-strip-icon {
       display: grid;
@@ -921,27 +1098,19 @@
       flex: none;
     }
     .status-strip h3 {
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       font-weight: 780;
-      margin-bottom: 0.18rem;
+      margin-bottom: 0.16rem;
     }
     .status-strip p {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--ink-2);
     }
     .status-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.42rem;
     }
-    .s-tag {
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-    .s-tag.live { background: var(--wechat-soft); color: var(--wechat-ink); }
-    .s-tag.wip { background: var(--amber-soft); color: var(--amber); }
 
     /* Footer */
     .footer {
@@ -963,10 +1132,10 @@
     .footer-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 1.25rem;
+      gap: 1.2rem;
     }
     .footer-links a {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--ink);
       text-decoration: none;
@@ -976,22 +1145,21 @@
       text-decoration: underline;
     }
 
-    /* Responsive */
-    @media (max-width: 1024px) {
-      .hero-head, .section-head { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    @media (max-width: 1060px) {
+      .hero-head, .section-head, .cli-body { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
       .section-head p { justify-self: start; }
       .wb-grid { grid-template-columns: minmax(0, 1fr); }
       .wb-col + .wb-col { border-left: 0; border-top: 1px solid var(--border); }
       .arch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .split-matrix { grid-template-columns: minmax(0, 1fr); }
+      .split-matrix, .evo-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 680px) {
       .container { width: min(100% - 28px, 600px); }
-      .nav-pills { display: none; }
-      .arch-grid { grid-template-columns: minmax(0, 1fr); }
+      .nav-pills, .brand-sub { display: none; }
+      .arch-grid, .cli-specs { grid-template-columns: minmax(0, 1fr); }
       .wb-bar { padding: 0.85rem 1rem; }
       .wb-col { padding: 1rem; }
-      .matrix-card { padding: 1.3rem; }
+      .matrix-card, .evo-card { padding: 1.25rem; }
       .tester-row { flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1014,17 +1182,19 @@
           </svg>
         </span>
         <span>微信任务同步</span>
+        <span class="brand-sub">校序直连链路</span>
       </a>
 
       <nav class="nav-pills" aria-label="页面导航">
-        <a href="#workbench">实时演示</a>
-        <a href="#workflow">四段架构</a>
-        <a href="#boundary">数据边界</a>
+        <a href="#workbench">直连演练台</a>
+        <a href="#workflow">架构与命令流</a>
+        <a href="#boundary">数据边界与演进</a>
       </nav>
 
       <div class="topbar-actions">
         <a class="btn-ghost" href="/projects/">← 项目目录</a>
-        <a class="btn-ghost" href="https://github.com/07xh/wechat-cloud" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn-ghost" href="https://github.com/07xh/Academic-OS" target="_blank" rel="noopener noreferrer">校序源码</a>
+        <a class="btn-ghost" href="https://github.com/07xh/wechat-cloud" target="_blank" rel="noopener noreferrer">WeChat Cloud</a>
       </div>
     </div>
   </header>
@@ -1036,163 +1206,177 @@
           <div>
             <div class="status-pill">
               <span class="pulse-dot" aria-hidden="true"></span>
-              Windows 本地筛选 · 滴答清单 × ChatGPT MCP × Dot
+              电脑零 AI · 校序 collector.py × 滴答 MCP × WeChat Cloud
             </div>
             <h1 id="hero-title">
-              让淹没在群里的通知，<br>
-              自动成为<span class="accent">今天的待办</span>。
+              本机无 AI 静默直连，<br>
+              把群通知归入<span class="accent">「微信读取」四分栏</span>。
             </h1>
           </div>
           <div class="hero-side">
             <p class="hero-lead">
-              在 Windows 本机静默读取你指定的微信白名单群，自动过滤闲聊、查重合并并同步到滴答清单；之后由 ChatGPT MCP 或 Dot 汇总与提醒，聊天库永远留在自己电脑里。
+              源自校序（Academic-OS）真实工程链路：Windows 本机复用 <code>wechat-cli-plus 0.2.4</code> 与保守规则筛选，经 <code>MCP over HTTP</code> 直写滴答清单唯一项目，支持只读 <code>audit</code> 查重、精确到分钟的源时间戳去重与 DPAPI 加密凭据。
             </p>
+            <div class="hero-facts">
+              <span class="fact-chip">Windows DPAPI 加密 PAT</span>
+              <span class="fact-chip">每 15 分钟计划任务</span>
+              <span class="fact-chip">365 天已完成 + 旧库查重</span>
+              <span class="fact-chip">08:00 ChatGPT 晨间简报</span>
+            </div>
             <div class="hero-cta-row">
               <a class="btn-primary" href="#workbench">
-                试跑一条群通知
+                演练 preview / audit / sync
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
-              <a class="btn-secondary" href="#boundary">查看数据边界</a>
+              <a class="btn-secondary" href="#cli-explorer">查看 run.ps1 命令流</a>
             </div>
           </div>
         </div>
 
-        <!-- Live Interactive Workbench -->
-        <section class="workbench" id="workbench" aria-label="微信群通知到滴答清单的交互演示工作台">
+        <!-- Live Interactive Workbench aligned with Academic-OS -->
+        <section class="workbench" id="workbench" aria-label="校序微信直连滴答清单交互演练台">
           <div class="wb-bar">
             <div class="wb-bar-left">
               <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
               <div class="wb-title">
-                本地同步演练台
-                <span class="wb-badge">可点击切换 / 自定义输入</span>
+                校序直连演练台
+                <span class="wb-cmd-pill" id="active-cmd">.\integrations\wechat\run.ps1 sync</span>
               </div>
             </div>
-            <div class="wb-presets" role="group" aria-label="快捷场景切换">
-              <button type="button" class="preset-btn" data-id="dated" aria-pressed="true">含截止时间</button>
-              <button type="button" class="preset-btn" data-id="undated" aria-pressed="false">无明确日期</button>
-              <button type="button" class="preset-btn" data-id="noise" aria-pressed="false">闲聊噪声过滤</button>
-              <button type="button" class="preset-btn" data-id="duplicate" aria-pressed="false">重复通知查重</button>
+            <div class="mode-switch" role="group" aria-label="切换运行模式">
+              <button type="button" class="mode-btn" data-mode="preview" aria-pressed="false">preview 本地预览</button>
+              <button type="button" class="mode-btn" data-mode="audit" aria-pressed="false">audit 只读查重</button>
+              <button type="button" class="mode-btn" data-mode="sync" aria-pressed="true">sync 正式同步</button>
             </div>
           </div>
 
           <div class="wb-grid">
-            <!-- Col 1: WeChat Stream -->
+            <!-- Col 1: WeChat Whitelist Stream -->
             <div class="wb-col wb-col-wechat">
               <div class="col-head">
                 <span class="col-label">
                   <span class="col-icon wechat" aria-hidden="true">
                     <svg viewBox="0 0 20 20" width="14" height="14" fill="none"><path d="M3 4.5h14v9H9l-3.5 2.5v-2.5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
                   </span>
-                  1. 微信白名单群
+                  1. 微信白名单群（本机游标读取）
                 </span>
-                <span class="col-meta">点击消息模拟触发</span>
+                <span class="col-meta">24h 重叠防漏读</span>
               </div>
 
               <div class="chat-list" id="chat-list">
-                <button type="button" class="chat-card is-active" data-id="dated">
+                <button type="button" class="chat-card is-active" data-id="study">
                   <div class="chat-meta">
-                    <span class="chat-group">课程通知群 · 班委</span>
-                    <span class="chat-tag task">带截止时间</span>
+                    <span class="chat-group">课程通知群 · 班委（低优先级 P1）</span>
+                    <span class="chat-tag study">→ 作业学习</span>
                   </div>
-                  <p class="chat-text">周五晚上 8 点前上传《数字逻辑》实验三记录，命名格式：学号-姓名。</p>
+                  <p class="chat-text">周五 20:00 前上传《数字逻辑》实验三记录，命名格式：学号-姓名。</p>
                 </button>
 
-                <button type="button" class="chat-card" data-id="undated">
+                <button type="button" class="chat-card" data-id="exam">
+                  <div class="chat-meta">
+                    <span class="chat-group">高等数学群 · 任课老师（中优先级 P3）</span>
+                    <span class="chat-tag exam">→ 考试安排</span>
+                  </div>
+                  <p class="chat-text">下周三 14:30 在教三 204 进行期中随堂测验，请提前 10 分钟带校园卡到场。</p>
+                </button>
+
+                <button type="button" class="chat-card" data-id="confirm">
                   <div class="chat-meta">
                     <span class="chat-group">理论课群 · 课代表</span>
-                    <span class="chat-tag undated">无明确日期</span>
+                    <span class="chat-tag confirm">→ 待确认</span>
                   </div>
-                  <p class="chat-text">下次上课把纸质版理论作业带来，具体收卷时间老师课上另行通知。</p>
-                </button>
-
-                <button type="button" class="chat-card" data-id="noise">
-                  <div class="chat-meta">
-                    <span class="chat-group">课程通知群 · 同学 A</span>
-                    <span class="chat-tag noise">闲聊噪声</span>
-                  </div>
-                  <p class="chat-text">哈哈哈今天二楼食堂的椒麻鸡排队排到楼梯口了，大家错峰去吃！</p>
+                  <p class="chat-text">下次上课把纸质版理论作业带来，具体收卷日期等老师课上另行通知。</p>
                 </button>
 
                 <button type="button" class="chat-card" data-id="duplicate">
                   <div class="chat-meta">
-                    <span class="chat-group">课程通知群 · 学习委员</span>
-                    <span class="chat-tag dup">重复提醒</span>
+                    <span class="chat-group">课程通知群 · 14:08 历史重复</span>
+                    <span class="chat-tag dup">源时间戳查重</span>
                   </div>
-                  <p class="chat-text">再提醒一下，周五晚 8 点前别忘了上传实验三记录哦！</p>
+                  <p class="chat-text">再提醒一次：周五晚 8 点前别忘了上传实验三记录，逾期系统关闭！</p>
                 </button>
               </div>
 
               <form class="custom-tester" id="custom-form">
-                <label for="custom-msg">或者自己输入一条群消息试跑：</label>
+                <label for="custom-msg">输入任意群通知，体验本机规则分栏与日期提取：</label>
                 <div class="tester-row">
-                  <input id="custom-msg" type="text" placeholder="例：明天 18:00 前提交社会实践报名表" maxlength="120" autocomplete="off">
-                  <button type="submit">筛选同步</button>
+                  <input id="custom-msg" type="text" placeholder="例：明天 18:00 前提交志愿活动报名表" maxlength="120" autocomplete="off">
+                  <button type="submit">执行规则</button>
                 </div>
               </form>
             </div>
 
-            <!-- Col 2: Local Filter Engine -->
+            <!-- Col 2: collector.py + ticktick_mcp.py Engine -->
             <div class="wb-col wb-col-engine">
               <div class="col-head">
                 <span class="col-label">
                   <span class="col-icon engine" aria-hidden="true">
                     <svg viewBox="0 0 20 20" width="14" height="14" fill="none"><path d="M3 5h14l-5.5 6v4.5l-3 1.5V11L3 5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
                   </span>
-                  2. Windows 本机筛选引擎
+                  2. collector.py &amp; ticktick_mcp.py
                 </span>
-                <span class="col-meta">本地决策追踪</span>
+                <span class="col-meta">零本地 AI · 纯规则</span>
               </div>
 
-              <div class="pipeline-steps" id="pipeline-steps">
+              <div class="pipeline-steps">
                 <div class="pipe-step">
                   <div class="pipe-step-head">
-                    <span class="pipe-name"><span class="pipe-num">01</span> 白名单群校验</span>
-                    <span class="pipe-status ok" id="st-1">PASS</span>
+                    <span class="pipe-name"><span class="pipe-num">01</span> 群白名单 + 角色优先级</span>
+                    <span class="pipe-status ok" id="st-1">MATCHED</span>
                   </div>
-                  <p class="pipe-detail" id="dt-1">来源「课程通知群」在已选监控列表内，允许本地读取。</p>
+                  <p class="pipe-detail" id="dt-1"></p>
                 </div>
 
                 <div class="pipe-step">
                   <div class="pipe-step-head">
-                    <span class="pipe-name"><span class="pipe-num">02</span> 待办意图与日期核实</span>
-                    <span class="pipe-status ok" id="st-2">EXTRACTED</span>
+                    <span class="pipe-name"><span class="pipe-num">02</span> 分栏归类与日期核实</span>
+                    <span class="pipe-status ok" id="st-2">CLASSIFIED</span>
                   </div>
-                  <p class="pipe-detail" id="dt-2">识别动作「上传实验三记录」，核实明确截止时间：周五 20:00。</p>
+                  <p class="pipe-detail" id="dt-2"></p>
                 </div>
 
                 <div class="pipe-step">
                   <div class="pipe-step-head">
-                    <span class="pipe-name"><span class="pipe-num">03</span> 滴答清单查重比对</span>
+                    <span class="pipe-name"><span class="pipe-num">03</span> 跨项目幂等查重</span>
                     <span class="pipe-status ok" id="st-3">UNIQUE</span>
                   </div>
-                  <p class="pipe-detail" id="dt-3">未发现同类未完成待办，准备写入精炼任务字段。</p>
+                  <p class="pipe-detail" id="dt-3"></p>
                 </div>
               </div>
 
               <div class="engine-verdict" aria-live="polite">
-                <span class="verdict-tag" id="verdict-tag">ACTION: SYNC_TO_TICKTICK</span>
-                <div id="verdict-log">→ 仅发送标题、摘要与截止时间，原聊天库留在 Windows 本机。</div>
+                <span class="verdict-tag" id="verdict-tag">ACTION: CREATE_TASK</span>
+                <div id="verdict-log"></div>
+                <div class="cursor-note" id="cursor-note"></div>
               </div>
             </div>
 
-            <!-- Col 3: TickTick + AI Brief -->
+            <!-- Col 3: TickTick 「微信读取」 4-Column Project -->
             <div class="wb-col wb-col-tick">
               <div class="col-head">
                 <span class="col-label">
                   <span class="col-icon tick" aria-hidden="true">
                     <svg viewBox="0 0 20 20" width="14" height="14" fill="none"><path d="m4.5 10.2 3.4 3.4 7.6-7.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </span>
-                  3. 滴答清单 &amp; AI 汇总
+                  3. 滴答清单 · 唯一项目「微信读取」
                 </span>
-                <span class="col-meta" id="tick-count">2 项待办</span>
+                <span class="col-meta" id="tick-count">3 项未完成</span>
+              </div>
+
+              <div class="board-tabs" role="group" aria-label="按分栏筛选滴答任务">
+                <button type="button" class="board-tab" data-col="all" aria-pressed="true">全部</button>
+                <button type="button" class="board-tab" data-col="作业学习" aria-pressed="false">作业学习</button>
+                <button type="button" class="board-tab" data-col="考试安排" aria-pressed="false">考试安排</button>
+                <button type="button" class="board-tab" data-col="活动通知" aria-pressed="false">活动通知</button>
+                <button type="button" class="board-tab" data-col="待确认" aria-pressed="false">待确认</button>
               </div>
 
               <div class="tick-list" id="tick-list"></div>
 
               <div class="ai-brief">
                 <div class="ai-brief-head">
-                  <span>✦ ChatGPT MCP / Dot 实时汇总</span>
-                  <span>仅读滴答清单</span>
+                  <span>✦ ChatGPT 08:00 晨间简报 / Dot 提醒</span>
+                  <span>只读微信来源标签</span>
                 </div>
                 <p class="ai-brief-text" id="ai-brief-text" aria-live="polite"></p>
               </div>
@@ -1200,23 +1384,23 @@
           </div>
 
           <div class="wb-foot">
-            <span>纯前端交互演示，不连接真实微信数据库或滴答账号。</span>
-            <span>点击滴答任务左侧圆圈可体验勾选完成状态</span>
+            <span>前端模拟演示，严格对齐校序 <code>collector.py</code> 与 <code>ticktick_mcp.py</code> 真实规则，不连接真实账号。</span>
+            <span>点击任务左侧圆圈可体验勾选完成</span>
           </div>
         </section>
       </section>
     </div>
 
-    <!-- Dark Section: 4-Stage Decoupled Architecture -->
+    <!-- Dark Band: Real Architecture & Safe CLI Workflow -->
     <section class="workflow-band" id="workflow" aria-labelledby="workflow-title">
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="kicker">ARCHITECTURE · 职责解耦</p>
-            <h2 id="workflow-title">四个环节各司其职，<br>不把聊天库暴露给云端。</h2>
+            <p class="kicker">XIAOXU × WECHAT CLOUD · 真实工程架构</p>
+            <h2 id="workflow-title">Windows 电脑不装 AI，<br>每一步都可审计、可回溯。</h2>
           </div>
           <p>
-            微信只负责产生通知，Windows 在本机把关过滤，滴答清单做统一任务枢纽。ChatGPT 与 Dot 只从滴答读取结构化待办，全程不需要接触原始聊天记录。
+            复用校序现有 <code>collector.py</code> 与上游 <code>wechat-cli-plus 0.2.4</code>，不引入第二套微信读取器；任务直达滴答清单唯一项目「微信读取」，网站只管策略与只读看板，绝不建立第二份任务库。
           </p>
         </div>
 
@@ -1226,11 +1410,11 @@
               <span class="arch-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
               </span>
-              <span class="arch-step">01 / LOCAL</span>
+              <span class="arch-step">01 / COLLECTOR.PY</span>
             </div>
-            <h3>Windows 本地筛选</h3>
-            <p>按白名单定时检查指定微信群，在本机过滤闲聊噪声，提取作业、活动、报名等需要跟进的通知。</p>
-            <div class="arch-foot">数据驻留：仅本机硬盘</div>
+            <h3>本机读取与保守筛选</h3>
+            <p>调用隔离 Python 3.12 虚拟环境与 <code>wechat-cli-plus 0.2.4</code>，执行增量游标 + 24h 重叠读取、短日期解析、角色优先级映射与链接安全过滤。</p>
+            <div class="arch-foot">定时：schedule.ps1 每 15 分钟</div>
           </article>
 
           <article class="arch-card">
@@ -1238,11 +1422,11 @@
               <span class="arch-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="m8 12.2 2.7 2.8 5.5-5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-              <span class="arch-step">02 / HUB</span>
+              <span class="arch-step">02 / TICKTICK MCP</span>
             </div>
-            <h3>滴答清单统一管理</h3>
-            <p>作为唯一的任务入口。通过已授权连接自动查重、创建待办、保留明确截止日期，并维护完成状态。</p>
-            <div class="arch-foot">输入内容：标题 + 摘要 + 截止</div>
+            <h3>唯一项目「微信读取」</h3>
+            <p>经 <code>https://mcp.dida365.com</code> 直写四分栏，绝不自动新建项目。同步前同时检索 365 天已完成与关闭归档的「微信待确认」旧项目查重。</p>
+            <div class="arch-foot">凭据：Windows DPAPI 本机加密</div>
           </article>
 
           <article class="arch-card">
@@ -1250,37 +1434,55 @@
               <span class="arch-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="m12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
               </span>
-              <span class="arch-step">03 / AGENT</span>
+              <span class="arch-step">03 / CHATGPT + DOT</span>
             </div>
-            <h3>ChatGPT + MCP</h3>
-            <p>通过已授权的滴答 MCP 读取当前待办列表，随时按截止时间归类、排优先级，帮你决定今天先做什么。</p>
-            <div class="arch-foot">读取范围：仅结构化待办</div>
+            <h3>08:00 晨间智能整理</h3>
+            <p>ChatGPT 每天 08:00 独立读取滴答清单，按 <code>微信来源</code> 标签核对改期、取消与冲突并生成简报；Dot 按节奏主动提醒，全程不碰微信库。</p>
+            <div class="arch-foot">隔离：AI 与微信数据库零直连</div>
           </article>
 
           <article class="arch-card">
             <div class="arch-top">
               <span class="arch-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4m0-11.4L6.3 17.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M5 12h14M12 5v14M6.5 6.5l11 11m0-11-11 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
               </span>
-              <span class="arch-step">04 / BRIEF</span>
+              <span class="arch-step">04 / CONTROL PLANE</span>
             </div>
-            <h3>Dot 定时简报</h3>
-            <p>按照设定节奏整理每日简报与关键提醒，把最容易漏掉的截止事项主动推到眼前。</p>
-            <div class="arch-foot">触达方式：按节奏主动提醒</div>
+            <h3>旁路控制面与只读看板</h3>
+            <p>管理已绑定设备、白名单群、运行时段（默认 07:00–23:00）与暂停/恢复；云端仅收群标签与运行状态码，不收正文也不提供写任务按钮。</p>
+            <div class="arch-foot">演进：校序旁路 → WeChat Cloud</div>
           </article>
+        </div>
+
+        <!-- Interactive run.ps1 CLI Explorer -->
+        <div class="cli-panel" id="cli-explorer">
+          <div class="cli-head">
+            <h3>run.ps1 四步安全验收工作流（先查重、再写入、失败不推游标）</h3>
+            <div class="cli-tabs" role="group" aria-label="选择 run.ps1 命令">
+              <button type="button" class="cli-tab" data-cli="verify" aria-pressed="false">1. verify</button>
+              <button type="button" class="cli-tab" data-cli="preview" aria-pressed="false">2. preview</button>
+              <button type="button" class="cli-tab" data-cli="audit" aria-pressed="true">3. audit（推荐）</button>
+              <button type="button" class="cli-tab" data-cli="sync" aria-pressed="false">4. sync</button>
+              <button type="button" class="cli-tab" data-cli="schedule" aria-pressed="false">5. schedule</button>
+            </div>
+          </div>
+          <div class="cli-body">
+            <pre class="cli-code" id="cli-code"></pre>
+            <div class="cli-specs" id="cli-specs"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Data Boundary & Honest Status -->
+    <!-- Data Boundary & Ecosystem Evolution -->
     <section class="container boundary-section" id="boundary" aria-labelledby="boundary-title">
       <div class="section-head">
         <div>
-          <p class="kicker light">DATA BOUNDARY · 隐私与边界</p>
-          <h2 id="boundary-title">同步的是待办，<br>不是整段聊天记录。</h2>
+          <p class="kicker light">DATA BOUNDARY &amp; EVOLUTION · 数据边界与演进</p>
+          <h2 id="boundary-title">明确什么绝不做，<br>比宣称能做什么更重要。</h2>
         </div>
         <p>
-          把「本地读取」和「云端管理」清晰拆开。任务只进入你授权的滴答清单连接；哪些能力已经稳定运行、哪些仍在验收，都如实标明。
+          任务正文永不进入校序或 WeChat Cloud 的 Cloudflare D1；内部消息 ID 与任务键不污染滴答正文；一切以幂等、可审计与用户可控为前提。
         </p>
       </div>
 
@@ -1288,44 +1490,73 @@
         <div class="matrix-card local">
           <div class="matrix-head">
             <h3>永远留在 Windows 本机</h3>
-            <span class="matrix-pill">绝不整库上传</span>
+            <span class="matrix-pill">零聊天正文上云</span>
           </div>
           <ul class="matrix-list">
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>完整微信聊天数据库</strong>仅在本地按需读取与筛选，不会打包同步至云端。</div>
+              <div><strong>完整微信数据库与聊天正文</strong>仅在本机读取解密与筛选，不上传 Cloudflare Workers / D1。</div>
             </li>
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>未选中的私聊与群聊</strong>只扫描明确加入白名单的群，其余对话一律不触碰。</div>
+              <div><strong>DPAPI 加密凭据与同步游标</strong>滴答 MCP PAT 经当前 Windows 用户 DPAPI 加密存于 <code>~/.wechat-cli/xiaoxu-bridge.json</code>。</div>
             </li>
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>日常闲聊与噪声消息</strong>在本地规则阶段直接丢弃，不进入任务系统。</div>
+              <div><strong>绝不自动发消息或模拟操作</strong>不实现微信回复、群发或 UI 模拟，也不在电脑端安装 AI Agent / Skills。</div>
             </li>
           </ul>
         </div>
 
         <div class="matrix-card synced">
           <div class="matrix-head">
-            <h3>最小化同步至滴答清单</h3>
-            <span class="matrix-pill">仅结构化待办</span>
+            <h3>最小化同步与幂等保护</h3>
+            <span class="matrix-pill">唯一真相源：滴答</span>
           </div>
           <ul class="matrix-list">
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>精炼标题与必要摘要</strong>只保留完成事项所需的核心信息与来源群标识。</div>
+              <div><strong>干净的滴答任务正文</strong>保留来源群、发言人、北京时间、脱敏摘要与安全链接，不写入内部消息 ID 或群键。</div>
             </li>
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>已核实的截止时间</strong>写明日期才写入提醒；未说明日期时绝不擅自编造时间。</div>
+              <div><strong>全量跨项目去重 + 事务游标</strong>核对来源群、发言人、分钟级时间戳与旧归档项目；中途失败绝不推进本地游标。</div>
             </li>
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>云端权限独立隔离</strong>云端仅负责设备策略与运行状态管理，不保存完整聊天内容。</div>
+              <div><strong>只读看板与独立配对</strong>网站只读展示滴答任务，不改写任务；新云端控制面采用 10 分钟一次性配对码（SHA-256 摘要存储）。</div>
             </li>
           </ul>
         </div>
+      </div>
+
+      <!-- Academic-OS -> WeChat Cloud Evolution -->
+      <div class="evo-grid">
+        <article class="evo-card">
+          <div class="evo-top">
+            <h3>当前生产基线 · 校序（Academic-OS）</h3>
+            <span class="s-tag live">已投入日常使用</span>
+          </div>
+          <p>
+            由校序仓库 <code>integrations/wechat/</code> 提供完整 Windows 读取器、<code>ticktick_mcp.py</code> 直连、只读 <code>audit</code> 查重、四分栏归类与旧项目历史去重；校序网站提供设备/白名单策略旁路控制与只读滴答看板。
+          </p>
+          <div class="evo-links">
+            <a href="https://github.com/07xh/Academic-OS" target="_blank" rel="noopener noreferrer">查看 Academic-OS 源码 →</a>
+          </div>
+        </article>
+
+        <article class="evo-card highlight">
+          <div class="evo-top">
+            <h3>独立云端控制面 · WeChat Cloud</h3>
+            <span class="s-tag next">Worker v0.3.0 · D1 0003</span>
+          </div>
+          <p>
+            正在将控制面从校序彻底解耦为独立 Cloudflare Workers + D1 服务：不依赖校序账号或会话，支持一次性设备配对码、独立可撤销设备令牌、HMAC 群标识与状态码审计（P4 阶段完成本地读取器迁移）。
+          </p>
+          <div class="evo-links">
+            <a href="https://github.com/07xh/wechat-cloud" target="_blank" rel="noopener noreferrer">查看 wechat-cloud 源码 →</a>
+          </div>
+        </article>
       </div>
 
       <div class="status-strip">
@@ -1334,13 +1565,13 @@
             <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M10 3.2 17.2 16H2.8L10 3.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v3.5m0 2.5v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           </span>
           <div>
-            <h3>当前能力边界说明</h3>
-            <p>核心链路（本地筛选、滴答去重同步、ChatGPT MCP 查询与 Dot 简报）已投入日常使用；<strong>微信附件自动下载与云端上传</strong>目前仍在验收中，尚未作为已上线能力承诺。</p>
+            <h3>透明的能力状态</h3>
+            <p>本机规则筛选、滴答「微信读取」四分栏直写、只读 <code>audit</code> 查重与 ChatGPT 08:00 简报均已跑通；<strong>微信附件自动下载与云端上传</strong>以及 <strong>WeChat Cloud P4 读取器迁移</strong>仍在验收中，不提前夸大承诺。</p>
           </div>
         </div>
         <div class="status-tags">
-          <span class="s-tag live">本地筛选 · 已上线</span>
-          <span class="s-tag live">滴答 MCP · 已上线</span>
+          <span class="s-tag live">直连四分栏 · 已上线</span>
+          <span class="s-tag live">只读 audit · 已上线</span>
           <span class="s-tag wip">附件自动同步 · 验收中</span>
         </div>
       </div>
@@ -1349,9 +1580,10 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p class="footer-copy">微信任务同步 · 让群通知成为可跟进的待办</p>
+      <p class="footer-copy">微信任务同步 · 校序本地直连滴答清单 × WeChat Cloud 独立控制面</p>
       <nav class="footer-links" aria-label="项目资源">
-        <a href="https://github.com/07xh/wechat-cloud" target="_blank" rel="noopener noreferrer">微信云端源码</a>
+        <a href="https://github.com/07xh/Academic-OS" target="_blank" rel="noopener noreferrer">校序 Academic-OS</a>
+        <a href="https://github.com/07xh/wechat-cloud" target="_blank" rel="noopener noreferrer">WeChat Cloud</a>
         <a href="https://github.com/07xh/space" target="_blank" rel="noopener noreferrer">项目主页源码</a>
         <a href="/projects/">返回项目目录</a>
       </nav>
@@ -1359,37 +1591,65 @@
   </footer>
 
   <script>
-    const presets = {
-      dated: {
-        s1: ["PASS", "ok", "来源「课程通知群」在已选监控列表内，允许本地读取。"],
-        s2: ["EXTRACTED", "ok", "识别动作「上传《数字逻辑》实验三记录」，核实截止时间：周五 20:00。"],
-        s3: ["UNIQUE", "ok", "滴答清单中无重复项，准备创建新待办。"],
-        tag: "ACTION: SYNC_TO_TICKTICK",
-        log: "→ 已同步至滴答清单：上传《数字逻辑》实验三记录（周五 20:00 截止）。",
+    const scenarios = {
+      study: {
+        s1: ["P1 · 低优", "ok", "命中白名单「课程通知群」，发言人「班委」映射 TickTick 优先级 P1。"],
+        s2: ["作业学习", "ok", "规则识别「上传实验三记录」，核实明确时间：周五 20:00。"],
+        s3: {
+          preview: ["SKIPPED", "info", "preview 仅做本机规则预览，不访问滴答远端查重。"],
+          audit: ["READONLY", "info", "已连接滴答 MCP 只读检索 365 天记录与旧项目，未发现重复。"],
+          sync: ["UNIQUE", "ok", "跨项目查重通过，确认唯一项目「微信读取」与四分栏存在。"]
+        },
+        action: {
+          preview: ["PREVIEW: CANDIDATE_READY", "→ 候选落点：微信读取 / 作业学习（待远端 audit 核验）。", "游标状态：未推进（纯本机预览）"],
+          audit: ["AUDIT: WOULD_CREATE", "→ 只读确认：若执行 sync 将写入「微信读取 / 作业学习」。", "游标状态：未推进（零远端写入）"],
+          sync: ["SYNC: CREATED_IN_COLUMN", "→ 已写入「微信读取 / 作业学习」，附带「微信来源」标签。", "游标状态：本轮全部确认后安全推进"]
+        },
         highlightId: "t-lab"
       },
-      undated: {
-        s1: ["PASS", "ok", "来源「理论课群」在已选监控列表内，允许本地读取。"],
-        s2: ["NO_DUE", "warn", "识别动作「带纸质版理论作业」，原文未写明具体日期，不自动补填时间。"],
-        s3: ["UNIQUE", "ok", "滴答清单中无重复项，按无截止日期待办写入。"],
-        tag: "ACTION: SYNC_WITHOUT_DUE",
-        log: "→ 已同步至滴答清单：带上纸质版理论作业（未设置截止日期）。",
+      exam: {
+        s1: ["P3 · 中优", "warn", "命中白名单「高等数学群」，人工映射「任课老师」→ 中优先级 P3。"],
+        s2: ["考试安排", "ok", "识别关键词「期中随堂测验」，核实时间：下周三 14:30。"],
+        s3: {
+          preview: ["SKIPPED", "info", "preview 不请求远端，仅输出本机候选分栏与日期解析结果。"],
+          audit: ["READONLY", "info", "共用 _find_existing_task 只读比对，确认远端尚无此测验待办。"],
+          sync: ["UNIQUE", "ok", "查重通过，准备写入「考试安排」分栏并设中优先级 P3。"]
+        },
+        action: {
+          preview: ["PREVIEW: CANDIDATE_READY", "→ 候选落点：微信读取 / 考试安排（P3 · 下周三 14:30）。", "游标状态：未推进（纯本机预览）"],
+          audit: ["AUDIT: WOULD_CREATE", "→ 只读确认：远端无冲突记录，可安全同步。", "游标状态：未推进（零远端写入）"],
+          sync: ["SYNC: CREATED_IN_COLUMN", "→ 已写入「微信读取 / 考试安排」，保留来源群与北京时间。", "游标状态：已推进本地群聊游标"]
+        },
+        highlightId: "t-exam"
+      },
+      confirm: {
+        s1: ["P0 · 默认", "ok", "命中白名单「理论课群」，发言人「课代表」按规则保留。"],
+        s2: ["待确认", "warn", "识别「带纸质版理论作业」，但原文未写明具体日期，不擅自推断。"],
+        s3: {
+          preview: ["SKIPPED", "info", "preview 标记为候选待确认项，不访问滴答清单。"],
+          audit: ["READONLY", "info", "只读检查确认无重复，建议落入「待确认」分栏由人工/晨报核实。"],
+          sync: ["UNIQUE", "ok", "查重通过，按无截止时间写入「待确认」分栏。"]
+        },
+        action: {
+          preview: ["PREVIEW: NEEDS_CONFIRM", "→ 候选落点：微信读取 / 待确认（不自动补填截止日期）。", "游标状态：未推进（纯本机预览）"],
+          audit: ["AUDIT: WOULD_CREATE", "→ 只读确认：将写入「待确认」分栏等待 08:00 晨报核对。", "游标状态：未推进（零远端写入）"],
+          sync: ["SYNC: CREATED_IN_CONFIRM", "→ 已写入「微信读取 / 待确认」（未设置截止时间）。", "游标状态：已推进本地群聊游标"]
+        },
         highlightId: "t-theory"
       },
-      noise: {
-        s1: ["PASS", "ok", "来源「课程通知群」在已选监控列表内。"],
-        s2: ["NOISE", "skip", "识别为日常闲聊（食堂排队），无明确待办或行动要求。"],
-        s3: ["SKIPPED", "skip", "本机直接丢弃，不向滴答清单发送任何请求。"],
-        tag: "ACTION: IGNORED_LOCALLY",
-        log: "→ 闲聊噪声已在本机拦截，滴答清单保持干净。",
-        highlightId: null
-      },
       duplicate: {
-        s1: ["PASS", "ok", "来源「课程通知群」在已选监控列表内。"],
-        s2: ["EXTRACTED", "ok", "识别动作「上传实验三记录」，截止时间：周五 20:00。"],
-        s3: ["DUPLICATE", "warn", "命中已有待办「上传《数字逻辑》实验三记录」，自动合并去重。"],
-        tag: "ACTION: DEDUP_MERGED",
-        log: "→ 避免重复建单：已关联到现有滴答任务，仅更新提醒计数。",
+        s1: ["P1 · 低优", "ok", "命中白名单「课程通知群」，提取发送时间与发言人元信息。"],
+        s2: ["作业学习", "ok", "识别动作「上传实验三记录」，截止周期与既有任务一致。"],
+        s3: {
+          preview: ["SKIPPED", "info", "preview 不连远端，需运行 audit 才能识别跨项目历史重复！"],
+          audit: ["DUPLICATE", "warn", "命中「微信读取」已有任务与旧归档「微信待确认」历史副本（按源时间戳匹配）。"],
+          sync: ["DEDUPED", "warn", "唯一匹配已存在任务，自动跳过重复创建，绝不生成双份待办。"]
+        },
+        action: {
+          preview: ["PREVIEW: REMOTE_UNCHECKED", "→ 提示：preview 不做远端查重，请先执行 run.ps1 audit。", "游标状态：未推进"],
+          audit: ["AUDIT: SKIP_DUPLICATE", "→ 只读命中历史记录，列出副本但不修改/不删除旧归档。", "游标状态：未推进"],
+          sync: ["SYNC: SKIPPED_IDEMPOTENT", "→ 幂等跳过重复创建，保留既有「上传《数字逻辑》实验三记录」。", "游标状态：确认已存在，安全推进游标"]
+        },
         highlightId: "t-lab"
       }
     };
@@ -1398,23 +1658,91 @@
       {
         id: "t-lab",
         title: "上传《数字逻辑》实验三记录",
+        column: "作业学习",
         due: "周五 20:00 截止",
         hasDue: true,
-        source: "课程通知群",
+        prio: "low",
+        prioLabel: "P1 低",
+        source: "课程通知群 · 14:08",
+        done: false
+      },
+      {
+        id: "t-exam",
+        title: "《高等数学》期中随堂测验（教三 204）",
+        column: "考试安排",
+        due: "下周三 14:30",
+        hasDue: true,
+        prio: "med",
+        prioLabel: "P3 中",
+        source: "高等数学群 · 09:15",
         done: false
       },
       {
         id: "t-theory",
         title: "带上纸质版理论作业",
+        column: "待确认",
         due: "未设置截止日期",
         hasDue: false,
-        source: "理论课群",
+        prio: "none",
+        prioLabel: "待核实日期",
+        source: "理论课群 · 11:40",
         done: false
       }
     ];
 
+    const cliDetails = {
+      verify: {
+        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\run.ps1 verify\n<span class="comment"># 仅校验滴答 MCP 连接与工具列表（list_projects / filter_tasks 等）</span>\n[OK] MCP endpoint: https://mcp.dida365.com\n[OK] Canonical project verified: 微信读取 (4 columns ready)`,
+        specs: [
+          ["微信读取", "不读取"],
+          ["滴答写入", "零写入"],
+          ["游标推进", "不推进"]
+        ]
+      },
+      preview: {
+        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\run.ps1 preview\n<span class="comment"># 仅本机读取白名单群并运行规则筛选，不访问滴答远端</span>\n[LOCAL] Scanned 3 whitelisted groups (24h overlap)\n[CANDIDATE] 作业学习 | 上传《数字逻辑》实验三记录 (待远端查重)`,
+        specs: [
+          ["微信读取", "本机只读"],
+          ["滴答访问", "不连接远端"],
+          ["游标推进", "不推进"]
+        ]
+      },
+      audit: {
+        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\run.ps1 audit\n<span class="comment"># 与 sync 共用 _find_existing_task 远端只读查重，零副作用</span>\n[AUDIT] Checked 微信读取 (active + 365d completed) + legacy 微信待确认\n[RESULT] 1 new candidate · 1 exact timestamp duplicate · 0 conflicts`,
+        specs: [
+          ["远端查重", "完整执行"],
+          ["滴答写入", "绝对零写入"],
+          ["游标推进", "不推进"]
+        ]
+      },
+      sync: {
+        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\run.ps1 sync\n<span class="comment"># 经 audit 验收后正式写入「微信读取」对应分栏</span>\n[SYNC] Created 1 task in 微信读取/作业学习 · Skipped 1 duplicate\n[CHECKPOINT] All candidates confirmed → local cursor advanced`,
+        specs: [
+          ["写入目标", "仅「微信读取」"],
+          ["失败保护", "中途失败不推游标"],
+          ["项目创建", "禁止自动新建"]
+        ]
+      },
+      schedule: {
+        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\schedule.ps1 install\n<span class="comment"># 注册 Windows 计划任务，默认北京时间 07:00–23:00 每 15 分钟巡检</span>\n[SCHED] Task registered: every 15 min (follows remote control policy)\n[NOTE] PC sleep/shutdown pauses local polling automatically`,
+        specs: [
+          ["巡检频率", "每 15 分钟"],
+          ["默认时段", "07:00–23:00"],
+          ["策略拉取", "本机主动轮询"]
+        ]
+      }
+    };
+
+    let currentMode = "sync";
+    let currentScenario = "study";
+    let activeColumn = "all";
     let activeHighlight = "t-lab";
 
+    const activeCmd = document.getElementById("active-cmd");
+    const modeButtons = [...document.querySelectorAll(".mode-btn")];
+    const chatCards = [...document.querySelectorAll(".chat-card")];
+    const boardTabs = [...document.querySelectorAll(".board-tab")];
+    const cliTabs = [...document.querySelectorAll(".cli-tab")];
     const st1 = document.getElementById("st-1");
     const st2 = document.getElementById("st-2");
     const st3 = document.getElementById("st-3");
@@ -1423,11 +1751,12 @@
     const dt3 = document.getElementById("dt-3");
     const verdictTag = document.getElementById("verdict-tag");
     const verdictLog = document.getElementById("verdict-log");
+    const cursorNote = document.getElementById("cursor-note");
     const tickList = document.getElementById("tick-list");
     const tickCount = document.getElementById("tick-count");
     const aiBriefText = document.getElementById("ai-brief-text");
-    const presetButtons = [...document.querySelectorAll(".preset-btn")];
-    const chatCards = [...document.querySelectorAll(".chat-card")];
+    const cliCode = document.getElementById("cli-code");
+    const cliSpecs = document.getElementById("cli-specs");
     const customForm = document.getElementById("custom-form");
     const customInput = document.getElementById("custom-msg");
 
@@ -1437,61 +1766,95 @@
       dtEl.textContent = desc;
     }
 
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
     function renderTasks() {
       const openTasks = tasks.filter((t) => !t.done);
       tickCount.textContent = openTasks.length + " 项未完成";
 
-      tickList.innerHTML = tasks.map((t) => `
-        <div class="tick-item ${t.id === activeHighlight ? "is-highlight" : ""} ${t.done ? "is-done" : ""}" data-task-id="${t.id}">
-          <button type="button" class="tick-check" aria-label="切换任务完成状态：${t.title}" aria-pressed="${t.done}">
-            <svg viewBox="0 0 16 16" width="11" height="11" fill="none"><path d="m3.5 8 3 3 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <div class="tick-content">
-            <div class="tick-title">${t.title}</div>
-            <div class="tick-sub">
-              <span class="due-chip ${t.hasDue ? "" : "none"}">${t.due}</span>
-              <span class="src-chip">${t.source}</span>
+      const visible = activeColumn === "all" ? tasks : tasks.filter((t) => t.column === activeColumn);
+      if (!visible.length) {
+        tickList.innerHTML = `<div class="tick-item"><div class="tick-content"><div class="tick-title" style="color:var(--muted);font-weight:600">「${activeColumn}」分栏当前暂无演示任务</div></div></div>`;
+      } else {
+        tickList.innerHTML = visible.map((t) => {
+          const prioClass = t.prio === "high" ? "prio-high" : t.prio === "med" ? "prio-med" : t.prio === "low" ? "prio-low" : "none";
+          const checkClass = t.prio === "high" ? "p5" : t.prio === "med" ? "p3" : "";
+          return `
+            <div class="tick-item ${t.id === activeHighlight ? "is-highlight" : ""} ${t.done ? "is-done" : ""}" data-task-id="${t.id}">
+              <button type="button" class="tick-check ${checkClass}" aria-label="切换任务完成状态：${t.title}" aria-pressed="${t.done}">
+                <svg viewBox="0 0 16 16" width="11" height="11" fill="none"><path d="m3.5 8 3 3 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="tick-content">
+                <div class="tick-title">${t.title}</div>
+                <div class="tick-sub">
+                  <span class="chip col">${t.column}</span>
+                  <span class="chip ${t.hasDue ? "due" : "none"}">${t.due}</span>
+                  <span class="chip ${prioClass}">${t.prioLabel}</span>
+                  <span class="chip tag">#微信来源</span>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      `).join("");
+          `;
+        }).join("");
+      }
 
       if (openTasks.length === 0) {
-        aiBriefText.textContent = "当前滴答清单里的群通知待办已全部完成，今天没有积压项。";
+        aiBriefText.textContent = "08:00 晨报：滴答清单「微信读取」中已无未完成待办，今天安排清爽。";
       } else {
-        const dated = openTasks.filter((t) => t.hasDue);
-        const undated = openTasks.filter((t) => !t.hasDue);
-        const parts = [];
-        if (dated.length) {
-          parts.push(`优先处理 ${dated.length} 项带截止时间任务：「${dated[0].title}」（${dated[0].due}）`);
-        }
-        if (undated.length) {
-          parts.push(`另有 ${undated.length} 项未标明日期任务（如「${undated[0].title}」），建议课前顺手确认时间`);
-        }
-        aiBriefText.textContent = `当前共有 ${openTasks.length} 项未完成待办。${parts.join("；")}。`;
+        const confirmCount = openTasks.filter((t) => t.column === "待确认").length;
+        const firstDated = openTasks.find((t) => t.hasDue);
+        const parts = [`共检索到 ${openTasks.length} 项 #微信来源 待办`];
+        if (firstDated) parts.push(`建议优先处理「${firstDated.title}」（${firstDated.due}）`);
+        if (confirmCount) parts.push(`另有 ${confirmCount} 项位于「待确认」分栏等待核实日期`);
+        aiBriefText.textContent = parts.join("；") + "。";
       }
     }
 
-    function selectPreset(id) {
-      const p = presets[id];
-      if (!p) return;
-      presetButtons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.id === id)));
-      chatCards.forEach((card) => card.classList.toggle("is-active", card.dataset.id === id));
-      setStep(st1, dt1, p.s1);
-      setStep(st2, dt2, p.s2);
-      setStep(st3, dt3, p.s3);
-      verdictTag.textContent = p.tag;
-      verdictLog.textContent = p.log;
-      activeHighlight = p.highlightId;
+    function updateWorkbench() {
+      activeCmd.textContent = `.\\integrations\\wechat\\run.ps1 ${currentMode}`;
+      modeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === currentMode)));
+      chatCards.forEach((c) => c.classList.toggle("is-active", c.dataset.id === currentScenario));
+
+      const sc = scenarios[currentScenario];
+      if (!sc) return;
+      setStep(st1, dt1, sc.s1);
+      setStep(st2, dt2, sc.s2);
+      setStep(st3, dt3, sc.s3[currentMode]);
+      const [tag, log, cursor] = sc.action[currentMode];
+      verdictTag.textContent = tag;
+      verdictLog.textContent = log;
+      cursorNote.textContent = cursor;
+      activeHighlight = sc.highlightId;
       renderTasks();
     }
 
-    presetButtons.forEach((btn) => {
-      btn.addEventListener("click", () => selectPreset(btn.dataset.id));
-    });
-    chatCards.forEach((card) => {
-      card.addEventListener("click", () => selectPreset(card.dataset.id));
-    });
+    function selectCli(name) {
+      const item = cliDetails[name];
+      if (!item) return;
+      cliTabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.cli === name)));
+      cliCode.innerHTML = item.code;
+      cliSpecs.innerHTML = item.specs.map(([k, v]) => `<div class="cli-spec"><span>${k}</span><strong>${v}</strong></div>`).join("");
+    }
+
+    modeButtons.forEach((b) => b.addEventListener("click", () => {
+      currentMode = b.dataset.mode;
+      updateWorkbench();
+    }));
+
+    chatCards.forEach((c) => c.addEventListener("click", () => {
+      currentScenario = c.dataset.id;
+      updateWorkbench();
+    }));
+
+    boardTabs.forEach((t) => t.addEventListener("click", () => {
+      activeColumn = t.dataset.col;
+      boardTabs.forEach((b) => b.setAttribute("aria-pressed", String(b === t)));
+      renderTasks();
+    }));
+
+    cliTabs.forEach((t) => t.addEventListener("click", () => selectCli(t.dataset.cli)));
 
     tickList.addEventListener("click", (e) => {
       const btn = e.target.closest(".tick-check");
@@ -1504,70 +1867,84 @@
       }
     });
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
     customForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const raw = customInput.value.trim();
       if (!raw) return;
 
-      presetButtons.forEach((btn) => btn.setAttribute("aria-pressed", "false"));
-      chatCards.forEach((card) => card.classList.remove("is-active"));
-
-      const isNoise = /^(收到|好的|谢谢|哈哈|ok|1+|好的谢谢|牛|笑死)/i.test(raw) || (raw.length < 6 && !/[交传写填报查带做测考]/.test(raw));
+      chatCards.forEach((c) => c.classList.remove("is-active"));
+      const isNoise = /^(收到|好的|谢谢|哈哈|ok|1+|牛|笑死)/i.test(raw) || (raw.length < 6 && !/[交传写填报查带做测考]/.test(raw));
       if (isNoise) {
-        setStep(st1, dt1, ["PASS", "ok", "来源「自定义白名单群」允许本地读取。"]);
-        setStep(st2, dt2, ["NOISE", "skip", `「${raw}」未检测到明确待办动作，判定为普通聊天。`]);
-        setStep(st3, dt3, ["SKIPPED", "skip", "本机直接过滤，不同步至滴答清单。"]);
+        setStep(st1, dt1, ["P0 · 默认", "ok", "命中自定义白名单群，本机读取完成。"]);
+        setStep(st2, dt2, ["NOISE", "skip", `「${raw}」未命中待办规则，判定为普通闲聊。`]);
+        setStep(st3, dt3, ["SKIPPED", "skip", "本机直接过滤，不调用滴答 MCP。"]);
         verdictTag.textContent = "ACTION: IGNORED_LOCALLY";
-        verdictLog.textContent = "→ 已拦截非待办消息，原消息不离开本机。";
+        verdictLog.textContent = "→ 噪声已拦截，原消息永不离开 Windows 本机。";
+        cursorNote.textContent = "游标状态：安全跳过噪声消息";
         activeHighlight = null;
         renderTasks();
         customInput.value = "";
         return;
       }
 
-      const dueMatch = raw.match(/(今天|明天|后天|本?周[一二三四五六日天]|下周[一二三四五六日天]|\d{1,2}月\d{1,2}[日号])(\s*(上午|下午|晚上|晚|早)?\s*\d{1,2}[:点时]\d{0,2})?/);
+      const dueMatch = raw.match(/(今天|明天|后天|本?周[一二三四五六日天]|下周[一二三四五六日天]|\d{1,2}[月./-]\d{1,2}[日号]?)(\s*(上午|下午|晚上|晚|早)?\s*\d{1,2}[:点时]\d{0,2})?/);
       const dueText = dueMatch ? `${dueMatch[0].trim()} 截止` : "未设置截止日期";
+      const col = /考|测验|答辩|期末|期中/.test(raw)
+        ? "考试安排"
+        : /活动|讲座|报名|比赛|志愿|团日/.test(raw)
+          ? "活动通知"
+          : dueMatch
+            ? "作业学习"
+            : "待确认";
       const cleanTitle = escapeHtml(raw.replace(/^@所有人\s*/, "").slice(0, 32));
-
       const existing = tasks.find((t) => t.title === cleanTitle);
+
+      setStep(st1, dt1, ["P1 · 自定义", "ok", "命中自定义白名单群，完成链接与敏感字段脱敏。"]);
+      setStep(st2, dt2, [col, dueMatch ? "ok" : "warn", dueMatch ? `归入「${col}」分栏，核实时间：${dueText}。` : `未写明日期，保守归入「${col}」分栏，绝不编造时间。`]);
+
       if (existing) {
-        setStep(st1, dt1, ["PASS", "ok", "来源「自定义白名单群」允许本地读取。"]);
-        setStep(st2, dt2, ["EXTRACTED", "ok", `识别待办「${cleanTitle}」，时间：${dueText}。`]);
-        setStep(st3, dt3, ["DUPLICATE", "warn", "滴答清单中已存在相同任务，自动跳过重复创建。"]);
-        verdictTag.textContent = "ACTION: DEDUP_MERGED";
-        verdictLog.textContent = `→ 命中查重，已关联现有任务「${cleanTitle}」。`;
+        setStep(st3, dt3, ["DUPLICATE", "warn", "命中滴答已有同名任务，幂等跳过重复创建。"]);
+        verdictTag.textContent = "ACTION: DEDUP_SKIPPED";
+        verdictLog.textContent = `→ 已关联现有任务「${cleanTitle}」。`;
+        cursorNote.textContent = "游标状态：去重确认后推进";
         activeHighlight = existing.id;
-        renderTasks();
-        customInput.value = "";
-        return;
+      } else {
+        const newId = "t-custom-" + Date.now();
+        if (currentMode === "sync") {
+          tasks.unshift({
+            id: newId,
+            title: cleanTitle,
+            column: col,
+            due: dueText,
+            hasDue: Boolean(dueMatch),
+            prio: col === "考试安排" ? "med" : "low",
+            prioLabel: col === "考试安排" ? "P3 中" : "P1 低",
+            source: "自定义试跑",
+            done: false
+          });
+          if (tasks.length > 6) tasks.pop();
+          activeColumn = "all";
+          boardTabs.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.col === "all")));
+          activeHighlight = newId;
+        }
+        setStep(st3, dt3, currentMode === "preview"
+          ? ["SKIPPED", "info", "当前为 preview 模式，未连接滴答远端查重。"]
+          : currentMode === "audit"
+            ? ["READONLY", "info", "当前为 audit 模式，只读确认无重复，不写入滴答。"]
+            : ["CREATED", "ok", `已写入「微信读取 / ${col}」分栏。`]);
+        verdictTag.textContent = currentMode === "sync" ? "SYNC: CREATED_IN_COLUMN" : `${currentMode.toUpperCase()}: READY`;
+        verdictLog.textContent = currentMode === "sync"
+          ? `→ 已创建待办「${cleanTitle}」（${col} · ${dueText}）。`
+          : `→ ${currentMode} 模式下仅演示判断结果，切到 sync 可写入右侧看板。`;
+        cursorNote.textContent = currentMode === "sync" ? "游标状态：确认写入后推进" : "游标状态：未推进（只读模式）";
       }
 
-      const newId = "t-custom-" + Date.now();
-      tasks.unshift({
-        id: newId,
-        title: cleanTitle,
-        due: dueText,
-        hasDue: Boolean(dueMatch),
-        source: "自定义试跑",
-        done: false
-      });
-      if (tasks.length > 5) tasks.pop();
-
-      setStep(st1, dt1, ["PASS", "ok", "来源「自定义白名单群」允许本地读取。"]);
-      setStep(st2, dt2, [dueMatch ? "EXTRACTED" : "NO_DUE", dueMatch ? "ok" : "warn", dueMatch ? `核实到明确时间：${dueText}。` : "未写明日期，保持无截止时间，不自动编造。"]);
-      setStep(st3, dt3, ["CREATED", "ok", "查重通过，已写入右侧滴答清单并更新 AI 简报。"]);
-      verdictTag.textContent = dueMatch ? "ACTION: SYNC_TO_TICKTICK" : "ACTION: SYNC_WITHOUT_DUE";
-      verdictLog.textContent = `→ 新建待办「${cleanTitle}」（${dueText}）。`;
-      activeHighlight = newId;
       renderTasks();
       customInput.value = "";
     });
 
-    selectPreset("dated");
+    updateWorkbench();
+    selectCli("audit");
   </script>
 </body>
 </html>
