@@ -63,6 +63,8 @@ function createFavicon(origin) {
 			className: ["external-link__favicon"],
 			src: `${FAVICON_ENDPOINT}?${params}`,
 			alt: "",
+			width: 16,
+			height: 16,
 			loading: "lazy",
 			decoding: "async",
 			referrerPolicy: "no-referrer",

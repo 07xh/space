@@ -53,10 +53,12 @@
 	letter-spacing: 0;
 }
 
-/* 只负责把盒子撑到文字宽度，让右侧渐变线知道从哪儿起步 */
+/* 真实 <h1> 撑出文字盒尺寸，保留完整语义与读屏/爬虫可读性，文字透明由上层 SVG 负责绘制 */
 .page-title__measure {
 	display: block;
-	visibility: hidden;
+	margin: 0;
+	font: inherit;
+	color: transparent;
 	overflow-wrap: anywhere;
 }
 
@@ -67,6 +69,7 @@
 	width: 100%;
 	height: 100%;
 	overflow: visible;
+	pointer-events: none;
 }
 
 .page-title__ink,

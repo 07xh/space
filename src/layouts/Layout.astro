@@ -18,8 +18,14 @@ import ConfigCarrier from "@components/layout/ConfigCarrier.astro";
 import MobileDock from "@components/layout/MobileDock.astro";
 import NavbarProfileCard from "@components/layout/NavbarProfileCard.astro";
 import FloatingDock from "@/components/controls/FloatingDock.astro";
+import IconSprite from "@/components/common/IconSprite.astro";
 
-import { expressiveCodeConfig, homeConfig, siteConfig } from "@/config";
+import {
+	expressiveCodeConfig,
+	homeConfig,
+	musicPlayerConfig,
+	siteConfig,
+} from "@/config";
 import { PAGE_WIDTH } from "@/constants/constants";
 import { defaultFavicons } from "@/constants/icon";
 import I18nKey from "@/i18n/i18nKey";
@@ -231,8 +237,6 @@ const siteLang = lang.replace("_", "-");
       if (isDark) document.documentElement.classList.add("dark");
       else document.documentElement.classList.remove("dark");
       document.documentElement.setAttribute("data-theme", isDark ? darkTheme : lightTheme);
-      // Persist resolved value if it was "system"
-      if (stored === "system") localStorage.setItem("theme", theme);
 
       const hue = localStorage.getItem("hue") || configHue;
       document.documentElement.style.setProperty("--hue", hue);
@@ -269,10 +273,10 @@ const siteLang = lang.replace("_", "-");
     <div id="progress-bar"></div>
     <PageLoader />
     <ConfigCarrier />
-    <MusicManager />
+    {musicPlayerConfig.enable !== false && <MusicManager />}
     <slot />
     {/* 全局持久化组件 — Swup 容器外，所有页面共享（CLAUDE.md 4.2） */}
-    <MusicPlayer />
+    {musicPlayerConfig.enable !== false && <MusicPlayer />}
     <FloatingDock />
     <MobileDock />
     {/* Logo 资料卡面板：挂 body 末尾而非 #navbar 内——移动端 #navbar 整体
@@ -286,6 +290,7 @@ const siteLang = lang.replace("_", "-");
     <ToastStack />
     <CopyNoticeManager />
     <WikiLinkCardManager />
+    <IconSprite />
   </body>
 </html>
 

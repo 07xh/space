@@ -32,9 +32,15 @@ const cards=await Promise.all(entries.map(async e=>({
       <PageTitle title="动态" eyebrow="Moments" description="开发、学习和日常的简短记录" variant="stacked"/>
     </div>
     <div class="moments-body">
-      <div class="moments-timeline" id="moments-feed">
-        {cards.map(({moment,Content})=><MomentCard {moment}><Content /></MomentCard>)}
-      </div>
+      {cards.length > 0 ? (
+        <div class="moments-timeline" id="moments-feed">
+          {cards.map(({moment,Content})=><MomentCard {moment}><Content /></MomentCard>)}
+        </div>
+      ) : (
+        <div class="py-16 text-center text-sm text-(--content-meta)">
+          暂无公开动态，后续会在这里记录开发与学习片段。
+        </div>
+      )}
     </div>
   </div>
 </MainGridLayout>

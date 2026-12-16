@@ -59,12 +59,36 @@ function syncExpressiveCodeTheme(): void {
 		localStorage.getItem("theme") ||
 		siteConfig.themeColor.defaultMode ||
 		"light";
+	const resolvedTheme =
+		storedTheme === "system"
+			? window.matchMedia("(prefers-color-scheme: dark)").matches
+				? "dark"
+				: "light"
+			: storedTheme;
 	const expectedTheme =
-		storedTheme === "dark"
+		resolvedTheme === "dark"
 			? expressiveCodeConfig.darkTheme
 			: expressiveCodeConfig.lightTheme;
 	if (document.documentElement.getAttribute("data-theme") !== expectedTheme) {
 		document.documentElement.setAttribute("data-theme", expectedTheme);
+	}
+}
+
+/**
+ * Swup 软导航只替换容器内节点，#icon-sprite-sheet 位于容器外。
+ * 切页前把目标页新增的 <symbol> 合并到当前页面的精灵表，保证跨页图标不缺定义。
+ */
+function mergeIncomingIconSymbols(incomingDoc?: Document | null): void {
+	if (!incomingDoc) return;
+	const targetDefs = document.querySelector("#icon-sprite-sheet defs");
+	if (!targetDefs) return;
+	const incomingSymbols = incomingDoc.querySelectorAll(
+		"#icon-sprite-sheet symbol[id]",
+	);
+	for (const sym of incomingSymbols) {
+		if (!document.getElementById(sym.id)) {
+			targetDefs.appendChild(document.importNode(sym, true));
+		}
 	}
 }
 
@@ -136,7 +160,8 @@ export function setupSwupTransitions(): void {
 		{ before: true, priority: -1 },
 	);
 
-	onSwupHook("content:replace", () => {
+	onSwupHook("content:replace", (visit) => {
+		mergeIncomingIconSymbols(visit?.to?.document);
 		updateSidebarWidgetVisibility();
 		root.classList.toggle(
 			"is-content-pending",

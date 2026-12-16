@@ -52,7 +52,7 @@ const mosaicStyle = [
 		<div class="home-hero__mosaic-complete" data-hero-mosaic-complete>
 			<picture>
 				<source media="(max-width: 768px)" srcset={mobileImage} />
-				<img src={desktopImage} alt="" loading="eager" fetchpriority="high" decoding="async" />
+				<img src={desktopImage} alt="" width="1280" height="720" loading="eager" fetchpriority="high" decoding="async" />
 			</picture>
 			{mainVideo && (
 				<video
@@ -89,6 +89,8 @@ const mosaicStyle = [
 						class="home-hero__photo-overlay-image"
 						src={overlay.image}
 						alt=""
+						width="640"
+						height="360"
 						aria-hidden="true"
 						loading="lazy"
 						decoding="async"

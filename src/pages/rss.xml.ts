@@ -1,20 +1,15 @@
-import { getImage } from "astro:assets";
 import rss, { type RSSFeedItem } from "@astrojs/rss";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getSortedPosts } from "@utils/content-utils";
 import { formatDateI18nWithTime } from "@utils/date-utils";
 import { url } from "@utils/url-utils";
-import type { APIContext, ImageMetadata } from "astro";
-import { marked, Renderer, type Tokens } from "marked";
-import sanitizeHtml from "sanitize-html";
+import type { APIContext } from "astro";
 import { siteConfig } from "@/config";
 import pkg from "../../package.json";
 
-const postImages = import.meta.glob<ImageMetadata>(
-	"../content/posts/**/*.{png,jpg,jpeg,webp}",
-	{ eager: true, import: "default" },
-);
+const MAX_RSS_ITEMS = 15;
+const MAX_EXCERPT_LENGTH = 280;
 
 function stripInvalidXmlChars(str: string): string {
 	return str.replace(
@@ -24,135 +19,30 @@ function stripInvalidXmlChars(str: string): string {
 	);
 }
 
-function normalizeModulePath(path: string): string {
-	const segments: string[] = [];
-	for (const segment of path.replaceAll("\\", "/").split("/")) {
-		if (!segment || segment === ".") continue;
-		if (segment === "..") {
-			if (segments.length > 0 && segments.at(-1) !== "..") {
-				segments.pop();
-			} else {
-				segments.push(segment);
-			}
-			continue;
-		}
-		segments.push(segment);
-	}
-	return segments.join("/");
+function escapeHtml(text: string): string {
+	return text
+		.replaceAll("&", "&amp;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;")
+		.replaceAll('"', "&quot;");
 }
 
-function resolvePostImage(
-	postId: string,
-	source: string,
-): ImageMetadata | null {
-	if (
-		!source ||
-		source.startsWith("/") ||
-		source.startsWith("#") ||
-		/^[a-z][a-z\d+.-]*:/i.test(source)
-	) {
-		return null;
-	}
+function buildExcerpt(description: string | undefined, body: string): string {
+	const cleanedDesc = stripInvalidXmlChars((description ?? "").trim());
+	if (cleanedDesc) return cleanedDesc;
 
-	let cleanSource = source.split(/[?#]/, 1)[0];
-	try {
-		cleanSource = decodeURIComponent(cleanSource);
-	} catch {
-		// Keep malformed percent-encoded paths unchanged and let the lookup miss safely.
-	}
-	const postDirectory = postId.includes("/")
-		? postId.slice(0, postId.lastIndexOf("/") + 1)
-		: "";
-	const normalizedPath = normalizeModulePath(
-		`../content/posts/${postDirectory}${cleanSource}`,
+	const plain = stripInvalidXmlChars(
+		body
+			.replace(/```[\s\S]*?```/g, " ")
+			.replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+			.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+			.replace(/^#+\s+/gm, "")
+			.replace(/[*_`~>|]/g, " ")
+			.replace(/\s+/g, " ")
+			.trim(),
 	);
-	return postImages[normalizedPath] ?? null;
-}
-
-async function createImageUrlMap(
-	postId: string,
-	markdown: string,
-	site: URL,
-): Promise<Map<string, string>> {
-	const sources = new Set<string>();
-	for (const match of markdown.matchAll(
-		/!\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)/g,
-	)) {
-		sources.add(match[1]);
-	}
-
-	const entries = await Promise.all(
-		[...sources].map(async (source) => {
-			const image = resolvePostImage(postId, source);
-			if (!image) return [source, source] as const;
-
-			const optimized = await getImage({
-				src: image,
-				width: Math.min(image.width, 1280),
-				format: "webp",
-				quality: 80,
-			});
-			return [source, new URL(optimized.src, site).toString()] as const;
-		}),
-	);
-	return new Map(entries);
-}
-
-function toAbsoluteUrl(value: string, base: URL): string {
-	if (!value || value.startsWith("#")) return value;
-	try {
-		return new URL(value, base).toString();
-	} catch {
-		return value;
-	}
-}
-
-async function renderRssContent(
-	postId: string,
-	markdown: string,
-	postUrl: URL,
-	site: URL,
-): Promise<string> {
-	const imageUrls = await createImageUrlMap(postId, markdown, site);
-	const renderer = new Renderer();
-	const renderImage = renderer.image.bind(renderer);
-	renderer.image = (token: Tokens.Image) =>
-		renderImage({
-			...token,
-			href: imageUrls.get(token.href) ?? toAbsoluteUrl(token.href, postUrl),
-		});
-
-	const html = await marked.parse(markdown, {
-		gfm: true,
-		renderer,
-	});
-	return stripInvalidXmlChars(
-		sanitizeHtml(html, {
-			allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
-			allowedAttributes: {
-				a: ["href", "title"],
-				img: ["src", "alt", "title", "width", "height", "loading"],
-				code: ["class"],
-			},
-			transformTags: {
-				a: (tagName, attributes) => ({
-					tagName,
-					attribs: {
-						...attributes,
-						href: toAbsoluteUrl(attributes.href ?? "", postUrl),
-					},
-				}),
-				img: (tagName, attributes) => ({
-					tagName,
-					attribs: {
-						...attributes,
-						src: toAbsoluteUrl(attributes.src ?? "", postUrl),
-						loading: "lazy",
-					},
-				}),
-			},
-		}),
-	);
+	if (plain.length <= MAX_EXCERPT_LENGTH) return plain;
+	return `${plain.slice(0, MAX_EXCERPT_LENGTH).trimEnd()}…`;
 }
 
 function wrapContentInCdata(xml: string, contents: string[]): string {
@@ -165,7 +55,7 @@ function wrapContentInCdata(xml: string, contents: string[]): string {
 }
 
 export async function GET(context: APIContext): Promise<Response> {
-	const blog = await getSortedPosts();
+	const blog = (await getSortedPosts()).slice(0, MAX_RSS_ITEMS);
 	const site = new URL(context.site ?? siteConfig.site_url);
 	const feedItems: RSSFeedItem[] = [];
 	for (const post of blog) {
@@ -180,12 +70,16 @@ export async function GET(context: APIContext): Promise<Response> {
 			});
 			continue;
 		}
+		const excerpt = buildExcerpt(post.data.description, post.body ?? "");
+		const summaryHtml = excerpt
+			? `<p>${escapeHtml(excerpt)}</p><p><a href="${escapeHtml(postUrl.toString())}">阅读全文 →</a></p>`
+			: `<p><a href="${escapeHtml(postUrl.toString())}">阅读全文 →</a></p>`;
 		feedItems.push({
 			title: post.data.title,
 			pubDate: post.data.published,
-			description: post.data.description || "",
+			description: excerpt,
 			link: postUrl.toString(),
-			content: await renderRssContent(post.id, post.body ?? "", postUrl, site),
+			content: summaryHtml,
 		});
 	}
 	const response = await rss({

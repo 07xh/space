@@ -1,10 +1,28 @@
+# 全站 HTTP 安全响应头
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+
 # 静态资源缓存策略（Cloudflare Pages / EdgeOne Pages 均支持 _headers）
 # 仅覆盖内容哈希路径：/_astro/* 文件名含 hash，内容变则 URL 变，可安全 immutable。
-# /assets/*、/fonts/* 为非哈希路径，不设 immutable，以免资源更新后客户端长期持旧缓存。
+# /assets/*、/fonts/*、/brand/*、/project-media/* 为非哈希路径，不设 immutable，以免资源更新后客户端长期持旧缓存。
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/brand/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/project-media/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/projects/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/projects/*/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/og/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 /fonts/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 /wiki/*

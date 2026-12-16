@@ -35,8 +35,8 @@ const {
 	<div class="page-title__body">
 		{eyebrow && <span class="page-title__eyebrow">{eyebrow}</span>}
 
-		<h1 class="page-title__text">
-			<span class="page-title__measure" aria-hidden="true" data-pagefind-ignore>{title}</span>
+		<div class="page-title__text">
+			<h1 class="page-title__measure">{title}</h1>
 			<svg
 				class="page-title__svg"
 				aria-hidden="true"
@@ -46,8 +46,7 @@ const {
 				<text class="page-title__ink" x="0" y="0" dominant-baseline="text-before-edge">{title}</text>
 				<text class="page-title__solid" x="0" y="0" dominant-baseline="text-before-edge">{title}</text>
 			</svg>
-			<span class="sr-only">{title}</span>
-		</h1>
+		</div>
 
 		{description && (
 			<p class="page-title__desc">{description}</p>

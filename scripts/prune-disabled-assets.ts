@@ -47,6 +47,14 @@ if (!fs.existsSync(DIST_DIR)) {
 
 const removedBytes =
 	removeDisabledDirectory("gallery", siteConfig.pages.gallery, "Gallery") +
+	removeDisabledDirectory("friends", siteConfig.pages.friends, "Friends") +
+	removeDisabledDirectory("sponsor", siteConfig.pages.sponsor, "Sponsor") +
+	removeDisabledDirectory("guestbook", siteConfig.pages.guestbook, "Guestbook") +
+	removeDisabledDirectory("collections", siteConfig.pages.collections, "Collections") +
+	removeDisabledDirectory("list", siteConfig.pages.postList, "PostList") +
+	removeDisabledDirectory("archive", siteConfig.pages.archive, "Archive") +
+	removeDisabledDirectory("about", siteConfig.pages.about, "About") +
+	removeDisabledDirectory("categories", siteConfig.pages.categories, "Categories") +
 	removeDisabledDirectory(
 		"pio",
 		spineModelConfig.enable || live2dModelConfig.enable,

@@ -123,7 +123,7 @@ const profileConfig = JSON.stringify({
 					>
 						{layer.meta ? (
 							layer.meta.format === "svg" ? (
-								<img src={layer.meta.src} alt="" loading="lazy" decoding="async" />
+								<img src={layer.meta.src} alt="" width="640" height="240" loading="lazy" decoding="async" />
 							) : (
 								<Picture
 									src={layer.meta}
@@ -135,7 +135,7 @@ const profileConfig = JSON.stringify({
 								/>
 							)
 						) : (
-							<img src={layer.directSrc} alt="" loading="lazy" decoding="async" />
+							<img src={layer.directSrc} alt="" width="640" height="240" loading="lazy" decoding="async" />
 						)}
 					</div>
 				))}
@@ -147,7 +147,7 @@ const profileConfig = JSON.stringify({
 			>
 				{avatarImage.kind === "optimized" ? (
 					avatarImage.meta.format === "svg" ? (
-						<img src={avatarImage.meta.src} alt="" class="profile-card__avatar-img" loading="lazy" decoding="async" />
+						<img src={avatarImage.meta.src} alt="" width="96" height="96" class="profile-card__avatar-img" loading="lazy" decoding="async" />
 					) : (
 						<Picture
 							src={avatarImage.meta}
@@ -163,6 +163,8 @@ const profileConfig = JSON.stringify({
 					<img
 						src={avatarImage.src}
 						alt=""
+						width="96"
+						height="96"
 						class="profile-card__avatar-img"
 						loading="lazy"
 						decoding="async"

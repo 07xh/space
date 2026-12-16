@@ -2,10 +2,11 @@
 import type { HTMLAttributes } from "astro/types";
 /**
  * 本地 Icon 包装组件
- * 强制使用 is:inline 模式，直接输出 SVG 路径，不依赖 sprite
- * 解决 astro-icon v1.x 的 sprite 机制在 SSG 模式下丢失 <symbol> 定义的 bug
+ * 优先使用页面级 <symbol> + <use> 精灵复用，避免 /archive/、首页等重复输出数百份内联 SVG；
+ * 未收录在 icons.ts 中的图标自动回退到 astro-icon 的 is:inline 模式。
  */
 import { Icon as AstroIcon } from "astro-icon/components";
+import { registerPageIcon } from "@/utils/icon-sprite";
 
 interface Props extends HTMLAttributes<"svg"> {
 	name: string;
@@ -17,7 +18,51 @@ interface Props extends HTMLAttributes<"svg"> {
 	height?: number | string;
 }
 
-const { name, "is:inline": _, ...rest } = Astro.props;
+const {
+	name,
+	"is:inline": _ignoredInline,
+	title,
+	desc,
+	size,
+	width,
+	height,
+	...rest
+} = Astro.props;
+
+const sprite = registerPageIcon(
+	Astro.locals as unknown as Record<string, unknown>,
+	name,
+);
+const resolvedWidth = width ?? size ?? "1em";
+const resolvedHeight = height ?? size ?? "1em";
+const hasAccessibleLabel = Boolean(
+	title || rest["aria-label"] || rest["aria-labelledby"],
+);
 ---
 
-<AstroIcon name={name as any} is:inline {...rest} />
+{sprite ? (
+	<svg
+		viewBox={sprite.viewBox}
+		width={resolvedWidth}
+		height={resolvedHeight}
+		fill="currentColor"
+		aria-hidden={rest["aria-hidden"] ?? (hasAccessibleLabel ? undefined : "true")}
+		data-icon={name}
+		{...rest}
+	>
+		{title && <title>{title}</title>}
+		{desc && <desc>{desc}</desc>}
+		<use href={`#${sprite.symbolId}`} />
+	</svg>
+) : (
+	<AstroIcon
+		name={name as any}
+		is:inline
+		title={title}
+		desc={desc}
+		size={size}
+		width={width}
+		height={height}
+		{...rest}
+	/>
+)}

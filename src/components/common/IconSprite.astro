@@ -1,0 +1,20 @@
+---
+import { getPageIconSymbols } from "@/utils/icon-sprite";
+
+const symbols = getPageIconSymbols(
+	Astro.locals as unknown as Record<string, unknown>,
+);
+---
+
+<svg
+	id="icon-sprite-sheet"
+	aria-hidden="true"
+	focusable="false"
+	style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"
+>
+	<defs>
+		{symbols.map((item) => (
+			<symbol id={item.symbolId} viewBox={item.viewBox} set:html={item.innerHtml} />
+		))}
+	</defs>
+</svg>

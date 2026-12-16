@@ -805,6 +805,9 @@ export type FriendsPageConfig = {
 
 // 音乐播放器配置
 export type MusicPlayerConfig = {
+	// 是否启用音乐播放器（false 时彻底不注入 MusicManager 与 MusicPlayer）
+	enable?: boolean;
+
 	// 使用方式：'meting' 或 'local'
 	mode?: "meting" | "local"; // "meting" 使用 Meting API，"local" 使用本地音乐列表
 

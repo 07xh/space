@@ -29,6 +29,86 @@ const AVATAR_KEY = "og-avatar";
 const FONT_FAMILY = "Noto Sans SC";
 const fontCache = new Map<string, Promise<string>>();
 
+type LocalFontEntry = {
+	name: string;
+	data: Buffer;
+	weight: number;
+	style: "normal";
+};
+
+let resolvedFontsPromise: Promise<
+	ReturnType<typeof googleFonts> | LocalFontEntry[]
+> | null = null;
+
+async function resolveOgFonts(): Promise<
+	ReturnType<typeof googleFonts> | LocalFontEntry[]
+> {
+	if (resolvedFontsPromise) return resolvedFontsPromise;
+	resolvedFontsPromise = (async () => {
+		// 先探测 Google Fonts 是否在当前构建环境可达（2s 超时），
+		// 不可达时自动回退本地系统 CJK 字体，避免离线/国内无代理本地构建超时失败
+		try {
+			const controller = new AbortController();
+			const timer = setTimeout(() => controller.abort(), 2000);
+			const res = await fetch(
+				"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap",
+				{ method: "HEAD", signal: controller.signal },
+			);
+			clearTimeout(timer);
+			if (res.ok) {
+				return googleFonts({
+					families: [
+						{
+							name: FONT_FAMILY,
+							weight: "100..900",
+							style: "normal",
+						},
+					],
+					cache: fontCache,
+				});
+			}
+		} catch {
+			// Fall through to local system CJK font candidates
+		}
+
+		const localCandidates: Array<{ path: string; weight: number }> = [
+			{ path: "C:/Windows/Fonts/msyh.ttc", weight: 400 },
+			{ path: "C:/Windows/Fonts/msyhbd.ttc", weight: 700 },
+			{ path: "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", weight: 400 },
+			{ path: "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", weight: 700 },
+		];
+		const loaded: LocalFontEntry[] = [];
+		for (const candidate of localCandidates) {
+			if (fs.existsSync(candidate.path)) {
+				loaded.push({
+					name: FONT_FAMILY,
+					data: await fs.promises.readFile(candidate.path),
+					weight: candidate.weight,
+					style: "normal",
+				});
+			}
+		}
+		if (loaded.length > 0) {
+			console.info(
+				`[OG] Google Fonts 不可达，已回退本地系统字体 (${loaded.length} 个字重)`,
+			);
+			return loaded;
+		}
+
+		return googleFonts({
+			families: [
+				{
+					name: FONT_FAMILY,
+					weight: "100..900",
+					style: "normal",
+				},
+			],
+			cache: fontCache,
+		});
+	})();
+	return resolvedFontsPromise;
+}
+
 // 构建机若处于 MITM 代理 / 杀毒软件 HTTPS 审查环境下（本地根证书已装进系统库），
 // Node 内置 CA 列表不信任该根证书，拉取 Google Fonts 会报
 // "unable to verify the first certificate"。把系统 CA 合并进默认信任库，
@@ -123,6 +203,9 @@ function resolveIconSource(): string {
 	if (largestPng) {
 		return largestPng.src;
 	}
+	if (fs.existsSync("./public/brand/07xh-ship-192.png")) {
+		return "/brand/07xh-ship-192.png";
+	}
 	const fallback =
 		defaultFavicons.find(
 			(favicon) => favicon.theme === "dark" && favicon.sizes === "192x192",
@@ -158,6 +241,7 @@ export async function GET({
 
 	const pubDate = formatDateI18n(data.published);
 	const description = data.description;
+	const fonts = await resolveOgFonts();
 
 	return new ImageResponse(
 		{
@@ -350,16 +434,7 @@ export async function GET({
 			format: "png",
 			// BCP-47，交给 takumi 做 CJK 排版决策
 			lang: siteConfig.lang.replace("_", "-"),
-			fonts: googleFonts({
-				families: [
-					{
-						name: FONT_FAMILY,
-						weight: "100..900",
-						style: "normal",
-					},
-				],
-				cache: fontCache,
-			}),
+			fonts,
 			images: ogImages,
 			headers: {
 				"Content-Type": "image/png",

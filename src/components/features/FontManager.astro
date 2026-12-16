@@ -31,6 +31,34 @@ const generateFontClasses = () => {
 
 const fontClasses = generateFontClasses();
 
+const GENERIC_FONT_KEYWORDS = new Set([
+	"serif",
+	"sans-serif",
+	"monospace",
+	"cursive",
+	"fantasy",
+	"system-ui",
+	"ui-serif",
+	"ui-sans-serif",
+	"ui-monospace",
+	"ui-rounded",
+	"-apple-system",
+	"BlinkMacSystemFont",
+]);
+
+const formatFontToken = (token: string): string => {
+	const cleaned = token.trim().replace(/^["']|["']$/g, "");
+	if (!cleaned) return "";
+	if (GENERIC_FONT_KEYWORDS.has(cleaned)) return cleaned;
+	return /\s/.test(cleaned) ? `"${cleaned}"` : cleaned;
+};
+
+const formatFontFamilyList = (family: string): string[] =>
+	family
+		.split(",")
+		.map(formatFontToken)
+		.filter(Boolean);
+
 // 生成font-family回退样式
 const generateFontFamilyStyle = () => {
 	if (!fontConfig.enable || !fontConfig.selected) return "";
@@ -42,12 +70,12 @@ const generateFontFamilyStyle = () => {
 	const selectedFontFamilies = selectedIds
 		.map((id) => fontConfig.fonts[id])
 		.filter((font) => font)
-		.map((font) => `"${font.family}"`);
+		.flatMap((font) => formatFontFamilyList(font.family));
 
 	if (selectedFontFamilies.length === 0) return "";
 
-	const fallbacks = fontConfig.fallback || [];
-	const allFonts = [...selectedFontFamilies, ...fallbacks];
+	const fallbacks = (fontConfig.fallback || []).flatMap(formatFontFamilyList);
+	const allFonts = Array.from(new Set([...selectedFontFamilies, ...fallbacks]));
 
 	return `font-family: ${allFonts.join(", ")};`;
 };

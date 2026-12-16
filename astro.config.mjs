@@ -166,7 +166,7 @@ export default defineConfig({
 								collapsedAnnouncement: i18n(I18nKey.codeCollapsibleCollapsed),
 							}),
 							pluginLazyCollapsibleCode({
-								lineThreshold: 200,
+								lineThreshold: 40,
 								previewLines:
 									expressiveCodeConfig.pluginCollapsible.previewLines || 8,
 							}),
@@ -210,16 +210,19 @@ export default defineConfig({
 		sitemap({
 			customPages: [
 				...publicProjects.map(project => new URL(project.href, siteConfig.site_url).toString()),
-				new URL("/llms.txt", siteConfig.site_url).toString(),
-				new URL("/wiki/index.json", siteConfig.site_url).toString(),
 			],
 			filter: (page) => {
 				// 根据页面开关配置过滤sitemap
 				const url = new URL(page);
 				const pathname = url.pathname;
 
-				// 搜索页不应被搜索引擎索引（Google 明确建议屏蔽搜索结果页）
-				if (pathname === "/search/") {
+				// 排除搜索页、非 HTML 端点以及仅做跳转的 /posts/
+				if (
+					pathname === "/search/" ||
+					pathname === "/posts/" ||
+					pathname === "/llms.txt" ||
+					pathname === "/wiki/index.json"
+				) {
 					return false;
 				}
 				// 文档列表页及其分页（/list/、/list/2/ …）
