@@ -1,7 +1,34 @@
+/** 只为长表保留一份数据，窄屏时以列标题作为字段名。 */
+function labelReadingTables(article: HTMLElement) {
+	for (const table of article.querySelectorAll("table")) {
+		const head = table.tHead?.rows[0];
+		if (!head || head.cells.length <= 3) continue;
+		const names = Array.from(head.cells, (cell) => cell.textContent.trim());
+		const rows = Array.from(table.tBodies[0]?.rows ?? []);
+		if (
+			!rows.some((row) =>
+				Array.from(row.cells).some(
+					(cell) => Array.from(cell.textContent.trim()).length > 30,
+				),
+			)
+		)
+			continue;
+		if (rows.some((row) => row.cells.length !== names.length)) continue;
+		for (const row of rows) {
+			for (const cell of row.cells) {
+				cell.dataset.mtLabel = names[cell.cellIndex];
+			}
+		}
+		table.classList.add("mt-fields");
+	}
+}
+
 /** 只增强文章中的计数器。静态 HTML 已包含第一轮计算，离线阅读时仍可对照。 */
 export function mountReadingCounter(): (() => void) | undefined {
 	const root = document.querySelector<HTMLElement>("#mt-compare");
 	if (!root) return;
+	const article = root.closest<HTMLElement>(".markdown-content");
+	if (article) labelReadingTables(article);
 
 	const start = root.querySelector<HTMLInputElement>("#mt-number");
 	const next = root.querySelector<HTMLButtonElement>("#mt-next");

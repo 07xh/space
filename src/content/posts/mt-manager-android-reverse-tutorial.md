@@ -9,21 +9,249 @@ slug: "mt-manager-android-reverse-tutorial"
 lang: zh-CN
 ---
 
+<div class="mt-reading" id="mt-start">
+<strong>你想从哪里开始？</strong>
+<div class="mt-route">
+<a href="#mt-first"><span>01</span><b>第一次读代码</b><small>从一句 Java 看懂输入和返回值</small></a>
+<a href="#mt-compare"><span>02</span><b>想动手试试</b><small>连按两次，比较 A、B 的结果</small></a>
+<a href="#mt-terms"><span>03</span><b>只想查一个词</b><small>先查术语，再看语言和格式</small></a>
+</div>
+</div>
+
+**全文目录**
+
+- **快速上手**　[01 读懂一个方法](#01-读懂一个方法) · [02 跟着数字走](#02-跟着数字走) · [03 计数器逐行练习](#03-计数器逐行练习)
+- **方法论进阶**　[04 读代码时先问什么](#04-读代码时先问什么) · [05 界面和服务器各能证明什么](#05-界面和服务器各能证明什么) · [06 语言与文件格式](#06-语言与文件格式) · [07 怎样核对 AI 的解释](#07-怎样核对-ai-的解释)
+- **附录字典**　[08 旧版案例记录](#08-旧版案例记录) · [09 旧版差异与备忘](#09-旧版差异与备忘) · [10 附录 C 代码对照](#10-附录-c-代码对照)
+
 计数器上显示着 **3**。按一下按钮，它会变成 **4** 吗？
 
 得看按钮背后的规则。如果每次加 1，答案是 4。如果每次加 2，答案就是 5。读程序时也可以这样想。先找它拿到了什么，再看它做了什么，最后看它把什么交了回来。
 
-<div class="mt-reading" id="mt-start">
-<strong>第一次读，从这三步开始</strong>
-<div class="mt-route">
-<a href="#mt-first"><span>01</span><b>读懂一句话</b><small>认出名字、输入和输出</small></a>
-<a href="#mt-slots"><span>02</span><b>跟着数字走</b><small>看 3 在哪里变成了 4</small></a>
-<a href="#mt-compare"><span>03</span><b>动手算一次</b><small>切换语言，比较两次按键</small></a>
-</div>
-<p>这三个练习都可以直接在网页上完成。遇到陌生词，随时回来查<a href="#mt-terms">术语表</a>。</p>
-</div>
+> [!NOTE]
+> **案例范围**　本文记录的是已失效的某运动 App 6.14（versionCode 157），样本为 `base.apk`，涉及 `classes3.dex`。分析在授权范围内进行。平台名称、包名、域名及签名指纹已脱敏，`com.example.runapp` 和 `api.example.com` 是占位符。文中界面以 MT 管理器 2.x 为准。计数器是另写的教学例子，旧版的观察结果不能直接推广到其他版本。
+
+## Part 1 快速上手篇
+
+### 01 读懂一个方法
+
+<span class="mt-old-link" id="28-零基础怎么结合-ai-快速读懂-smali--java"></span>
 
 **先认清谁在做什么。** 按钮把当前数字交给一段叫 `next` 的程序。我们把这样一段有名字、能被调用的程序叫作**方法**。`next(3)` 读作“把 3 交给 next，算一次”。至于怎么算，要看方法里面写了什么。
+
+<span id="mt-first" class="mt-old-link"></span>
+
+**第一步，读声明。** 想象你拿到一张只写着方法名字和收发要求的说明卡。这张卡能告诉你该传什么，却没有写计算规则。
+
+<div class="mt-reading mt-signature">
+<small>Java</small>
+<code>public static int next(int count)</code>
+<small>smali</small>
+<code>.method public static next(I)I</code>
+<dl>
+<dt>next</dt><dd>两个名字相同。先找到它，左右两边的内容就容易区分了。</dd>
+<dt>(int count) ↔ (I)</dt><dd>括号里是输入。这里需要一个整数，Java 里给它取名 count。smali 的 I 只告诉你它的类型。</dd>
+<dt>int ↔ 最后的 I</dt><dd>两者都表示交回一个整数。Java 把返回类型写在方法名前，smali 把它写在右括号后。</dd>
+<dt>public static</dt><dd>public 表示公开访问，static 表示可以通过类调用，不需要先创建对象。</dd>
+</dl>
+</div>
+
+**第二步，读方法体。** 假如里面写着 `return count + 1;`，就先取出 count，加 1，再把结果交给调用者。分号结束这条语句。把 3 代进去，得到 4。
+
+**第三步，看谁接收。** 在 `int shown = next(3);` 中，等号右边先算，左边的变量 `shown` 接住 4。这里的 `=` 叫赋值。比较两个整数是否相等时才写 `==`。
+
+<div class="mt-terms">
+<details><summary>括号、花括号、分号和点号分别怎么读？</summary><p><code>next(3)</code> 的圆括号装着传入的值。方法声明后的 <code>{ }</code> 圈出方法体。Java 中的 <code>;</code> 常用来结束一条语句。<code>Counter.next(3)</code> 里的点号把类名和它的方法连在一起。</p></details>
+<details><summary>为什么 3 和 "3" 看起来一样，算出来却可能不同？</summary><p>在 Java 里，<code>3 + 1</code> 是整数相加，结果为 4。<code>"3" + 1</code> 从字符串开始，结果是文字 <code>"31"</code>。引号会改变值的类型。</p></details>
+<details><summary>0、false、null 和空字符串有什么区别？</summary><p>0 是数字，false 表示假，null 表示引用没有指向对象。空字符串 <code>""</code> 是一个存在但长度为零的字符串。在 Java 里，这几种写法不能随便互换。</p></details>
+</div>
+
+<details class="mt-quiz"><summary>试一试　如果写成 <code>next()I</code>，变了什么？</summary><p>括号里空了，调用者不再传入显式参数。括号后的 I 还在，所以仍会返回整数。只凭这一行，看不出它究竟返回几。</p></details>
+
+<div class="mt-links"><a href="#mt-start">回到导读</a><a href="#mt-slots">接着看寄存器 →</a></div>
+
+<span id="06-ai-时代学习权重全书学什么--交给-ai-什么地图" class="mt-old-link"></span>
+
+<span class="mt-old-link" id="06-第一次读学到哪一步就够了"></span>
+
+**先猜，再打开答案。** 下面三道题都围绕同一次调用。
+
+<div class="mt-terms">
+<details><summary>只看到 next(3)，知道结果吗？</summary><p>不知道。3 是传进去的数字，名字 next 没有说明每次加几。还要读方法体，也就是花括号里的内容。<a href="#mt-first">读一行声明</a></p></details>
+<details><summary>方法交回了 4，屏幕就一定显示 4 吗？</summary><p>不一定。调用它的代码可以显示 4、保存 4，也可以不用这个结果。<a href="#mt-slots">看一次计算的过程</a></p></details>
+<details><summary>按第二次时，该从 3 算还是从 4 算？</summary><p>取决于按钮有没有把第一次的结果保存下来。保存并传入 4，下一次就从 4 算。每次都传 3，就永远从 3 算。<a href="#mt-compare">在计数器里试一次</a></p></details>
+</div>
+
+### 02 跟着数字走
+
+<span id="281-先扫盲读-smali-只需要认-7-类词" class="mt-old-link"></span>
+
+<span class="mt-old-link" id="281-读-smali-时怎样知道一个数去了哪里"></span>
+
+<span id="mt-slots" class="mt-old-link"></span>
+
+**先把寄存器想成有编号的小格子。** 它们在方法运行时暂存数据。同一个格子可以先装 3，稍后又装 4。看到它第二次出现时，要找最近一次写入的值。
+
+先沿用“每次加 1”的规则。下面只看一次调用。**p0 存传入的数字，v0 暂存算出的数字。** 这两个名字在本例里指向不同的位置。
+
+<div class="mt-reading mt-trace">
+<strong>跟着 next(3) 走一遍</strong>
+<ol>
+<li><b>收到 3</b><p>调用刚开始，p0 已经有值，v0 还没有写入结果。</p><samp>p0 = 3　 v0 未赋值</samp></li>
+<li><b>计算 3 + 1</b><p>读出 p0 里的 3，加 1，把 4 写进 v0。读一个值不会自动清空它。</p><samp>p0 = 3　 v0 = 4</samp></li>
+<li><b>返回 4</b><p>调用者收到 4。这次调用结束，下一次调用不会自动沿用这次的 v0。</p><samp>shown = 4</samp></li>
+</ol>
+<details class="mt-quiz"><summary>如果下一次仍然传入 3，会得到 5 吗？</summary><p>仍然是 4。只有调用者把刚得到的 4 作为下次输入，再加 1 才得到 5。</p></details>
+<div class="mt-links"><a href="#mt-first">重看方法声明</a><a href="#mt-compare">试试连续按键 →</a></div>
+</div>
+
+**把一次计算画出来。** 箭头表示数据传递的方向。按第二次时，起点取决于调用者上一次保存了什么。
+
+```mermaid
+flowchart TD
+    A["调用者送入 3"] --> B["参数 count 收到 3"]
+    B --> C["加 1，算出 4"]
+    C --> D["交回 4"]
+    D --> E{"下一次传什么？"}
+    E -->|保存了结果| F["传 4，得到 5"]
+    E -->|仍用原值| G["传 3，得到 4"]
+```
+
+> [!TIP]
+> 每次只跟一个值。先读谁把它写进去，再读谁把它取出来。
+
+### 03 计数器逐行练习
+
+**从同一个数字开始，每按一次，A 加 1，B 加 2。** 第一次都从 3 出发，各自算出 4 和 5。再按一次，两个版本的输入还一样吗？
+
+<div id="mt-compare" class="mt-reading">
+<strong>计数器 · 比较同一次按键</strong>
+<div class="mt-controls" hidden>
+<label for="mt-number">起始数字　<span data-count="start">3</span></label>
+<input id="mt-number" type="range" min="0" max="20" step="1" value="3">
+<p>拖动滑块，从新数字开始第一次计算。</p>
+</div>
+<div class="mt-scores" aria-live="polite" aria-atomic="true">
+<b>第 <span data-count="turn">1</span> 次按键</b>
+<div><small>A 版 · 每次加 1</small><samp><span data-count="Ain">3</span> + 1 = <strong><span data-count="Aout">4</span></strong></samp></div>
+<div><small>B 版 · 每次加 2</small><samp><span data-count="Bin">3</span> + 2 = <strong><span data-count="Bout">5</span></strong></samp></div>
+</div>
+<div class="mt-controls" hidden>
+<button type="button" id="mt-next">再按一次</button>
+<button type="button" id="mt-reset">回到第 1 次</button>
+</div>
+<fieldset><legend>下面每一步显示哪种写法？</legend>
+<label><input type="radio" name="mt-language" value="java" checked> Java</label>
+<label><input type="radio" name="mt-language" value="smali"> smali</label>
+<label><input type="radio" name="mt-language" value="both"> 两种都看</label>
+</fieldset>
+<p>行号按语言分别计算。变动的数字有底色，相同的代码在第二次按键时也可能收到不同的值。</p>
+<div class="mt-action" id="mt-input"><strong>01　接收输入</strong>
+<div class="mt-java"><small>Java · 第 1 行</small><div class="mt-pair"><div><b>A 版</b><code>public static int next(int count) {</code><span>count 收到 <span data-count="Ain">3</span>。左花括号表示方法体从这里开始。</span></div><div><b>B 版</b><code>public static int next(int count) {</code><span>count 收到 <span data-count="Bin">3</span>。左花括号表示方法体从这里开始。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 1 行</small><div class="mt-pair"><div><b>A 版</b><code>.method public static next(I)I</code><span>这是静态方法。传入的整数 <span data-count="Ain">3</span> 放在 p0。末尾的 I 表示还会交回一个整数。</span></div><div><b>B 版</b><code>.method public static next(I)I</code><span>这是静态方法。传入的整数 <span data-count="Bin">3</span> 放在 p0。末尾的 I 表示还会交回一个整数。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 2 行</small><div class="mt-pair"><div><b>A 版</b><code>.locals 1</code><span>为这次计算留出一个局部位置 v0。它现在还没有结果。</span></div><div><b>B 版</b><code>.locals 1</code><span>为这次计算留出一个局部位置 v0。它现在还没有结果。</span></div></div></div>
+</div>
+<div class="mt-action" id="mt-add"><strong>02　计算并返回</strong>
+<div class="mt-java"><small>Java · 第 2 行</small><div class="mt-pair"><div><b>A 版</b><code>return count + <mark>1</mark>;</code><span>先算 <span data-count="Ain">3</span> + 1，再交回 <span data-count="Aout">4</span>。分号结束这条语句。</span></div><div><b>B 版</b><code>return count + <mark>2</mark>;</code><span>先算 <span data-count="Bin">3</span> + 2，再交回 <span data-count="Bout">5</span>。分号结束这条语句。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 3 行</small><div class="mt-pair"><div><b>A 版</b><code>add-int/lit8 v0, p0, <mark>0x1</mark></code><span>从 p0 读出 <span data-count="Ain">3</span>，加 1，把 <span data-count="Aout">4</span> 写进 v0。这里还没有返回。</span></div><div><b>B 版</b><code>add-int/lit8 v0, p0, <mark>0x2</mark></code><span>从 p0 读出 <span data-count="Bin">3</span>，加 2，把 <span data-count="Bout">5</span> 写进 v0。这里还没有返回。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 4 行</small><div class="mt-pair"><div><b>A 版</b><code>return v0</code><span>从 v0 取出 <span data-count="Aout">4</span>，交给调用者。下次按键会把这个结果作为新输入。</span></div><div><b>B 版</b><code>return v0</code><span>从 v0 取出 <span data-count="Bout">5</span>，交给调用者。下次按键会把这个结果作为新输入。</span></div></div></div>
+</div>
+<div class="mt-smali"><details class="mt-quiz"><summary>add-int/lit8 里的 8 是要加的数吗？</summary><p>这里的 8 说明指令中的常数按 8 位有符号数编码。要加几，看最后一项。0x1 是 1，0x2 是 2。前面的 v0 是结果写入的位置，p0 是读取的位置。</p></details></div>
+<div class="mt-action" id="mt-end"><strong>03　标明方法的范围</strong>
+<div class="mt-java"><small>Java · 第 3 行</small><div class="mt-pair"><div><b>A 版</b><code>}</code><span>右花括号和第 1 行的左花括号配对。这里不再做计算。</span></div><div><b>B 版</b><code>}</code><span>右花括号和第 1 行的左花括号配对。这里不再做计算。</span></div></div></div>
+<div class="mt-smali"><small>smali · 第 5 行</small><div class="mt-pair"><div><b>A 版</b><code>.end method</code><span>这行标明方法声明到此结束。返回结果的是第 4 行。</span></div><div><b>B 版</b><code>.end method</code><span>这行标明方法声明到此结束。返回结果的是第 4 行。</span></div></div></div>
+</div>
+<div class="mt-terms">
+<details><summary>为什么 Java 第 2 行对应两行 smali？</summary><p>Java 把计算和返回写成一句。smali 第 3 行算出数字，第 4 行才把结果交回。按动作对照，就不需要让两边的行号一致。</p></details>
+<details><summary>从 8 开始，连续按两次，答案是什么？</summary><p>A 从 8 到 9，再到 10。B 从 8 到 10，再到 12。第二次输入已经不同。把滑块调到 8，页面会先算第 1 次，再点一次按钮就能验证。</p></details>
+<details><summary>如果按了两次，第二次仍然从 8 开始呢？</summary><p>这说明调用者又传入了 8。即使按很多次，A 每次也只返回 9，B 每次只返回 10。上面的练习会保存每次结果，这个假设则不会。</p></details>
+</div>
+<div class="mt-links"><a href="#mt-slots">回看寄存器</a><a href="#mt-terms">查术语</a><a href="#mt-start">回到导读 ↑</a></div>
+</div>
+
+<details class="mt-quiz"><summary>把同一句解释写进代码，注释应该放在哪儿？</summary><p>下面用 A 版演示原生注释。Java 用两条斜线，smali 用井号。短说明可以放在行末。需要解释两条指令的关系时，先在上方写一条完整的说明。</p>
+<p><b>Java · 第 2 行</b></p>
+<code class="mt-sample">return count + 1; // 原来的 count 没有改变</code>
+<p><b>smali · 第 3、4 行</b></p>
+<code class="mt-sample"># p0 保留输入，v0 暂存结果，直到调用者收到它。
+add-int/lit8 v0, p0, 0x1
+return v0</code>
+</details>
+
+**三段如何对应？**　在这个例子里，p0 接收本次输入，v0 暂存本次计算结果。对照时只看同一个段号。
+
+| 段号 | Java | smali |
+|---|---|---|
+| [01 接收](#mt-input) | 第 1 行 | 第 1、2 行 |
+| [02 计算和返回](#mt-add) | 第 2 行 | 第 3、4 行 |
+| [03 结束](#mt-end) | 第 3 行 | 第 5 行 |
+
+<details class="mt-quiz"><summary>为什么有的中文会写成反斜杠和数字？</summary><p>例如 <code>\u8ba1\u6570</code> 表示“计数”。这里每组反斜杠、字母 u 和四个十六进制数位代表一个 UTF-16 代码单元。有些字符会占两个代码单元。读说明时可以写出中文，核对原始文件时仍保留原来的写法。</p></details>
+
+## Part 2 方法论进阶篇
+
+### 04 读代码时先问什么
+
+**从哪里开始看？** 假如只记得屏幕上写着“计数”，先区分文字、计算和显示这三件事。找到这两个字，可以解释按钮叫什么。要知道按下去会发生什么，还需要知道按钮调用了哪个方法。
+
+**换一个方法，p0 还代表同一个东西吗？** 先看有没有 `static`，再看参数占几个位置。
+
+- **`p` 从参数开始编号。** 在刚才的静态方法里，`p0` 装的是传进来的整数。实例方法还需要知道“哪个对象在做这件事”，所以它的 `p0` 是当前对象（`this`），显式参数从 `p1` 开始。
+- **`v` 从整个寄存器区的开头编号。** 如果有一个局部位置和一个单格参数，`v0` 是局部位置，`v1` 和 `p0` 指的是同一个参数位置。
+- **两种计数方式。** 在这个例子里，`.locals 1` 只数局部位置，`.registers 2` 把参数位置也算上。声明时选一种即可。`long` 和 `double` 各占两个连续位置，所以参数个数不一定等于所占位置数。
+
+**再看数字怎么写。** `0x` 提醒你接下来按十六进制读。`0x1` 是 1，`0x10` 是 16。计数器里的 1 表示数量。如果一个值表示“是或否”，才按布尔值理解。
+
+<div class="mt-terms">
+<details><summary>为什么从 0x9 再加 1 会得到 0xA？</summary><p>十六进制用 0 至 9 和 A 至 F 表示一位数。A 是十，F 是十五。十五再加一才进位，写成 0x10。前面的 0x 只说明记数方式。</p></details>
+<details><summary>类型名很长，怎样判断有几个参数？</summary><p>把 <code>(ILjava/lang/String;)V</code> 分成三段。括号里的 I 是一个整数，L 开始到分号为止是一个字符串类型。括号外的 V 表示没有返回值。所以有两个显式参数。这里的分号属于类型名，和 Java 的语句结尾含义不同。</p></details>
+<details><summary>为什么一个 long 参数会占两个位置？</summary><p>一个普通寄存器位置能容纳 32 位数据。long 和 double 各用 64 位，需要两个相邻位置。一个静态方法只接收一个 long，如果还留一个局部位置，就需要三个位置。</p></details>
+</div>
+
+<span class="mt-old-link" id="283-零基础读-java-只需要盯-6-个东西"></span>
+
+**六个常见的 Java 写法**
+
+1. **方法头**　以 `public final boolean isEmpty(String text)` 为例，名字前的 `boolean` 说明结果为真或假。括号里的 `String` 是类型，`text` 是参数名。这里的 `final` 表示子类不能重写这个方法。
+2. **条件**　`if (...) { ... } else { ... }` 像一道选择题。括号里是问题。条件成立执行第一组花括号里的内容，否则执行第二组。遇到 `return` 时，这次调用会向调用者返回。
+3. **可见性**　`private` 限制访问范围，`public` 允许公开访问。能访问它和实际调用过它是两件事。
+4. **字段**　点号可以用来读对象保存的数据。例如 `counter.value` 是计数器当前保存的值。读到这个值，还不知道它是谁写入的。
+5. **编译器生成的代码**　`getXxx()` 可能用于读取属性，`INSTANCE` 常见于单例对象。它们可以帮助理解写法，但名字本身不足以证明代码的用途。
+6. **异常**　`try` 里放可能出错的操作。如果抛出与 `catch (Exception e)` 匹配的异常，就进入相应的处理段。读完正常情况后，记得再问一句“如果失败，会怎样？”
+
+<span class="mt-old-link" id="287-零基础读代码的-4-个常见误区都是-kotlin编译产物"></span>
+
+**读第二遍时，注意这四处细节**
+
+1. **调试行号和指令混在一起。** `.line 75` 记录源码行号，程序不会执行“第 75 次”。`.annotation` 是注解，有些会在运行时使用，不能一概忽略。
+2. **以为参数检查总能跳过。** `Intrinsics.checkNotNullParameter` 常由 Kotlin 编译器生成。如果传入空引用，它可能抛出异常，后面的计算就不会照常发生。
+3. **认为每次调用都得接结果。** 调用者可能只关心执行动作。例如让界面重画一次，就未必需要收到数字。
+4. **看见 `$` 就认定是协程。** 嵌套类、匿名函数和其他编译产物都可能带这个符号。lambda 可以先理解成一段能作为参数传递的代码。
+
+<span class="mt-old-link" id="288-10-分钟读懂一个陌生方法的-sop"></span>
+
+**合上注释，自己走一遍**
+
+1. **遮住方法体，读声明。** 先说出参数类型和返回类型，再猜一个合法的输入。
+2. **把名字换成数字。** 例如把 `count` 换成 3，在纸上写出每次计算后的值。
+3. **遇到条件，分两次走。** 假设规则是“数字等于 0 时显示暂无记录，否则显示数量”，分别用 0 和 3 试一次。
+4. **标出方法结束的位置。** 说出哪一步算出结果、哪一步返回结果，以及谁收到它。
+5. **写一句结论。** 把能确定的内容和仍然缺少的证据分开。最后用[计数器](#mt-compare)换一个起始值，看看预测是否正确。
+
+### 05 界面和服务器各能证明什么
+
+**用“保存笔记”理解客户端与服务器。** 你在手机上写下一句话，屏幕立即显示出来。即使此时没有网络，应用也可能把文字暂存在本地。其他设备能否读到它，取决于后续的同步。下面讨论的是不同环节各自能观察到什么，涉及远端实现的解释都需要独立验证。
+
+拿“笔记已保存”做一次判断。先写下能确认的事实，再想一个还能解释同一现象的原因。
+
+- **屏幕出现文字。** 可以确认界面更新了。也可能是应用先显示提示，稍后才开始同步。
+- **重启应用后还有这条笔记。** 可以确认这一次重新打开时还能读到它。只凭这一点，仍然无法区分本地保存和远端同步。
+- **另一台设备能看到相同内容。** 这是跨设备同步的证据。要知道服务器内部怎样保存和处理这条笔记，还需要相应的服务端记录。
+
+> [!WARNING]
+> 阅读旧版案例无需卸载应用。卸载可能清除本地数据，安装包备份也不等于个人数据备份。
+
+### 06 语言与文件格式
 
 <div class="mt-terms" id="mt-terms">
 <strong>术语速查</strong>
@@ -35,43 +263,63 @@ lang: zh-CN
 <details><summary>界面、客户端、服务器，指的是同一处吗？</summary><p>你看到的按钮和数字是界面。手机上运行的程序是客户端。远端负责接收或处理请求的程序叫服务器。看到数字改变，只能直接证明界面更新了。</p></details>
 </div>
 
-> **案例范围**　本文记录的是已失效的某运动 App 6.14（versionCode 157），样本为 `base.apk`，涉及 `classes3.dex`。分析在授权范围内进行。平台名称、包名、域名及签名指纹已脱敏，`com.example.runapp` 和 `api.example.com` 是占位符。文中界面以 MT 管理器 2.x 为准。计数器是另写的教学例子，旧版的观察结果不能直接推广到其他版本。
+**先分清你正在看的东西。** Java、Kotlin 和 JavaScript 是编程语言。XML 和 JSON 是组织数据的格式。WebView 是在应用里显示网页的组件。JNI 是 Java 等代码与原生代码交互的接口。`.so` 通常是编译后的共享库。
+
+例如，计数器的按钮文字可以存在资源文件里，点击后“加几”由程序决定，当前数字还可能保存在本地。它们都和同一个按钮有关，但回答的是三个不同的问题。
+
+**反编译视图能回答什么？** APK 运行时用到的是编译后的指令。JADX 尝试把这些指令还原成容易阅读的 Java。局部变量名、循环和条件的写法都可能和原始源码不同。遇到 `/* JADX WARN */`，先把附近的还原结果标成待核对。警告本身不能证明原程序有错。
+
+**看清配置和界面的区别。** Manifest 用来声明应用的组件等信息。界面的文字和布局可以放在资源文件里。看到一个名为“计数”的按钮，只能说明界面上有这段文字。每次究竟加几，要回到计算规则。
+
+**先看值两边有没有引号。** 在 JSON 里，`{"count": 3}` 保存的是数字，`{"count": "3"}` 保存的是文字。两者打印出来可能都是 3，程序读取时却要按不同类型处理。JSON 描述数据的组织方式，文件存在哪、关掉应用后是否还在，是另外两个问题。
+
+**同一个按钮，也可以写成网页。** HTML 描述页面上有什么，CSS 决定它看起来怎样，JavaScript 可以响应点击。WebView 是 Android 应用里显示网页的组件。仅看按钮外观，通常分不清它来自网页还是原生界面。
+
+**先读懂缩写。** JNI 是 Java 和原生代码之间的接口。一个方法可以在 Java 这边声明，具体计算却由原生库完成。只看到声明时，可以确认输入和输出类型，计算过程仍然未知。
+
+### 07 怎样核对 AI 的解释
+
+<span class="mt-old-link" id="284-用-ai-读代码的-6-条规矩决定你得到模型在带你看还是模型在编"></span>
+
+假如 AI 解释说“这个方法每次都会让屏幕加 1”，你可以这样核对。
+
+1. **先保护隐私。** 只使用能公开的教学片段。真实账号、设备标识、密钥和私人记录不要放进提问里。
+2. **说明自己已经懂了什么。** 例如“我知道 count 是输入，但不理解 return 把值交给谁”。
+3. **给足必要的上下文。** 连同方法声明一起看。只留一个加号，看不出它在做加法还是连接文字。
+4. **要求逐句标明依据。** `return count + 1;` 能说明方法交回一个结果。屏幕是否刷新，还要看调用方。
+5. **换一组输入。** 把 3 换成 0，再换成 8。若解释在某次计算中对不上，先核对那一步。
+6. **用自己的话复述。** 可以说“这个方法把收到的整数加 1 再交回去。只看这段，还不知道界面显示什么”。
+
+如果样本里的方法名还保留着原意，AI 往往可以给出通顺的解释。检验它是否讲对，有个简单办法。先让它预测 `next(3)` 会返回几，再请它指出每一步的输入和结果。接着自己把 3 换成 8，看看解释是否仍然成立。分享片段前，去掉个人信息、账号标识和密钥。
+
+> **自测**　如果回答写着“这个方法返回 4，所以用户能在别的设备上看到 4”，试着在“所以”前停住。前半句可以用输入和计算规则核对，后半句还需要保存与同步的证据。
+
+> [!TIP]
+> 让 AI 先说明它看到了什么，再指出缺哪些信息。几种说法听起来一致，也可能只是重复了同一个错误。
+
+## Part 3 附录字典篇
+
+### 08 旧版案例记录
+
+**关于旧编号**　以下是历史案例。文中引用的 0、2.8、3.4 等编号属于当时的记录，保留作交叉核对。主文的 01 至 10 是本次整理后的阅读顺序。读完前两篇，已经可以独立完成计数器练习。
+
+[回到全文目录](#mt-start) · [查术语](#mt-terms)
+
+#### 0. 一页总览：到底要改哪 14 个地方
+
+
+**原始资料索引**　历史记录沿用旧文中的版本号和文件行号。主案例共 14 项，另有 1 项补充记录。完整索引只保留在[附录 C](#10-附录-c-代码对照)。
 
 ---
 
-## 0. 一页总览：到底要改哪 14 个地方
+#### 0.5 为什么要改这 14 个地方？（先看懂，再动手）
 
 
-| #  | 类（都在 `com.example.runapp` 下） | 方法（方法列表里显示的样子）                                                                                                 | 改成                |
-| -- | --------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------- |
-| 1  | `util.SecurityHelper`             | `checkSecurity(Landroid/content/Context;)Z`                                                                    | 直接 `return true`  |
-| 2  | `util.SecurityHelper`             | `isEnvSuspicious(Landroid/content/Context;)Z`                                                                  | 直接 `return false` |
-| 3  | `util.SecurityHelper`             | `isSuspicious(Landroid/content/Context;)Z`                                                                     | 直接 `return false` |
-| 4  | `LicenseHelper`                   | `verifyDetailed(Landroid/content/Context;)Lcom/example/runapp/LicenseHelper$LicenseInfo;`                 | 返回永久授权对象          |
-| 5  | `LicenseHelper`                   | `runCheckinDetailed(Landroid/content/Context;)Lcom/example/runapp/LicenseHelper$LicenseInfo;`             | 同上                |
-| 6  | `LicenseHelper`                   | `verify(Landroid/content/Context;)Z`                                                                           | `return true`     |
-| 7  | `LicenseHelper`                   | `runCheckin(Landroid/content/Context;)Z`                                                                       | `return true`     |
-| 8  | `RunLimitHelper`                  | `request(Landroid/content/Context;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V`                        | 直接回调「放行 + 本地票据」   |
-| 9  | `SecureChannel`                   | `fetchRoutePack(Landroid/content/Context;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V` | 不联网，用画出的点本地生成轨迹   |
-| 10 | `RemoteConfig`                    | `get()Lcom/example/runapp/RemoteConfig$Config;`                                                           | 永远返回内置默认配置        |
-| 11 | `RemoteConfig`                    | `loadCached(Landroid/content/Context;)V`                                                                       | 空方法               |
-| 12 | `RemoteConfig`                    | `refresh(Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V`                                          | 空方法               |
-| 13 | `RemoteGuard`                     | `apply(Landroid/app/Activity;)V`                                                                               | 空方法               |
-| 14 | `UpdateHelper`                    | `checkUpdate(Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V`                                      | 直接回调 `null`（无更新）  |
+下面是样本当时的流程笔记。界面反馈、设备上的计算和远端状态是三种不同的证据，不能只凭其中一种推断其余两种。
 
-> 只改 **`classes3.dex`**。`classes.dex`（地图等第三方库）和 `classes2.dex` 不要动。  
-> 每个方法都是"整个方法体替换"——所以不需要看懂原代码，照着粘贴即可。粘贴内容里的英文双引号、大小写一个都不能改。
+##### 0.5.1 正常流程长什么样（6 道关卡）
 
-原理一句话：APK 里的 `classes3.dex` 是手机执行的字节码，MT 的「Dex 编辑器++」把 dex 显示成文本（叫 smali），改 smali 就是改字节码；改完重新签名才能装。我们把这 14 处校验的"结论"直接改成"通过"。
-
----
-
-## 0.5 为什么要改这 14 个地方？（先看懂，再动手）
-
-
-> 一句话：这个 App 的“能不能用”不是本地判断的，而是 **6 道关卡** 一路问服务器。改 APK 改不了服务器，所以我们把“客户端收到服务器答案之后做判断”的那几句话改掉——服务器说什么已经不重要了。
-
-### 0.5.1 正常流程长什么样（6 道关卡）
+<details class="mt-fold"><summary>原始记录 · 纯文本示意图</summary>
 
 ```
 DemoRunApp.onCreate()                      ← App 一启动先过这里
@@ -105,7 +353,9 @@ RunningActivity 结束 → RunLimitHelper.finishRun()  action=finish-run
      服务器回 passed/msg → 客户端“只打一行日志”，不影响任何界面 → 所以这处不用改
 ```
 
-### 0.5.2 三个原则（为什么不是“每处都改”）
+</details>
+
+##### 0.5.2 三个原则（为什么不是“每处都改”）
 
 1. **改“返回结论”的方法，不改“用结论”的地方。**
    - 例：`LicenseActivity`、`LicensedActivity` 两处都调 `verifyDetailed()` 并只看 `authorized`；只改 `verifyDetailed()` 恒返回“已授权”，两个页面一起生效，比逐个改 UI 分支稳得多。
@@ -117,7 +367,7 @@ RunningActivity 结束 → RunLimitHelper.finishRun()  action=finish-run
    - `route-pack` 的密文用 token 派生密钥，还带 HMAC，没 token 造不出来；但客户端解密后只把它当“一份经纬度列表 + 一个里程”用。而列表来自你画的 `outline`，那客户端干脆自己把 `outline` 转成 `LatLng` 就好了——不碰加密，从根上不需要服务器。
    - 授权同理：不改服务器数据库，只改“客户端信不信服务器的结论”。
 
-### 0.5.3 每道关卡不改会怎样 + 我们怎么改
+##### 0.5.3 每道关卡不改会怎样 + 我们怎么改
 
 | 关卡        | 服务器原意（给付费/白名单用户用的流程）                                                              | 不改的后果                                                                                                                    | 我们的改法                                                                                                                            |
 | --------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -128,7 +378,7 @@ RunningActivity 结束 → RunLimitHelper.finishRun()  action=finish-run
 | ⑤ 远程配置/强更 | 服务器随时下发：`feature_run=false` 暂停跑步、`version_code_min>157` 强制更新、公告、每日上限、提示语等（RSA 验签） | 可能今天能用、明天被“强制更新/功能暂停”卡死                                                                                                  | `RemoteConfig.get()` 恒返回内置 `DEFAULTS`（全是安全出厂值）；`loadCached/refresh` 置空（不读缓存、不联网）；`RemoteGuard.apply` 置空（不弹窗）                     |
 | ⑥ OTA 更新  | `checkUpdate` 拉到“强制更新”就弹不可取消的“必须更新 vX”                                            | 授权页/设置页都可能被强制更新拦住                                                                                                        | `checkUpdate` 直接回 `null`（= 没有新版本）                                                                                                |
 
-### 0.5.4 为什么偏偏是这些“魔法值”
+##### 0.5.4 为什么偏偏是这些“魔法值”
 
 | 填的值                                                    | 为什么这么填                                                                                                                                                                                    |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -141,44 +391,28 @@ RunningActivity 结束 → RunLimitHelper.finishRun()  action=finish-run
 
 <span id="055-为什么改完必须重签名--先卸载旧版" class="mt-old-link"></span>
 
-### 0.5.5 签名和安装有什么关系？
+##### 0.5.5 签名和安装有什么关系？
 
 签名可以帮助 Android 核对安装包内容和签名者身份。即使文件名一样，只要包里的内容变了，原来的签名就可能不再有效。系统判断能否把一个包当作已安装应用的更新时，还会检查签名身份是否兼容。
 
 **先保护数据。** 卸载通常会删除应用的本地数据。阅读本文不需要卸载任何应用，也不用给文件管理器额外权限。
 - 主动不处理 `finish-run`：`RunningActivity` 里它的回调只有 `Log.d("finish-run passed=...")` 一行，没有任何 `if` 分支、不改 UI、不拦流程；改了等于白改。
 
----
-
-<span id="06-ai-时代学习权重全书学什么--交给-ai-什么地图" class="mt-old-link"></span>
-
-## 0.6 第一次读，学到哪一步就够了？
-
-先试着回答下面三个问题。哪一道说不清，就点开哪一道。
-
-<div class="mt-terms">
-<details><summary>只看到 next(3)，知道结果吗？</summary><p>不知道。3 是传进去的数字，名字 next 没有说明每次加几。还要读方法体，也就是花括号里的内容。<a href="#mt-first">读一行声明</a></p></details>
-<details><summary>方法交回了 4，屏幕就一定显示 4 吗？</summary><p>不一定。调用它的代码可以显示 4、保存 4，也可以不用这个结果。<a href="#mt-slots">看一次计算的过程</a></p></details>
-<details><summary>按第二次时，该从 3 算还是从 4 算？</summary><p>取决于按钮有没有把第一次的结果保存下来。保存并传入 4，下一次就从 4 算。每次都传 3，就永远从 3 算。<a href="#mt-compare">在计数器里试一次</a></p></details>
-</div>
-
----
-
-## 1. 准备工作（5 分钟）
+#### 1. 准备工作（5 分钟）
 
 只读基础讲解和计数器练习，不需要安装工具。下面的界面说明留给需要对照旧版环境的读者。
-### 1.1 装 MT 管理器
+##### 1.1 装 MT 管理器
 
 MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右两个目录。先看顶部路径，确认自己正在看哪个文件夹。涉及存储权限时，先确认访问范围是否符合你的需求。
 
-### 1.2 拿到 6.14 的原版 APK
+##### 1.2 拿到 6.14 的原版 APK
 
 任选一种：
 
 - **手机已装官方 6.14**：MT 侧滑菜单 →「安装包提取」→ 找到「目标运动 App」→ 提取到 `/sdcard/MT工作/`。
 - **有微信发来的 `base.apk`**：微信里点开文件 → 右上角「…」→「用其他应用打开」→ 选 MT 管理器（或先保存到手机，文件通常在 `Download/WeiXin/` 或 `Android/data/com.tencent.mm/MicroMsg/Download/`）。
 
-### 1.3 建工作目录、备份、改名
+##### 1.3 建工作目录、备份、改名
 
 1. MT 主页 → 进入 `/sdcard/` → 新建文件夹 `MT工作`。
 2. 把 `base.apk` 复制进 `/sdcard/MT工作/`。
@@ -190,29 +424,29 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 
 ---
 
-## 2. 先练 4 个基本动作
+#### 2. 先练 4 个基本动作
 
 **先分清三个层次。** 文件列表里看到的是安装包。打开包后看到的是包内文件。进入 DEX 视图后，才会看到类和方法。找不到刚才的内容时，先看看现在处在哪一层。
-### 动作 A：打开 Dex 编辑器++
+##### 动作 A：打开 Dex 编辑器++
 1. 在 `/sdcard/MT工作/` 点击 `6.14_work.apk` → 弹菜单 → 选「**查看**」（进入压缩包内部）。
 2. 看到：`AndroidManifest.xml`、`classes.dex`、`classes2.dex`、`classes3.dex`、`lib`、`res`、`resources.arsc`、`META-INF`……
 3. **点击 `classes3.dex`** → 弹出方式选择 → 选「**Dex 编辑器++**」→ 勾选 `classes3.dex` → 确定。
 4. 进入后看到包名树：`com` → `example` → `runapp` → `...`。上方有**放大镜（搜索）**。
 
-### 动作 B：搜类 / 进类
+##### 动作 B：搜类 / 进类
 - 方式 1（搜索）：点放大镜 → 输入类名（如 `SecurityHelper`）→ 搜索类型选「**类名**」→ 点结果进入。
 - 方式 2（翻目录）：`com` → `example` → `runapp` → `util` → 点 `SecurityHelper`。
 
-### 动作 C：找到方法并进入编辑
+##### 动作 C：找到方法并进入编辑
 1. 类页面下方是「方法」列表，显示形如 `checkSecurity(Landroid/content/Context;)Z` 的一行行（括号里是参数，末尾是返回值）。
 2. 点目标方法 → 进入方法详情（能看到 smali 代码）。
 3. 点右上角菜单/铅笔图标 →「**编辑**」（或「编辑代码」）→ 进入文本编辑界面，能看到 `.method ...` 开头、`.end method` 结尾的整段文本。
 4. **长按 → 全选 → 删除 → 粘贴**（粘贴前先把本文对应代码块整段复制到剪贴板——在手机上看本文时，长按代码块复制；建议电脑/另一台设备看、手机 MT 操作，或者把本文发到手机备忘录）。
-5. 点右上角「**保存**」（磁盘图标/√）。**
-   - 如果 MT 提示"仅可编辑方法体/签名行不能改"：保留首行 `.method ...` 和末行 `.end method` 原样不动，只把两行中间的内容全选替换成代码块中间的内容（每个代码块都是完整方法，首尾行一致）。
+5. 点右上角「**保存**」（磁盘图标/√）。
+   - 如果 MT 提示「仅可编辑方法体/签名行不能改」：保留首行 `.method ...` 和末行 `.end method` 原样不动，只把两行中间的内容全选替换成代码块中间的内容（每个代码块都是完整方法，首尾行一致）。
 6. 返回方法列表 → 继续改下一个方法。
 
-### 动作 D：保存 dex 并写回 APK（最容易忘！）
+##### 动作 D：保存 dex 并写回 APK（最容易忘！）
 1. 改完一个类（或全部类）后，**按返回键**退出到类列表 → 再返回到 dex 界面，MT 会提示「**是否保存修改**」/右上角有「保存」→ 点保存（可能要等几秒，MT 重新生成 dex）。
 2. 再返回，回到 APK 压缩包浏览界面，会问「压缩包已被修改，是否更新？」→ 选「**确定/更新**」。
 3. 返回文件列表后 `6.14_work.apk` 的修改时间/大小会变。**每次改完都走一遍 A→D，别攒着，防手滑把 dex 改坏**。
@@ -221,13 +455,13 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 
 ---
 
-## 2.5 定位授权函数：从零开始怎么找（MT 实操）
+#### 2.5 定位授权函数：从零开始怎么找（MT 实操）
 
 **术语说明**　下文的“命中”只表示搜到了某段文字。“入口”指一段流程从哪里开始。“落点”指跳转后从哪里继续读。同名方法可能出现在不同类中。
 > 第 3 节直接告诉了你改哪 14 个方法；这一节讲**“没人告诉你的情况下，怎么自己把它找出来”**。学会这一节，以后换新版、换别的 App 都能自己定位。
 > 共用入口：MT 的 Dex 编辑器++ 里点**放大镜**打开搜索页，搜索类型可在 **类名 / 方法名 / 字段名 / 字符串 / 代码** 之间切换（不同版本文案略有差异）。
 
-### 2.5.1 定位顺序：5 个入口，从“最省事”到“最费劲”
+##### 2.5.1 定位顺序：5 个入口，从“最省事”到“最费劲”
 
 | 顺序 | 入口 | MT 里怎么做 | 适合场景 |
 |---|---|---|---|
@@ -239,7 +473,7 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 
 > 口诀：**先搜字（界面文案），再顺藤（入口 → 调用），后猜名（类名/方法名），遇到混淆就搜协议。**
 
-### 2.5.2 实战：在 6.14 里 5 分钟定位到授权函数（跟着点）
+##### 2.5.2 实战：在 6.14 里 5 分钟定位到授权函数（跟着点）
 
 **路线 A：从界面文案搜（最快，新手先走一遍）**
 
@@ -267,7 +501,7 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 2. 搜 `run-checkin` 会命中同一个类；搜 `尚未授权` 命中 `LicenseActivity` 调的协程类 `p`、`o`。
 3. 搜类名 `LicenseActivity`（入口 Activity 名一般不改）→ 看它的 `t()` → 跟到 `p` → `o` → 最后落到 `r.o(...)`。
 
-### 2.5.3 找到之后，怎么确认“这就是授权函数”（三条判据）
+##### 2.5.3 找到之后，怎么确认“这就是授权函数”（三条判据）
 
 | 判据 | 在 MT 里看什么 | 6.14 对应 |
 |---|---|---|
@@ -277,7 +511,7 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 
 三条都中 = 授权函数。只有 ① 没有 ③（如 `isSuspicious`）= 辅助校验；只有 ③ 没有 ①②（如 `getSerial` 只负责拼 `SN-<android_id>`）= 工具方法，**别改**。
 
-### 2.5.4 常见误判（别改错地方）
+##### 2.5.4 常见误判（别改错地方）
 
 - **`getSerial` / `getFingerprint` / `getLegacyFingerprint`**：只是拼设备号发给服务器，不判断授权 → 不用动。
 - **`checkSecurity`**：是“签名/环境”校验（第 ① 关），不是授权；但它失败会把整个 App 锁进 Tamper 页 → 必须改，但改它是“让改过的包能跑”，不是“破解授权”。
@@ -285,7 +519,7 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 - **`RunLimitHelper.check`**：不是授权，是“次数”，但和授权一起卡流程 → 要改它的总出口 `request`。
 - **`LicenseActivity` 本身**：改它的 `onCreate` 跳过校验也行，但 `LicensedActivity`（主页基类）还会再验一次 → 不如直接改底层的 `verifyDetailed`（改结论、不改用法）。
 
-### 2.5.5 “看到现象 → 该搜什么 → 命中谁”对照表（6.14 全部落点）
+##### 2.5.5 “看到现象 → 该搜什么 → 命中谁”对照表（6.14 全部落点）
 
 | 你看到的 / 想找的 | 先用什么搜 | 命中 |
 |---|---|---|
@@ -298,7 +532,7 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 | 服务器地址在哪 | 字符串 `api.php`、`.example.com` | `LicenseHelper`、`RemoteConfig`、`UpdateHelper`、`CrashReporter` |
 | 服务器让带什么参数 | 字符串 `issue-token`、`fingerprint`、`cert_fp`、`run_ticket` | `LicenseHelper.issueToken`/`callWithToken`、`RunLimitHelper`、`SecureChannel` |
 
-### 2.5.6 MT 里定位时的小技巧
+##### 2.5.6 MT 里定位时的小技巧
 
 1. **先翻译再看**：进类后右上角菜单切「翻译」，smali 变 Java 伪代码，找 `if (authorized)`、`return true` 这类判断比看 smali 快；看懂后再切回 smali 改。
 2. **搜索类型别选错**：搜中文文案一定用「字符串」；搜 `verifyDetailed` 这种名字用「方法名」；搜类用「类名」。
@@ -309,14 +543,14 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 
 ---
 
-## 2.6 怎么结合 AI 快速定位（以及 AI 的能与不能）
+#### 2.6 怎么结合 AI 快速定位（以及 AI 的能与不能）
 
-先自己用一句话描述观察到的现象，再看 AI 的解释有没有多说一步。例如，“按钮变灰了”是观察结果，“网络断开了”只是可能的原因。第 2.8 节讲如何核对一行代码，第 2.13 节讲如何检查整段回答。
+先自己用一句话描述观察到的现象，再看 AI 的解释有没有多说一步。例如，“按钮变灰了”是观察结果，“网络断开了”只是可能的原因。[第 04 节](#04-读代码时先问什么)讲如何核对一行代码，[第 07 节](#07-怎样核对-ai-的解释)讲如何检查整段回答。
 
 > 先说清楚边界：你直接拿一个 APK 让通用 AI（ChatGPT / Claude / DeepSeek / 豆包等）“帮我破解掉 / 给我破解补丁 / 绕过它的授权”，**大多数会被拒绝，或者只回一段泛泛而谈的科普**。这不是因为你措辞不对，也不是 AI “不会”，而是各家产品对“生成破解补丁 / 绕过授权 / 绕过安全校验”这类请求有策略限制，改措辞、换模型、循环追问通常只是浪费时间。
 > 但 AI 在**“读懂代码、生成搜索词、归类候选类、解释 smali、解释报错、写辅助脚本”**这些“定位”环节非常好用。正确姿势是：**别让 AI 写补丁，把“定位”拆成它能干的子任务**——定位清楚了，改哪、改成什么你自己定，最后在 MT 里动手。
 
-### 2.6.1 人机分工表
+##### 2.6.1 人机分工表
 
 | 环节 | AI 可以帮你做 | 必须你自己做（AI 做不了/不该做） |
 |---|---|---|
@@ -331,7 +565,7 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 
 一句话：**AI 当“副驾驶/查资料/读代码的翻译”，方向盘在你手里。**
 
-### 2.6.2 结合 AI 的 5 步快速定位流水线
+##### 2.6.2 结合 AI 的 5 步快速定位流水线
 
 **第 1 步：让 AI 出“搜索关键词表”**
 把 App 的大概信息（包名可脱敏、语言技术栈、版本、有没有混淆）丢给 AI，让它按「类名 / 方法名 / 字符串 / 代码指令」四类各列 10~15 个关键词（模板 A）。你拿着词表去 MT 的 Dex 编辑器++ 里逐个搜——比盲搜快得多，也能覆盖到你没想到的问法（比如 `isVip`、`entitlement`、`trial`、`quota`、`credit`）。
@@ -348,9 +582,10 @@ MT 管理器打开后会显示文件列表。有些屏幕会同时显示左右�
 **第 5 步：报错 / 语法问题交给 AI，改由你完成**
 在 MT 里替换 smali 保存报错时，把**报错原文 + 你贴的那段**丢给 AI 问原因（模板 E），通常它指出的就是 `.registers` 数、`.end method` 缺失、修饰符不对这类问题。按提示自己改回去，不依赖它出补丁。
 
-### 2.6.3 可直接复制的提示词模板（模板都写明了“不要给补丁”，更容易得到有用的回复）
+##### 2.6.3 可直接复制的提示词模板（模板都写明了“不要给补丁”，更容易得到有用的回复）
 
-**模板 A · 出关键词表**
+<details class="mt-fold"><summary>模板 A · 出关键词表</summary>
+
 ```
 我在做安卓逆向学习（自己的测试机 + 自己的测试 App），在 MT 管理器的 Dex 编辑器++ 里手工定位代码。
 App 情况：包名 com.example.demo，版本 6.14，Kotlin + Java，未加固，类名未混淆，启动页叫 LicenseActivity。
@@ -358,44 +593,65 @@ App 情况：包名 com.example.demo，版本 6.14，Kotlin + Java，未加固�
 只要关键词和解释，不要给任何修改或破解补丁。
 ```
 
-**模板 B · 给类名清单分组**
+</details>
+
+<details class="mt-fold"><summary>模板 B · 给类名清单分组</summary>
+
 ```
 下面是一个 APK 反编译出来的类名清单（只有类名，已脱敏）。请按「入口 Activity / 授权 / 次数配额 / 网络与加密 / 远程配置 / 更新 / 安全检测 / 界面」分组，说明每组可能干什么，并指出最可能藏着“授权判断函数”的 3 个类及理由。
 （粘贴纯类名清单）
 ```
 
+</details>
 
-**模板 C · 只解释 smali**
+
+<details class="mt-fold"><summary>模板 C · 只解释 smali</summary>
+
 ```
 请解释下面这段 smali 方法：它有哪些入参、返回什么类型、每个分支在什么条件下走、在什么情况下返回 true / false。只做代码解释，不要写修改后的代码。
 （粘贴一段脱敏 smali）
 ```
 
-**模板 D · 理调用链**
+</details>
+
+<details class="mt-fold"><summary>模板 D · 理调用链</summary>
+
 ```
 下面是从入口页到某个判断函数的几段反编译代码（已脱敏）。请画出“谁调用谁”的链条，并标出每一步“返回什么值决定继续、什么值决定中断/回到授权页”。
 （粘贴几段方法代码片段）
 ```
 
-**模板 E · 问报错**
+</details>
+
+<details class="mt-fold"><summary>模板 E · 问报错</summary>
+
 ```
 我在 MT 管理器里编辑 smali 后保存，报错如下：
 <粘贴报错原文>
 我改的是这个方法（原样贴在下面）。请分析报错原因，指出应该检查哪一行、哪里不适配，不要给我重写后的方法。
 ```
 
-**模板 F · 写“定位计划”**
+</details>
+
+<details class="mt-fold"><summary>模板 F · 写“定位计划”</summary>
+
 ```
 我要在 MT 管理器里手工定位一个自己测试 App 的授权判断函数。已知：入口 Activity 是 LicenseActivity，授权页按钮文字是“立即验证”，界面还有“今日次数已用完”文案。
 请给我一个不超过 8 步的定位计划，每步写清：在 MT 里点哪里、搜索类型选什么、输入什么关键词、看到什么结果算命中、下一步跟什么。
 ```
 
-**模板 G · 帮我写扫描/整理用的小脚本（不涉及修改 APK）**
+</details>
+
+<details class="mt-fold"><summary>模板 G · 帮我写扫描/整理用的小脚本（不涉及修改 APK）</summary>
+
 ```
 请用 Python + androguard 写一个小脚本：读取一个 APK，列出所有 dex 中包名以 com.example 开头的类名和方法名，按类排序输出到文本文件。只读取不修改。
 ```
 
-**模板 H · Frida 调试日志骨架**
+</details>
+
+<details class="mt-fold"><summary>模板 H · Frida 调试日志骨架</summary>
+
 ```
 这是我自己的测试 App 的两个类和方法签名：
 com.example.demo.LicenseHelper#verifyDetailed(Context) -> LicenseHelper$LicenseInfo
@@ -403,7 +659,9 @@ com.example.demo.RunLimitHelper#request(Context, String, Function1) -> void
 请给一份 Frida 脚本骨架：hook 这些方法并打印入参和返回值用于调试，不改变返回值。
 ```
 
-### 2.6.4 配套：一条命令把“类名清单”导出来喂给 AI
+</details>
+
+##### 2.6.4 配套：一条命令把“类名清单”导出来喂给 AI
 
 电脑上（本机已有 androguard 环境）可以用下面脚本把 `classes3.dex` 的类名导成 txt，直接贴给 AI 做第 2 步：
 
@@ -425,7 +683,7 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 
 > 把 `classes_for_ai.txt` 里 `com.example` 开头的行筛出来（约 250 行，脱敏成 `com.example` 再到 AI 那里也够用），贴进模板 B。
 
-### 2.6.5 脱敏：发给 AI 之前把这 5 类信息换掉
+##### 2.6.5 脱敏：发给 AI 之前把这 5 类信息换掉
 
 | 原文 | 换成 |
 |---|---|
@@ -435,7 +693,7 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 | 签名证书哈希、APK 路径、手机号等 | 删除 |
 | 整个 APK 或整个 dex 文件 | **不要上传**（公共 AI 不需要、也可能塞不下）；只贴相关方法的片段 |
 
-### 2.6.6 为什么别跟 AI 较劲“帮我出破解补丁”
+##### 2.6.6 为什么别跟 AI 较劲“帮我出破解补丁”
 
 - 各家模型对“生成绕过授权/付费校验的成品补丁”普遍有策略限制；你换说法（“研究”“学习”“自用”）要小心——**改写用途来诱导输出本身就不是好用法**，而且通常也拿不到直接能用的东西。
 - 就算某次 AI 给了个“补丁”，它也很可能**瞎编类名/方法名/偏移**（模型看不到你手机里的真实 APK，只能根据你贴的内容推断）。**唯一可信的是你在 MT 里搜到、点开、亲眼看到的 smali 和界面行为。**
@@ -443,34 +701,34 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 
 ---
 
-## 2.7 怎么自己检查：要改哪里 · 用什么加密 · 服务器验什么
+#### 2.7 怎么自己检查：要改哪里 · 用什么加密 · 服务器验什么
 
 **读这一节时，给结论加上来源。** 写在客户端代码里的内容可以直接引用。设备上发生的事需要运行记录。服务器内部的行为若没有独立证据，只能写成推测。
 > 想把检验点“全部找全、一个不漏”，并且拿到 6.14 的 54 条全量清单，看 2.10 节。
 
-> 2.5 教了"按现象找函数"，这一节教**"怎么把'要改哪些地方、用了什么加密、服务器在验什么'检查出来"**——也就是拿到一个没见过的包时，怎么用 MT 里的搜索 + 读 smali，把这三件事逐条核实、写成自己的清单。
+> 2.5 教了“按现象找函数”，这一节教**“怎么把'要改哪些地方、用了什么加密、服务器在验什么'检查出来”**——也就是拿到一个没见过的包时，怎么用 MT 里的搜索 + 读 smali，把这三件事逐条核实、写成自己的清单。
 
-### 2.7.1 先分清三个问题（别混在一起）
+##### 2.7.1 先分清三个问题（别混在一起）
 
 | 问题 | 本质 | 主要靠什么查 | 查完的产物 |
 |---|---|---|---|
-| ① 哪些地方需要改？ | 找出**所有"返回值决定能不能继续"的门禁** | 界面拦截文案 → 反推 `if` 条件 → 条件来源方法 | 「拦截点 → 来源方法 → 改法」清单（2.7.2） |
+| ① 哪些地方需要改？ | 找出**所有“返回值决定能不能继续”的门禁** | 界面拦截文案 → 反推 `if` 条件 → 条件来源方法 | 「拦截点 → 来源方法 → 改法」清单（2.7.2） |
 | ② 用了什么加密？ | 识别代码里的算法/密钥/用途 | 搜算法名与调用点 → 按特征表认 → 看 key/iv 从哪来 | 「算法 → key → 要不要碰」清单（2.7.3） |
 | ③ 服务器验什么？ | 从请求字段 + 响应字段倒推服务端逻辑 | 收集所有网络调用点的请求 JSON 字段与响应 `opt*` 字段 | 请求字段表、响应字段表、校验点推断（2.7.4） |
 
 三者关系：**③ 决定门禁在哪（服务端结论），② 决定你绕不绕得开（加密数据），① 决定你最终要改哪几个方法。**
 
-### 2.7.2 怎么检查“需要改哪里”：四步核对法
+##### 2.7.2 怎么检查“需要改哪里”：四步核对法
 
-**第 1 步：列出所有"拦路"的界面文案，反推它的 if 条件**
+**第 1 步：列出所有“拦路”的界面文案，反推它的 if 条件**
 
-1. 把 App 从启动到"用不了"过程中见过的拦截提示都记下来（弹窗、Toast、页面文字）。
+1. 把 App 从启动到“用不了”过程中见过的拦截提示都记下来（弹窗、Toast、页面文字）。
 2. MT 里 Dex 编辑器++ → 放大镜 → 搜索类型「**字符串**」→ 逐个搜这些文案。
-3. 命中后看方法里**哪一行 `const-string` 用了它**，往上看紧跟的 `if-*` 跳转，那个跳转的条件寄存器就是"门禁来源"。
+3. 命中后看方法里**哪一行 `const-string` 用了它**，往上看紧跟的 `if-*` 跳转，那个跳转的条件寄存器就是“门禁来源”。
 
 6.14 实测结果（照着做一遍）：
 
-| 界面拦截文案（搜这个） | 命中的位置 | 它依赖的"条件源" | 来源方法 |
+| 界面拦截文案（搜这个） | 命中的位置 | 它依赖的“条件源” | 来源方法 |
 |---|---|---|---|
 | `检测到重打包` / `疑似重打包` | `SecurityGuard.block`、`DemoRunApp.onCreate` | `checkSecurity(this)` 返回 false | `SecurityHelper.checkSecurity` |
 | `尚未授权` / `立即验证` | `LicenseActivity`（`checkLicense` → `showVerifyError` / `renderState`） | `verifyDetailed(...)` 返回的 `LicenseInfo.authorized == false` | `LicenseHelper.verifyDetailed` |
@@ -482,7 +740,7 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 
 > **一个拦截文案一个来源，全部列完 = 门禁清单就出来了。** 这一步只靠搜索，不需要看懂全部代码。
 
-**第 2 步：找全"所有联网的地方"，一个都别漏**
+**第 2 步：找全“所有联网的地方”，一个都别漏**
 
 1. 搜索类型选「**代码**」（或对反编译源码 grep），搜 `openConnection`（Java 里是 `new URL(...).openConnection()` 或 `HttpURLConnection`）。
 2. 只看包名属于业务包（`com.example.runapp` / `com.example.demo`）的，第三方 SDK（高德、百度、统计）一律跳过。
@@ -497,7 +755,7 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 | `UpdateHelper` | `update.php`、`changelog.json`（更新） | 是（强制更新弹窗） | 改 `checkUpdate` 回调 null |
 | `CrashReporter` | `crash.php`（崩溃/事件上报） | 否（只上报，无返回值影响流程） | 不改 |
 
-**第 3 步：对每个候选点问三个问题，写出"改/不改"判定**
+**第 3 步：对每个候选点问三个问题，写出“改/不改”判定**
 
 给每个方法画成一行表：
 
@@ -516,13 +774,13 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 | `CrashReporter.*` | 无/boolean | 仅上报 | 无 | 不改 |
 | `LicenseHelper.getSerial/getFingerprint` | String | 拼请求参数 | 只组数据不判断 | 不改 |
 
-判定规则（背下来）：**返回值被 `if` 或 `when` 用来决定"走/不走"的 → 是门禁；返回值只被拼进日志、请求参数、或纯展示文案（无分支）的 → 不是门禁。**
+判定规则（背下来）：**返回值被 `if` 或 `when` 用来决定“走/不走”的 → 是门禁；返回值只被拼进日志、请求参数、或纯展示文案（无分支）的 → 不是门禁。**
 
-**第 4 步：查漏——用"拦截点自查表"过一遍**
+**第 4 步：查漏——用“拦截点自查表”过一遍**
 
-改完后，按 2.7.2 第 1 步的文案表逐条问："这条拦截现在还会不会出现？来源函数被我改掉了吗？" 全部答"不会/已改"才算改全。漏一条的典型表现见第 7 节踩坑表（比如只改授权没改 `request` → 授权过了仍弹「今日次数已用完」）。
+改完后，按 2.7.2 第 1 步的文案表逐条问：“这条拦截现在还会不会出现？来源函数被我改掉了吗？” 全部答“不会/已改”才算改全。漏一条的典型表现见第 7 节踩坑表（比如只改授权没改 `request` → 授权过了仍弹「今日次数已用完」）。
 
-### 2.7.3 怎么检查“用了什么加密”：看代码认算法
+##### 2.7.3 怎么检查“用了什么加密”：看代码认算法
 
 **第 1 步：先搜算法名和加密 API（MT 搜索类型选「字符串」和「代码」）**
 
@@ -535,7 +793,7 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 | `Cipher;->getInstance`、`Mac;->getInstance`、`MessageDigest;->getInstance`、`Signature;->getInstance` | 加密 API 调用点（代码搜索） |
 | `Base64;->decode` / `Base64;->encode` | 只是编码，**不是加密**（新手最常见误判） |
 
-**第 2 步：按"特征 → 结论"对照，一条一条认**
+**第 2 步：按“特征 → 结论”对照，一条一条认**
 
 | 代码里出现 | 结论 | 关键参数在哪看 | 6.14 里对应 |
 |---|---|---|---|
@@ -547,7 +805,7 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 | 循环里 `charAt(i) ^ key.charAt(i % n)` 或 `[i] ^ k` | 异或混淆 | key 字符串/长度 | 6.05 `r.a()`：key=`kail_run_v2_cr_2026_8c4d` 还原出 URL |
 | `Signature.getInstance("SHA256withRSA")` + `verify(...)` + 内置 Base64 公钥 | RSA 验签（客户端只验服务器签名） | 公钥、签什么数据 | `RemoteConfig.verifySignature`、`UpdateHelper.verifyUpdateSign` |
 
-**第 3 步：把 key / iv / 密文的"来路"追清楚（三步法）**
+**第 3 步：把 key / iv / 密文的“来路”追清楚（三步法）**
 
 以 6.14 的 `SecureChannel` 为例：
 1. 找到加密调用点（搜 `AES/CBC/PKCS5Padding`）→ 在 `fetchRoutePack$lambda$1` 里。
@@ -557,18 +815,18 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
    - 密文 ← `Base64.decode(response.cipher)` → Base64 的 `cipher` 字段。
 3. 看结果给谁用：解密后 `ByteBuffer.getFloat()` 两两转 `LatLng`，再算 `distance` —— **只是把服务器给的点还原成经纬度**。
 
-**第 4 步：判断"要不要碰这个加密"（结论比算法更重要）**
+**第 4 步：判断“要不要碰这个加密”（结论比算法更重要）**
 
 | 加密数据的用途 | 例子 | 处理方式 |
 |---|---|---|
-| 服务器把**数据**加密给客户端用（客户端只解密） | `route-pack` 的 `cipher` | **不碰加密**：找"解密后的数据给谁用"（`LocationSimulator` 拿点数组），在那之前用本地数据替换（本例直接把画的点转 `LatLng`） |
-| 服务器把**结论**签个名让客户端验（客户端只验签） | `verify` 的 `sign`、`remote_config` 的 RSA 签名 | **不碰签名**：改"验完后的结论"（`verifyDetailed` 直接返回已授权）；或改"还验不验"（`RemoteConfig` 不刷新） |
+| 服务器把**数据**加密给客户端用（客户端只解密） | `route-pack` 的 `cipher` | **不碰加密**：找“解密后的数据给谁用”（`LocationSimulator` 拿点数组），在那之前用本地数据替换（本例直接把画的点转 `LatLng`） |
+| 服务器把**结论**签个名让客户端验（客户端只验签） | `verify` 的 `sign`、`remote_config` 的 RSA 签名 | **不碰签名**：改“验完后的结论”（`verifyDetailed` 直接返回已授权）；或改“还验不验”（`RemoteConfig` 不刷新） |
 | 客户端要自己算签名发给服务器、服务器会验 | 如果 `finish-run` 被客户端消费 | 这种最难：要么有密钥/算法完全写在客户端能算，要么就找服务端不校验的点。**本项目 6.14 没有需要客户端自己算并回传签名的拦路点**（`finish-run` 的回 `passed` 只 `Log.d`） |
 | 只是编码/混淆（Base64、XOR） | 6.05 的 URL、`cipher` 的 Base64 外壳 | 直接解，不需要密钥 |
 
 一句话：你只需要认得出"这是 AES-CBC / HMAC / SHA-256 / RSA 验签 / Base64 / XOR"分别是什么，然后看数据往哪流——数据只是给客户端用的，就绕开取数函数；结论是被客户端信的，就改结论。
 
-### 2.7.4 怎么检查“服务器验了什么”：从客户端倒推
+##### 2.7.4 怎么检查“服务器验了什么”：从客户端倒推
 
 **第 1 步：抄请求字段表（请求里发出去什么 = 服务端可能验什么）**
 
@@ -594,12 +852,12 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 - 轨迹类：`ok`、`msg`、`iv`、`cipher`、`sign`、`distance`
 - 结算类：`passed`、`msg`
 
-**第 3 步：从"字段 → 客户端怎么用"反推服务端校验强度**
+**第 3 步：从“字段 → 客户端怎么用”反推服务端校验强度**
 
 | 客户端怎么用这个字段 | 说明服务端是什么模式 | 你怎么绕 |
 |---|---|---|
-| 直接当结论用（`authorized` / `allowed` 为 true 就放行） | **服务端发结论，客户端轻信** | 改客户端"结论函数"的返回值（`verifyDetailed`、`request`） |
-| 只是校验响应没被篡改（`sign`、`ts` 窗口 ±600s） | 服务端防中间人/重放，**不防你改客户端** | 不用伪造签名——上层已经返回"已授权"后，这段验签代码根本不会执行到 |
+| 直接当结论用（`authorized` / `allowed` 为 true 就放行） | **服务端发结论，客户端轻信** | 改客户端“结论函数”的返回值（`verifyDetailed`、`request`） |
+| 只是校验响应没被篡改（`sign`、`ts` 窗口 ±600s） | 服务端防中间人/重放，**不防你改客户端** | 不用伪造签名——上层已经返回“已授权”后，这段验签代码根本不会执行到 |
 | 返回加密数据（`iv/cipher`）才能继续 | 服务端**控制数据** | 不碰解密，本地造数据（`RoutePack`） |
 | 客户端上报计算结果、服务端回 `passed`（`finish-run`） | 服务端**最终裁判** | 先看客户端是否消费 `passed`：本例只 `Log.d` → 不管；若它决定界面/发奖，才要处理 |
 
@@ -609,15 +867,15 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 - 若 HTTPS 抓不到（证书固定等），就从 jadx 源码看端点与字段——本项目代码里明文就有，足够。
 - 抓包只用于**验证你的字段表**，不要拿真实 token 去重放（没意义）。
 
-### 2.7.5 把“三查”合成一张每次都能照做的执行清单
+##### 2.7.5 把“三查”合成一张每次都能照做的执行清单
 
 拿到一个新版本，按顺序做完下面 5 步，把结果写成一张小表，就是你的方案：
 
 1. **查协议**：字符串搜 `api.php`、`http`、`action`、`remote_config`、`update.php` → 列出网络调用类 → 抄请求字段表 + 响应 `opt*` 字段表（2.7.4）。
-2. **查加密**：字符串/代码搜 `AES`、`Cipher`、`Hmac`、`Signature`、`MessageDigest`、`Base64` → 按 2.7.3 特征表认算法 → 追 key/iv 来路 → 给每个加密点标"碰/不碰"。
-3. **查门禁**：按 2.7.2 第 1 步搜界面拦截文案 → 反推 `if` 条件 → 条件来源方法 → 每个候选点填"返回什么/谁消费/不通过会怎样/改不改"。
-4. **定方案**：只改"返回结论"的汇聚点；加密结论不碰，数据加密就本地造；服务端只回 `passed` 且客户端只打日志的不改。
-5. **查漏**：用 2.7.2 的拦截点自查表逐条确认"这条拦截不会再出现"；改完按第 4~6 节回读、签名、装机验收。
+2. **查加密**：字符串/代码搜 `AES`、`Cipher`、`Hmac`、`Signature`、`MessageDigest`、`Base64` → 按 2.7.3 特征表认算法 → 追 key/iv 来路 → 给每个加密点标“碰/不碰”。
+3. **查门禁**：按 2.7.2 第 1 步搜界面拦截文案 → 反推 `if` 条件 → 条件来源方法 → 每个候选点填“返回什么/谁消费/不通过会怎样/改不改”。
+4. **定方案**：只改“返回结论”的汇聚点；加密结论不碰，数据加密就本地造；服务端只回 `passed` 且客户端只打日志的不改。
+5. **查漏**：用 2.7.2 的拦截点自查表逐条确认“这条拦截不会再出现”；改完按第 4~6 节回读、签名、装机验收。
 
 **自测题（检验你有没有真会）**：不用翻 2.7 前面的结论，试着只靠搜索回答：
 - 「今日次数已用完」这句文案由哪个类显示？它依赖哪个方法返回的哪个字段？—— 找得到，说明 2.7.2 会了。
@@ -626,73 +884,7 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 
 ---
 
-## 2.8 零基础怎么结合 AI 快速读懂 smali / Java
-
-<span id="mt-first" class="mt-old-link"></span>
-
-**第一步，读声明。** 想象你拿到一张只写着方法名字和收发要求的说明卡。这张卡能告诉你该传什么，却没有写计算规则。
-
-<div class="mt-reading mt-signature">
-<small>Java</small>
-<code>public static int next(int count)</code>
-<small>smali</small>
-<code>.method public static next(I)I</code>
-<dl>
-<dt>next</dt><dd>两个名字相同。先找到它，左右两边的内容就容易区分了。</dd>
-<dt>(int count) ↔ (I)</dt><dd>括号里是输入。这里需要一个整数，Java 里给它取名 count。smali 的 I 只告诉你它的类型。</dd>
-<dt>int ↔ 最后的 I</dt><dd>两者都表示交回一个整数。Java 把返回类型写在方法名前，smali 把它写在右括号后。</dd>
-<dt>public static</dt><dd>public 表示公开访问，static 表示可以通过类调用，不需要先创建对象。</dd>
-</dl>
-</div>
-
-**第二步，读方法体。** 假如里面写着 `return count + 1;`，就先取出 count，加 1，再把结果交给调用者。分号结束这条语句。把 3 代进去，得到 4。
-
-**第三步，看谁接收。** 在 `int shown = next(3);` 中，等号右边先算，左边的变量 `shown` 接住 4。这里的 `=` 叫赋值。比较两个整数是否相等时才写 `==`。
-
-<div class="mt-terms">
-<details><summary>括号、花括号、分号和点号分别怎么读？</summary><p><code>next(3)</code> 的圆括号装着传入的值。方法声明后的 <code>{ }</code> 圈出方法体。Java 中的 <code>;</code> 常用来结束一条语句。<code>Counter.next(3)</code> 里的点号把类名和它的方法连在一起。</p></details>
-<details><summary>为什么 3 和 "3" 看起来一样，算出来却可能不同？</summary><p>在 Java 里，<code>3 + 1</code> 是整数相加，结果为 4。<code>"3" + 1</code> 从字符串开始，结果是文字 <code>"31"</code>。引号会改变值的类型。</p></details>
-<details><summary>0、false、null 和空字符串有什么区别？</summary><p>0 是数字，false 表示假，null 表示引用没有指向对象。空字符串 <code>""</code> 是一个存在但长度为零的字符串。在 Java 里，这几种写法不能随便互换。</p></details>
-</div>
-
-<details class="mt-quiz"><summary>试一试　如果写成 <code>next()I</code>，变了什么？</summary><p>括号里空了，调用者不再传入显式参数。括号后的 I 还在，所以仍会返回整数。只凭这一行，看不出它究竟返回几。</p></details>
-
-<div class="mt-links"><a href="#mt-start">回到导读</a><a href="#mt-slots">接着看寄存器 →</a></div>
-
-<span id="281-先扫盲读-smali-只需要认-7-类词" class="mt-old-link"></span>
-
-### 2.8.1 读 smali 时，怎样知道一个数去了哪里？
-
-<span id="mt-slots" class="mt-old-link"></span>
-
-**先把寄存器想成有编号的小格子。** 它们在方法运行时暂存数据。同一个格子可以先装 3，稍后又装 4。看到它第二次出现时，要找最近一次写入的值。
-
-先沿用“每次加 1”的规则。下面只看一次调用。**p0 存传入的数字，v0 暂存算出的数字。** 这两个名字在本例里指向不同的位置。
-
-<div class="mt-reading mt-trace">
-<strong>跟着 next(3) 走一遍</strong>
-<ol>
-<li><b>收到 3</b><p>调用刚开始，p0 已经有值，v0 还没有写入结果。</p><samp>p0 = 3　 v0 未赋值</samp></li>
-<li><b>计算 3 + 1</b><p>读出 p0 里的 3，加 1，把 4 写进 v0。读一个值不会自动清空它。</p><samp>p0 = 3　 v0 = 4</samp></li>
-<li><b>返回 4</b><p>调用者收到 4。这次调用结束，下一次调用不会自动沿用这次的 v0。</p><samp>shown = 4</samp></li>
-</ol>
-<details class="mt-quiz"><summary>如果下一次仍然传入 3，会得到 5 吗？</summary><p>仍然是 4。只有调用者把刚得到的 4 作为下次输入，再加 1 才得到 5。</p></details>
-<div class="mt-links"><a href="#mt-first">重看方法声明</a><a href="#mt-compare">试试连续按键 →</a></div>
-</div>
-
-**换一个方法，p0 还代表同一个东西吗？** 先看有没有 `static`，再看参数占几个位置。
-
-- **`p` 从参数开始编号。** 在刚才的静态方法里，`p0` 装的是传进来的整数。实例方法还需要知道“哪个对象在做这件事”，所以它的 `p0` 是当前对象（`this`），显式参数从 `p1` 开始。
-- **`v` 从整个寄存器区的开头编号。** 如果有一个局部位置和一个单格参数，`v0` 是局部位置，`v1` 和 `p0` 指的是同一个参数位置。
-- **两种计数方式。** 在这个例子里，`.locals 1` 只数局部位置，`.registers 2` 把参数位置也算上。声明时选一种即可。`long` 和 `double` 各占两个连续位置，所以参数个数不一定等于所占位置数。
-
-**再看数字怎么写。** `0x` 提醒你接下来按十六进制读。`0x1` 是 1，`0x10` 是 16。计数器里的 1 表示数量。如果一个值表示“是或否”，才按布尔值理解。
-
-<div class="mt-terms">
-<details><summary>为什么从 0x9 再加 1 会得到 0xA？</summary><p>十六进制用 0 至 9 和 A 至 F 表示一位数。A 是十，F 是十五。十五再加一才进位，写成 0x10。前面的 0x 只说明记数方式。</p></details>
-<details><summary>类型名很长，怎样判断有几个参数？</summary><p>把 <code>(ILjava/lang/String;)V</code> 分成三段。括号里的 I 是一个整数，L 开始到分号为止是一个字符串类型。括号外的 V 表示没有返回值。所以有两个显式参数。这里的分号属于类型名，和 Java 的语句结尾含义不同。</p></details>
-<details><summary>为什么一个 long 参数会占两个位置？</summary><p>一个普通寄存器位置能容纳 32 位数据。long 和 double 各用 64 位，需要两个相邻位置。一个静态方法只接收一个 long，如果还留一个局部位置，就需要三个位置。</p></details>
-</div>
+#### 2.8 旧版读码笔记与语法速查
 
 **语法速查**　下表列出七类常见写法。第一次读到这里，可以先去[做逐行练习](#mt-compare)，遇到陌生指令再回来查。
 
@@ -727,7 +919,7 @@ python list_classes_for_ai.py "re2\sample\extracted\classes3.dex" "re2\out\class
 | `obj.a = 1;` / `int b = obj.a;` | `iput v1, v0, LX;->a:I` / `iget v1, v0, LX;->a:I` |
 | `x = (Y) obj;` | `check-cast v0, LY;` |
 
-### 2.8.2 拿真代码试读：两段就够（6.14 的 `verifyDetailed` 补丁段）
+##### 2.8.2 拿真代码试读：两段就够（6.14 的 `verifyDetailed` 补丁段）
 
 **这一段是“改完之后”的样子，摩擦力最小，先把它读顺：**
 
@@ -787,29 +979,10 @@ public final boolean checkSecurity(Context context) {
 
 读法：**从上到下找 `if` 和 `return`**——只有 `checkSignature` 失败才会 `return false`，其余情况最终都 `return true`（这就是为什么补丁只要把方法改成 `return true` 一处就够了）。
 
-### 2.8.3 零基础读 Java 只需要盯 6 个东西
+##### 2.8.5 可直接复制的 AI 提示词模板（零基础读代码专用）
 
-1. **方法头**　以 `public final boolean checkSecurity(Context context)` 为例，名字前的 `boolean` 说明结果为真或假。括号里的 `Context` 是类型，`context` 是参数名。`final` 在这里表示子类不能重写这个方法。
-2. **条件**　`if (...) { ... } else { ... }` 像一道选择题。括号里是问题。条件成立执行第一组花括号里的内容，否则执行第二组。遇到 `return` 时，这次调用会向调用者返回。
-3. **可见性**　`private` 限制访问范围，`public` 允许公开访问。能访问它和实际调用过它是两件事。
-4. **字段**　点号可以用来读对象保存的数据。例如 `counter.value` 是计数器当前保存的值。读到这个值，还不知道它是谁写入的。
-5. **编译器生成的代码**　`getXxx()` 可能用于读取属性，`INSTANCE` 常见于单例对象。它们可以帮助理解写法，但名字本身不足以证明代码的用途。
-6. **异常**　`try` 里放可能出错的操作。如果抛出与 `catch (Exception e)` 匹配的异常，就进入相应的处理段。读完正常情况后，记得再问一句“如果失败，会怎样？”
+<details class="mt-fold"><summary>模板 I · smali → 三件套（最常用）</summary>
 
-### 2.8.4 用 AI 读代码的 6 条规矩（决定你得到“模型在带你看”还是“模型在编”）
-
-假如 AI 解释说“这个方法每次都会让屏幕加 1”，你可以这样核对。
-
-1. **先保护隐私。** 只使用能公开的教学片段。真实账号、设备标识、密钥和私人记录不要放进提问里。
-2. **说明自己已经懂了什么。** 例如“我知道 count 是输入，但不理解 return 把值交给谁”。
-3. **给足必要的上下文。** 连同方法声明一起看。只留一个加号，看不出它在做加法还是连接文字。
-4. **要求逐句标明依据。** `return count + 1;` 能说明方法交回一个结果。屏幕是否刷新，还要看调用方。
-5. **换一组输入。** 把 3 换成 0，再换成 8。若解释在某次计算中对不上，先核对那一步。
-6. **用自己的话复述。** 可以说“这个方法把收到的整数加 1 再交回去。只看这段，还不知道界面显示什么”。
-
-### 2.8.5 可直接复制的 AI 提示词模板（零基础读代码专用）
-
-**模板 I · smali → 三件套（最常用）**
 ```
 下面是一段 Android smali 代码（来自我自己的测试 App，已脱敏）。我在学 smali，零基础。
 请按下面三件事输出：
@@ -820,7 +993,10 @@ public final boolean checkSecurity(Context context) {
 （粘贴 smali）
 ```
 
-**模板 J · 逐词扫盲（不懂哪个问哪个）**
+</details>
+
+<details class="mt-fold"><summary>模板 J · 逐词扫盲（不懂哪个问哪个）</summary>
+
 ```
 请用“字面意思 + 打个比方”逐词讲清楚下面这些 smali 写法，我零基础：
 1) .registers 8 里的寄存器和 p0、p1、v0 分别是什么？怎么数？
@@ -830,40 +1006,57 @@ public final boolean checkSecurity(Context context) {
 5) return-object v0 是返回给谁？
 ```
 
-**模板 K · 让 AI 判断“这是不是门禁 / 工具方法”**
+</details>
+
+<details class="mt-fold"><summary>模板 K · 让 AI 判断“这是不是门禁 / 工具方法”</summary>
+
 ```
 背景：我在看一个自己测试用 App 的反编译代码，入口页是 LicenseActivity，界面有「尚未授权」「立即验证」文案。下面是脱敏后的一个方法和它的调用处：
 （粘贴方法 + 调用它的 5 行片段）
 请回答：它输入什么、返回什么、调用方用返回值做了什么判断、它更像“门禁（决定能否继续）”还是“工具方法”？每句结论请指出你依据的是哪一行。
 ```
 
-**模板 L · Java 反编译代码 → 人话流程**
+</details>
+
+<details class="mt-fold"><summary>模板 L · Java 反编译代码 → 人话流程</summary>
+
 ```
 请把下面这段反编译得到的 Java 代码翻成“给零基础看得懂的人话流程”，用『第 1 步…；如果…就…，否则…；最后返回…』的格式；并单独指出：哪一行决定“通过”、哪一行决定“不通过”。
 （粘贴 Java 片段）
 ```
 
-**模板 M · 生词表（把一个类里的陌生符号一次清空）**
+</details>
+
+<details class="mt-fold"><summary>模板 M · 生词表（把一个类里的陌生符号一次清空）</summary>
+
 ```
 下面这段 smali 里出现了很多我不认识的写法（Intrinsics.checkNotNullParameter、sget-object、iget-object、invoke-virtual、move-result-object、check-cast 等）。
 请做一张表格：符号 | 它出现在哪一行 | 白话意思 | 等价 Java 写法 | 以后看到它要留心什么。
 （粘贴 smali，最多 40 行）
 ```
 
-**模板 N · 回译自查（防 AI 看错）**
+</details>
+
+<details class="mt-fold"><summary>模板 N · 回译自查（防 AI 看错）</summary>
+
 ```
 我的理解是：“这段代码先检查签名，失败就返回 false；再检查调试器和 Frida，都没问题就返回 true。”
 下面是我贴的原始 smali。请对照代码逐条告诉我：我哪句理解对了、哪句错了、错在哪一行；只纠正理解，不要给修改后的代码。
 （粘贴 smali）
 ```
 
+</details>
 
-**模板 O · 让 AI 出练习题**
+
+<details class="mt-fold"><summary>模板 O · 让 AI 出练习题</summary>
+
 ```
 请根据下面这段 smali，出 3 道“这段代码干什么”的选择题（每题 3 个选项 + 答案 + 解析所在行），帮我检查我是否真的读懂了。不要给修改代码。
 ```
 
-### 2.8.6 读完一段代码，用这 7 条自检（每读一个方法花 30 秒）
+</details>
+
+##### 2.8.6 读完一段代码，用这 7 条自检（每读一个方法花 30 秒）
 
 - [ ] 方法签名读出来了吗？返回类型是什么？（`Z` 布尔 / `Lxxx;` 对象 / `V` 无返回）
 - [ ] 方法有没有 `static`？如果有参数，第一个参数从哪个位置开始？
@@ -873,30 +1066,11 @@ public final boolean checkSecurity(Context context) {
 - [ ] 有没有 `const-string` 的提示文案（日志、错误信息）？它暗示这段代码在做什么？
 - [ ] 我说的是代码明确写出的事实，还是根据字段名猜出的用途？
 
-### 2.8.7 零基础读代码的 4 个常见误区（都是 Kotlin/编译产物）
+#### 2.9 怎么看“要不要动服务器”
 
-1. **调试行号和指令混在一起。** `.line 75` 记录源码行号，程序不会执行“第 75 次”。`.annotation` 是注解，有些会在运行时使用，不能一概忽略。
-2. **以为参数检查总能跳过。** `Intrinsics.checkNotNullParameter` 常由 Kotlin 编译器生成。如果传入空引用，它可能抛出异常，后面的计算就不会照常发生。
-3. **认为每次调用都得接结果。** 调用者可能只关心执行动作。例如让界面重画一次，就未必需要收到数字。
-4. **看见 `$` 就认定是协程。** 嵌套类、匿名函数和其他编译产物都可能带这个符号。lambda 可以先理解成一段能作为参数传递的代码。
+关于本地保存和远端同步的区别，见[第 05 节](#05-界面和服务器各能证明什么)。
 
-### 2.8.8 10 分钟读懂一个陌生方法的 SOP
-
-1. **遮住方法体，读声明。** 先说出参数类型和返回类型，再猜一个合法的输入。
-2. **把名字换成数字。** 例如把 `count` 换成 3，在纸上写出每次计算后的值。
-3. **遇到条件，分两次走。** 假设规则是“数字等于 0 时显示暂无记录，否则显示数量”，分别用 0 和 3 试一次。
-4. **标出方法结束的位置。** 说出哪一步算出结果、哪一步返回结果，以及谁收到它。
-5. **写一句结论。** 把能确定的内容和仍然缺少的证据分开。最后用[计数器](#mt-compare)换一个起始值，看看预测是否正确。
-
-> 建议练习顺序（由浅入深）：`LicenseHelper.verify`（布尔包装）→ `SecurityHelper.isSuspicious` → `LicenseHelper.isValidAndroidId`（纯字符串校验，分支多但不涉及网络）→ `RunLimitHelper.request`（异步+JSON，最后再读）。读懂 3 个简单方法后，复杂的那个你会发现也就多几行调用。
-
----
-
-## 2.9 怎么看“要不要动服务器”
-
-**用“保存笔记”理解客户端与服务器。** 你在手机上写下一句话，屏幕立即显示出来。即使此时没有网络，应用也可能把文字暂存在本地。其他设备能否读到它，取决于后续的同步。下面讨论的是不同环节各自能观察到什么，涉及远端实现的解释都需要独立验证。
-
-### 2.9.1 先问三个问题（30 秒定性）
+##### 2.9.1 先问三个问题（30 秒定性）
 
 | 问题 | 如果是“是” | 如果是“否” |
 |---|---|---|
@@ -906,7 +1080,7 @@ public final boolean checkSecurity(Context context) {
 
 一句话记忆：**“只在本机生效的东西，客户端说了算；要别人（服务器/后台/第三方）承认的东西，服务器说了算。”**
 
-### 2.9.2 决策流程图（照着走）
+##### 2.9.2 决策流程图（照着走）
 
 ```
 发现一个门禁方法
@@ -926,7 +1100,7 @@ public final boolean checkSecurity(Context context) {
                                           不能 → 才考虑动服务器或改目标
 ```
 
-### 2.9.3 在 MT / 代码里怎么“检查”会不会依赖服务器（三看）
+##### 2.9.3 在 MT / 代码里怎么“检查”会不会依赖服务器（三看）
 
 **看 1：数一遍所有联网点**
 搜索类型「代码」搜 `openConnection`（或字符串 `http`、`api.php`），把业务包里每个联网类列出来（前面 2.7.2 那张 6 个类的表）。**没联网的类不可能依赖服务器**，这一下就排除大半。
@@ -949,7 +1123,7 @@ public final boolean checkSecurity(Context context) {
 - 若断网卡在某一步：回代码看那一步的响应内容是不是“本地也能造”（比如 `route-pack` 解密后就是一串经纬度，坐标本来就来自你画的线 → 能本地造）。
 - 有条件抓包（电脑 mitmproxy/Charles）时：看响应字段——是**结论**（`authorized/allowed/passed`）还是**数据**（`cipher`、内容正文、下载地址）。结论 → 客户端改；数据 → 本地能不能造？
 
-### 2.9.4 什么时候才“必须动服务器”（以及动服务器的现实）
+##### 2.9.4 什么时候才“必须动服务器”（以及动服务器的现实）
 
 满足下面**任意一条**，纯改客户端就到不了你的目标：
 
@@ -960,14 +1134,14 @@ public final boolean checkSecurity(Context context) {
 
 现实里“动服务器”通常不是改一行代码，而是**未授权的接口调用/越权/漏洞利用**，属于另一个领域（Web 渗透）并且有过线风险；**本教程给的做法始终是改客户端绕开服务端，而不是去攻击服务器**。真遇到上面 4 种情况，更现实的选择是：换一个本地能闭环的目标功能，或接受那一部分用不了。
 
-### 2.9.5 用 6.14 把结论落一遍（自测）
+##### 2.9.5 用 6.14 把结论落一遍（自测）
 
 - `verify` 的 `sign` 是 `HMAC(token, ...)`，`RemoteConfig` 是 RSA 验签——看起来是“加密/签名保护”，但客户端只是**验**它。改掉上层返回“已授权/不刷新配置”后，这些验签代码根本不会执行 → **不需要破解签名、更不需要动服务器**。
 - `route-pack` 是 AES-CBC + HMAC 的加密数据，看似“只有服务器能给”。但数据的内容 = 你画的点；解密后只是 `LatLng` 列表 → **客户端本地造 RoutePack，不碰密文、不动服务器**。
 - `finish-run` 服务端会判 `passed`，看起来“服务器权威”——但客户端回调只 `Log.d`，界面不看它 → **不用管**。
 - 只有在一种假设下才必须动服务器：比如学校后台要求 App 的服务器回传成绩、而服务器的成绩只认它自己签发的 `run_ticket` 与 `passed`——那本地假票据和 `passed=false` 骗不过学校后台。这时客户端破解只能解决“App 能跑”，解决不了“学校承认”。
 
-### 2.9.6 一页检查清单（判断“用不用动服务器”）
+##### 2.9.6 一页检查清单（判断“用不用动服务器”）
 
 - [ ] 列出所有联网类（搜 `openConnection`），非联网类先排除。
 - [ ] 对每个联网点：响应是“结论”还是“数据”？失败时客户端干嘛（继续/拦住/弹窗/仅日志）？
@@ -979,11 +1153,11 @@ public final boolean checkSecurity(Context context) {
 
 ---
 
-## 2.10 常见检验怎么处理 · 怎么结合 AI 把检验点找全
+#### 2.10 常见检验怎么处理 · 怎么结合 AI 把检验点找全
 
 这里有三组容易混淆的数字。**14 类**是按用途做的分类，**54 条**是这个样本中整理出的记录，前文的 **14 处**按方法计数。同一类可以对应多条记录，数量相同也不意味着逐项对应。这份清单受样本和分析方法限制。
 
-### 2.10.1 所有补丁都只是 4 招：先记动作，再谈检验
+##### 2.10.1 所有补丁都只是 4 招：先记动作，再谈检验
 
 | 招 | 做法 | 什么时候用 | 6.14 里的例子 |
 |---|---|---|---|
@@ -996,7 +1170,7 @@ public final boolean checkSecurity(Context context) {
 
 > **能改结论就不改判断；能换对象就不逐字段改；能断源就不碰算法；服务器给的数据能本地造，就不去逆加密。**
 
-### 2.10.2 常见检验 14 类：看到什么特征 → 归哪类 → 怎么处理
+##### 2.10.2 常见检验 14 类：看到什么特征 → 归哪类 → 怎么处理
 
 | # | 类型 | 代码特征（看到就留意） | 它想拦什么 | 默认动作 | 6.14 对应 |
 |---|---|---|---|---|---|
@@ -1015,7 +1189,7 @@ public final boolean checkSecurity(Context context) {
 | 13 | 输入 / 身份合法性 | `isValidCoord`、`isValidAndroidId`、`length() < 8`、范围判断 `-90..90` | 防呆、防脏数据 | **不改**——只影响“这一条数据收不收”，不决定放行 | `MapSelectionActivity.isValidCoord`、`LicenseHelper.isValidAndroidId` |
 | 14 | 假检验（只记录/只上报） | 回调里只有 `Log.d`、`reportCustom(...)`；返回值没人 `if` | 留证据，不拦你 | **不改**——改了也不影响任何界面 | `RunLimitHelper.finishRun` 的 `passed` 只打日志；`CrashReporter.*` |
 
-### 2.10.3 一个命中到底是不是“门禁”：三问 + 反例
+##### 2.10.3 一个命中到底是不是“门禁”：三问 + 反例
 
 看到一处可疑调用，别急着改，先问三个问题：
 
@@ -1033,7 +1207,7 @@ public final boolean checkSecurity(Context context) {
 - `RunLimitHelper.finishRun` 回调里的 `passed`：只 `Log.d`，**不是门禁**，改成 `true` 白改。
 - `LicenseHelper.verify(Context)`：只是 `verifyDetailed` 的布尔包装，真正页面走的是 `verifyDetailed`；但它是公共 API，**顺带改成 `true` 是保险**，不是主战场。
 
-### 2.10.4 为什么只搜一种一定漏：检验藏在 5 层
+##### 2.10.4 为什么只搜一种一定漏：检验藏在 5 层
 
 | 层 | 表现 | 6.14 例子 | 只搜的后果 |
 |---|---|---|---|
@@ -1043,7 +1217,7 @@ public final boolean checkSecurity(Context context) {
 | 基类层 | 父类 `onCreate` 统一再验一次 | `LicensedActivity.onCreate`：`isBlocked` + `verifyDetailed`，Main/Map/Running/Settings 四个页面全继承 | 只改 `LicenseActivity`，进主页仍被 `redirectToLicense` |
 | 远端层 | 本地没有分支，配置/更新由服务器下发 | `RemoteConfig`（`feature_run=false` 停跑、`version_code_min` 逼更）、`UpdateHelper` | 今天能跑，明天被远程锁死 |
 
-### 2.10.5 八路普查法（漏一路就漏一类）
+##### 2.10.5 八路普查法（漏一路就漏一类）
 
 | 路 | 找什么 | MT 里怎么搜（搜索类型 + 关键词） | 6.14 结果 |
 |---|---|---|---|
@@ -1059,7 +1233,7 @@ public final boolean checkSecurity(Context context) {
 
 > 为什么 ⑧ 必须做：前 7 路是“从代码找检验”，⑧ 是“从你实际看到的现象找代码”。**凡是能弹出来/能跳走的后果，一定有一个 `if` 在决定它；那个 `if` 的数据源就是检验点。** 前 7 路漏掉的，⑧ 通常能补回来。
 
-### 2.10.6 一条命令先跑出候选池：`find_all_checks.py`
+##### 2.10.6 一条命令先跑出候选池：`find_all_checks.py`
 
 工具在项目根目录：`find_all_checks.py`（Python 3 标准库，只读，不改被扫文件；`.java`（jadx）和 `.smali`（baksmali / MT 导出）都能扫）。它把 2.10.2 的 14 类特征 + 2.10.5 的后果/文案，固化成 **9 大类 29 条规则**，输出「类别 → 规则 → 文件:行 → 代码片段」。
 
@@ -1090,7 +1264,7 @@ $py = "python"
 
 > 也可以不跑脚本：2.10.5 的八路搜索在 MT 里同样能人工做完。脚本的价值是「**同一个标准、每次都一样、不靠记性**」——换了新版，重跑一遍就有对照。
 
-### 2.10.7 结合 AI 把“所有”找全：5 步流水线
+##### 2.10.7 结合 AI 把“所有”找全：5 步流水线
 
 > 先明确 AI 在找检验点这件事里的边界：AI **看不到你的 APK**，你给它什么它只能分析什么；它可能编类名、方法名，也可能漏掉合成类。正确姿势不是“让 AI 找所有”，而是“**你负责原料与复核，AI 负责机械分诊与唱反调**”。
 
@@ -1119,7 +1293,7 @@ $py = "python"
 2. **每条结论必须带依据**：要求 AI 写“依据片段里的哪个词/哪一行”，没依据的标 `UNKNOWN`；**禁止它编类名**。
 3. **AI 给的是候选，MT 里点开确认过才算数**。三份清单交叉核对：**脚本 TSV ↔ AI 分诊表 ↔ 真机实际弹过的文案**，三者差集就是漏点。
 
-#### 模板 P —— 让 AI 给出“八路检索计划”
+###### 模板 P —— 让 AI 给出“八路检索计划”
 
 ```text
 你是 Android 逆向定位助手。我在用 MT 管理器分析一个 APK，类名（未混淆/已混淆：____），
@@ -1131,7 +1305,7 @@ $py = "python"
 要求：只给定位用的搜索词与阅读顺序，不要写修改方案、不要给补丁、不要猜没出现过的类名；不确定的标“待确认”。
 ```
 
-#### 模板 Q —— 让 AI 把候选池分诊成“是否门禁 + 怎么处理”
+###### 模板 Q —— 让 AI 把候选池分诊成“是否门禁 + 怎么处理”
 
 ```text
 下面是我用脚本扫出来的候选检验点（TSV：类别/规则/说明/文件/行/代码片段）。
@@ -1142,7 +1316,7 @@ $py = "python"
 <贴 TSV 前 25 行，分批贴>
 ```
 
-#### 模板 R —— 让 AI 做“查漏审计”（专治“以为找全了”）
+###### 模板 R —— 让 AI 做“查漏审计”（专治“以为找全了”）
 
 ```text
 我做了一个旧版 APK 的绕过，改动清单如下：<贴 7 条补丁一句话>。
@@ -1155,7 +1329,7 @@ $py = "python"
 只给核对清单，不要写修改代码或补丁。
 ```
 
-#### 模板 S —— 让 AI 当“红队”找下一版会加在哪
+###### 模板 S —— 让 AI 当“红队”找下一版会加在哪
 
 ```text
 （不写任何攻击代码，只做位置分析）站在这个 App 作者的角度：如果下个版本要堵住我现在的改法，
@@ -1168,7 +1342,7 @@ $py = "python"
 只讨论位置与思路，不要给补丁或修改后的代码。
 ```
 
-#### 模板 T —— 现象 → 类/方法（验收时用）
+###### 模板 T —— 现象 → 类/方法（验收时用）
 
 ```text
 现象：<例如：点「开始」弹「XXX」/ 启动后停在授权页 / logcat 第一行是 …>
@@ -1180,11 +1354,11 @@ $py = "python"
 
 <span id="2108-614-全量检验点清单54-条脚本扫--人工逐条核实" class="mt-old-link"></span>
 
-### 2.10.8 本次样本的 54 条观察记录
+##### 2.10.8 本次样本的 54 条观察记录
 
 统计口径：`A 启动/完整性 10` + `B 授权 9` + `C 次数/票据 7` + `D 轨迹包 4` + `E 远程配置/强更 8` + `F 更新 6` + `G 上报 2` + `H 功能/权限 8` = **54 条**。其中真正需要动手的是 **7 个类 14 个方法**（2.10.1 的 ①②③④），其余检验点要么被这 14 处短路后不再执行，要么本来就不该改（H 组、只上报、只展示）。
 
-#### A 组：启动与完整性（10 条）
+###### A 组：启动与完整性（10 条）
 
 | 编号 | 位置 | 检验 / 不改的后果 | 成品里的处理 |
 |---|---|---|---|
@@ -1199,7 +1373,7 @@ $py = "python"
 | A09 | `SecurityGuard.block/isBlocked` + `LicensedActivity.onCreate` | `block()` 给 Application 挂生命周期回调：任何 Activity 创建都被跳到 `TamperActivity` 并 `finish`；`isBlocked()` 再拦一次 | 不改；A02 恒真后永不触发 |
 | A10 | `SecurityHelper.certFingerprintMd5` / `currentSignatureSha256` | 读证书 MD5/SHA-256，供请求字段 `cert_fp` 与展示用 | 不改（工具方法，不是门禁） |
 
-#### B 组：授权 / 许可（9 条）
+###### B 组：授权 / 许可（9 条）
 
 | 编号 | 位置 | 检验 / 不改的后果 | 成品里的处理 |
 |---|---|---|---|
@@ -1213,7 +1387,7 @@ $py = "python"
 | B08 | `LicenseActivity.showVerifyError` / `showExpiry` | 只渲染提示文字与「已 永 久 授 权」 | 不改（纯展示） |
 | B09 | `LicenseHelper.getSerial` / `effectiveDeviceId` / `getFingerprint` / `isValidAndroidId` | 生成 `SN-<android_id>` 序列号；`isValidAndroidId` 校验 8 位以上 hex 且非 `0`/`null`/`unknown` | 不改（身份工具） |
 
-#### C 组：次数 / 配额 / 票据（7 条）
+###### C 组：次数 / 配额 / 票据（7 条）
 
 | 编号 | 位置 | 检验 / 不改的后果 | 成品里的处理 |
 |---|---|---|---|
@@ -1225,7 +1399,7 @@ $py = "python"
 | C06 | `RunLimitHelper.finishRun`（action=`finish-run`） | 结束跑步上报；token 或 ticket 空 → 日志 `"缺少令牌或票据"`；回包 `passed` **只 `Log.d`**，不改界面、不拦流程 | 不改（假检验） |
 | C07 | `RunningActivity` 结束判定 | `elapsedDistance<50 \|\| 时长<5000ms \|\| runTicket 为空` → 不调 `finishRun`（只影响是否上报） | 不改 |
 
-#### D 组：轨迹包（4 条）
+###### D 组：轨迹包（4 条）
 
 | 编号 | 位置 | 检验 / 不改的后果 | 成品里的处理 |
 |---|---|---|---|
@@ -1234,7 +1408,7 @@ $py = "python"
 | D03 | 解密与解包 | key=`SHA-256(token)`；`AES/CBC/PKCS5Padding`、`iv=hex(iv)`；解密后长度不是 8 的倍数 → `"轨迹数据损坏"`；有效点 `<2` → `"轨迹点不足"` | 不再执行 |
 | D04 | 轨迹点范围校验 | 纬度不在 `[-90,90]` 或经度不在 `[-180,180]` 的点被丢弃 | 不再执行（本地直接转画出的 `Pair<纬度,经度>`） |
 
-#### E 组：远程配置 / 强制更新（8 条）
+###### E 组：远程配置 / 强制更新（8 条）
 
 | 编号 | 位置 | 检验 / 不改的后果 | 成品里的处理 |
 |---|---|---|---|
@@ -1247,7 +1421,7 @@ $py = "python"
 | E07 | `RemoteGuard.startDownload` → `ensureAppReceiver` → `UpdateHelper.installFromUri` | 强更下载完成 → 校验 sha256+签名，失败日志 `"force install REFUSED"` + 上报 `force_install_rejected` | 不再执行 |
 | E08 | 配置消费点：`MainActivity`（`featureRun`、`tipsText`）、`MapSelectionActivity`（`featureMap`→「地图功能暂时关闭」+`finish`、`speedPresets`）、`RunLimitHelper`（`runDailyLimit`） | 服务器开关生效点 | 不改；E04 恒 `DEFAULTS` 后全部是安全值 |
 
-#### F 组：更新 / OTA（6 条）
+###### F 组：更新 / OTA（6 条）
 
 | 编号 | 位置 | 检验 / 不改的后果 | 成品里的处理 |
 |---|---|---|---|
@@ -1258,14 +1432,14 @@ $py = "python"
 | F05 | `UpdateHelper.fetchChangelog` + `ChangelogActivity` | `changelog.json` + `verifyUriSha256`，只展示更新日志 | 不改（非门禁） |
 | F06 | `SettingsActivity.checkForUpdate` | 手动点「检查更新」→ `checkUpdate`；`null` 时只提示，不拦任何流程 | 不改 |
 
-#### G 组：上报 / 遥测（2 条）
+###### G 组：上报 / 遥测（2 条）
 
 | 编号 | 位置 | 检验 / 不改的后果 | 成品里的处理 |
 |---|---|---|---|
 | G01 | `CrashReporter`（`crash.php`） | 崩溃、启动、自定义事件上报；回调都不参与分支 | 不改（假检验；断网即可） |
 | G02 | 安全事件上报点 | `env_suspicious`（A06）、`resp_sign_missing`（B03）、`route_sign_missing`/`route_sign_bad`（D02）、`force_sha_missing`/`force_install_rejected`（E07） | 均在上游短路后不再触发 |
 
-#### H 组：功能 / 系统权限（8 条，全部不改）
+###### H 组：功能 / 系统权限（8 条，全部不改）
 
 | 编号 | 位置 | 是什么 | 为什么不是门禁 / 不改 |
 |---|---|---|---|
@@ -1278,7 +1452,7 @@ $py = "python"
 | H07 | `LicenseHelper.isValidAndroidId` | 校验 `android_id` 是否 8 位以上 hex 且非占位值 | 只影响序列号生成方式 |
 | H08 | `StepDetector` / `SyntheticStepFeed` / `LocationSimulator` / `GpsNoiseEngine` | 计步与位置模拟 | 无任何校验分支 |
 
-#### 怎么用这张清单（每次拿到新版照做）
+###### 怎么用这张清单（每次拿到新版照做）
 
 1. 跑 `find_all_checks.py` 得到新版候选池 → 按 2.10.5 八路在 MT 里补搜。
 2. 按 A→H 分组归并成表：**每条必须写“位置 / 验什么 / 失败后果 / 处理动作”**，写不出后果的标 UNKNOWN。
@@ -1286,14 +1460,14 @@ $py = "python"
 4. 只改“门禁”行：优先 ①/②/③，其次 ④；H 组一律不改。
 5. 改完按 2.10.8 的“后果”逐条对照：每个曾经能拦你的文案/弹窗/跳转，现在都不该再出现；再跑飞行模式全流程验收。
 
-## 2.11 服务器端怎么处理 + 常见对抗手法（服务端视角）
+#### 2.11 服务器端怎么处理 + 常见对抗手法（服务端视角）
 
 **先看证据来自哪里。** 客户端代码能告诉我们它准备发送哪些内容、收到响应后如何读取。服务器是否保存了这些内容、采用了哪些判断规则，需要服务器端的记录才能确认。以下涉及远端内部行为的段落均为推测。
 > 本节没有服务端源码。文中的算法示例也未在真实服务器上验证。
 
 <span id="2111-五个网络出口3-个域名614-服务端全貌" class="mt-old-link"></span>
 
-### 2.11.1 在 6.14 客户端中看到的网络请求
+##### 2.11.1 在 6.14 客户端中看到的网络请求
 
 | 端点 | 协议与请求头 | 用途 | 客户端调用方 |
 |---|---|---|---|
@@ -1303,7 +1477,7 @@ $py = "python"
 | `https://ota.example.com/dl/crash.php` | POST | 崩溃 / 启动 / 自定义事件上报 | `CrashReporter` |
 | `https://ota.example.com/dl/changelog.json` | GET | 更新日志（纯展示） | `UpdateHelper.fetchChangelog` |
 
-### 2.11.2 `api.php` 的 7 个 action：发什么、回什么、客户端拿它干嘛
+##### 2.11.2 `api.php` 的 7 个 action：发什么、回什么、客户端拿它干嘛
 
 | action | 调用方 | 请求字段（JSON） | 响应字段（客户端读取） | 客户端据此做什么 |
 |---|---|---|---|---|
@@ -1317,7 +1491,7 @@ $py = "python"
 
 > 注意两处「不对称」：① `check-run`/`start-run` 的请求**没有 `token`**，只靠 `serial`+设备指纹+`cert_fp`，说明这两步在服务端侧至少不是靠 token 鉴权的（或另用 Header/会话，但代码里只发了这些）；② `route-pack` 与 `finish-run` 既带 `token` 又带 `run_ticket`——「授权」+「本次跑单」双重绑定。
 
-### 2.11.3 从客户端校验反推：服务端每一步在验什么
+##### 2.11.3 从客户端校验反推：服务端每一步在验什么
 
 | # | 服务端校验（推断） | 6.14 客户端里的证据 | 强度 |
 |---|---|---|---|
@@ -1334,7 +1508,7 @@ $py = "python"
 | 11 | 远程配置/更新真实性 | `remote_config` 的 `sign`、`update` 的 `sign_rsa` 都是 RSA 签名，公钥内置在客户端 → 私钥只在服务端 | 强 |
 | 12 | 更新包指纹 | 更新响应带 `sha256`、`size`；客户端下载后再算 sha256 + 验 APK 签名证书 SHA-256 必须等于原证书 | 强 |
 
-### 2.11.4 签名与加密怎么算（按客户端验签代码还原的算法）
+##### 2.11.4 签名与加密怎么算（按客户端验签代码还原的算法）
 
 | 体系 | 位置 | 算法（还原） |
 |---|---|---|
@@ -1392,7 +1566,7 @@ def sign_config(priv_pem: bytes, cfg: dict) -> dict:
             "sign": base64.b64encode(sig).decode()}
 ```
 
-### 2.11.5 如果让你写/改服务端：一条标准处理流水线
+##### 2.11.5 如果让你写/改服务端：一条标准处理流水线
 
 ```
 请求 → ①解析+字段白名单 → ②设备/序列号(白名单、绑定、cert_fp)
@@ -1414,7 +1588,7 @@ def sign_config(priv_pem: bytes, cfg: dict) -> dict:
 
 六条原则：**不信任客户端给的结论（authorized/allowed/passed 都得自己算）；票据一次性+绑定；响应必签；私钥离线；校验顺序「先身份后业务」；拒绝要模糊、日志要详细。**
 
-### 2.11.6 常见对抗手法：服务端加什么 → 怎么认出来 → 客户端侧怎么接
+##### 2.11.6 常见对抗手法：服务端加什么 → 怎么认出来 → 客户端侧怎么接
 
 | # | 对抗手法 | 干什么 | 客户端 / 抓包的可见特征 | 客户端侧处理（在本教程范围内） | 6.14 有没有 |
 |---|---|---|---|---|---|
@@ -1439,7 +1613,7 @@ def sign_config(priv_pem: bytes, cfg: dict) -> dict:
 | 19 | 频率限制 / 风控计数 | 防批量刷、防接口被刷 | 429 / “操作频繁”/ 接口突然返回失败 | 客户端改不了；少请求（本作断网）或控制节奏 | 客户端代码未见明确限流（服务端是否有**未核实**） |
 | 20 | 自身完整性自校验 | 防改 dex/so | 读自身 APK/so 算哈希或 CRC | 找结论方法恒真或断源 | 未见（只有更新包校验） |
 
-### 2.11.7 哪些对抗客户端改不掉；真要动服务器时的 4 条路
+##### 2.11.7 哪些对抗客户端改不掉；真要动服务器时的 4 条路
 
 **客户端改不掉（只能接受）：**
 
@@ -1459,7 +1633,7 @@ def sign_config(priv_pem: bytes, cfg: dict) -> dict:
 
 > 结论：对这个 App，**只改客户端就够**（2.9 已论证），因为「放行的结论在本地被 if 判断」「要的数据（轨迹点）本地画得出来」。服务器那套 HMAC/RSA/AES 只是为了让「客户端信服务器」，把信任的源头换掉/把流程断掉，就不需要动它。
 
-### 2.11.8 一页小结（服务端视角）
+##### 2.11.8 一页小结（服务端视角）
 
 - **6.14 服务端结构**：`api.php`（7 action）管授权+次数+票据+轨迹包；`remote_config.php`（RSA）管配置；`update.php`（RSA+sha256+签名）管更新；`crash.php` 管上报。
 - **服务端真正握着的闸**：`serial` 白名单/有效期（第 1 道）、次数与票据（第 2 道）、结算判定（第 3 道，客户端不采用）。其余是“真实性/防重放/风控”。
@@ -1468,13 +1642,11 @@ def sign_config(priv_pem: bytes, cfg: dict) -> dict:
 - **对抗手法**：加签、时间窗、一次性票据、设备绑定、环境上报、远程开关、强更、更新包指纹、混淆/加固、反调试、完整性自校验……**能改结论就改结论，能断源就断源**；碰到请求级签名或服务端权威判定，才算真的碰到边界。
 - **面试/自测三问**：① 6.14 哪个 action 的请求**不带 token**？（答：`issue-token`、`check-run`、`start-run` 都不带 token）② 轨迹包的 key 怎么来的？（答：`SHA-256(token)` 的 32 字节）③ `finish-run` 的 `passed=false` 对界面有什么影响？（答：没有，只 `Log.d`）
 
-## 2.12 常见语言阅读与修改速成：一个 APK 里的语言地图 + 逐语言读写改
+#### 2.12 常见语言阅读与修改速成：一个 APK 里的语言地图 + 逐语言读写改
 
-**先分清你正在看的东西。** Java、Kotlin 和 JavaScript 是编程语言。XML 和 JSON 是组织数据的格式。WebView 是在应用里显示网页的组件。JNI 是 Java 等代码与原生代码交互的接口。`.so` 通常是编译后的共享库。
+语言、格式和组件的区别见[第 06 节](#06-语言与文件格式)。
 
-例如，计数器的按钮文字可以存在资源文件里，点击后“加几”由程序决定，当前数字还可能保存在本地。它们都和同一个按钮有关，但回答的是三个不同的问题。
-
-### 2.12.1 语言地图：APK 里到底有哪几种东西
+##### 2.12.1 语言地图：APK 里到底有哪几种东西
 
 | 类型 | 在包里的位置 | 本质 | 用什么读 | 能不能改 | 改完怎么生效 |
 |---|---|---|---|---|---|
@@ -1492,9 +1664,9 @@ def sign_config(priv_pem: bytes, cfg: dict) -> dict:
 
 > 本包（6.14）实际情况：`classes.dex` + `classes2.dex` + **`classes3.dex`（业务代码全在这里）**；`res/`、`resources.arsc`、`AndroidManifest.xml`、`assets/`、`lib/arm64-v8a/`（高德/定位 SDK）；`assets/dexopt/` 是预编译产物不用动；无壳、无混淆、应用层无 native。
 
-### 2.12.2 smali：阅读 → 修改（核心）
+##### 2.12.2 smali：阅读 → 修改（核心）
 
-#### A. 读：30 秒抓 4 类行
+###### A. 读：30 秒抓 4 类行
 
 第一次读可以先找下面四类行，把方法的大致结构画出来。第二次再看数据的来源、类型转换和异常处理，它们也会影响结果。
 
@@ -1527,7 +1699,7 @@ def sign_config(priv_pem: bytes, cfg: dict) -> dict:
 > - **`注：`** 开头是关键点点题（人工补充）；`；` 分隔同一行注释里的多段内容。
 > - 长方法 `fetchRoutePack$lambda$1` 原版 724 行用「按行号分段骨架表」逐段列出。
 
-#### B. 改：先记 5 条寄存器规则（90% 报错都在这）
+###### B. 改：先记 5 条寄存器规则（90% 报错都在这）
 
 1. **参数寄存器个数 = 1（`this`，静态方法没有）+ 显式参数个数**；`long`/`double` 参数各占 **2** 个寄存器。
 2. 如果方法有参数位置，`p0` 是第一个。实例方法的 `p0` 指当前对象。静态方法没有隐含的当前对象，若也没有显式参数，就没有 `p0`。
@@ -1537,7 +1709,7 @@ def sign_config(priv_pem: bytes, cfg: dict) -> dict:
 
 > 对照：`checkSecurity(context)` 参数 2 个（this、context）→ `.registers 2` 时 `v0=p0(this)`、`v1=p1(context)`；改版把 `v0` 当返回值寄存器，`this` 不再用，合法。`verifyDetailed` 参数同样 2 个，但要用 6 个局部（v0–v5 放构造参数）→ `.registers 8`。
 
-#### C. 8 个最常用修改模板（可直接抄）
+###### C. 8 个最常用修改模板（可直接抄）
 
 **模板 1｜布尔恒真**
 
@@ -1648,7 +1820,7 @@ invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/Strin
 
 手机上：`adb logcat -s MYLOG`（或 MT 的日志查看器过滤 `MYLOG`）。加完要回汇编 + 重打包 + 重签。
 
-#### D. 修改 smali 的 6 条纪律
+###### D. 修改 smali 的 6 条纪律
 
 1. **先备份**：原 smali 目录/原 APK 留一份；每次只改一个点。
 2. **方法整段替换**比“抠一行”稳：MT 里点进方法 → 全选 → 粘贴整段。
@@ -1657,9 +1829,7 @@ invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/Strin
 5. **每个分支都要有出口**：不能删掉 `return` 让流程掉进下一个无关的标签。
 6. 改完 `smali assemble` 0 错、`zipalign`/`apksigner` 过、装机后连 `logcat` 查 `VerifyError`（有就说明寄存器算错了）。
 
-### 2.12.3 Java / Kotlin：只读（看懂了再翻成 smali 改）
-
-**反编译视图能回答什么？** APK 运行时用到的是编译后的指令。JADX 尝试把这些指令还原成容易阅读的 Java。局部变量名、循环和条件的写法都可能和原始源码不同。遇到 `/* JADX WARN */`，先把附近的还原结果标成待核对。警告本身不能证明原程序有错。
+##### 2.12.3 Java / Kotlin：只读（看懂了再翻成 smali 改）
 
 下面的表把常见写法分成八类。读完一个例子，试着指出是哪几个字符支持你的判断。
 
@@ -1701,9 +1871,7 @@ Kotlin 编译痕迹速查：
 | `flag = false;`（实例字段） | `const/4 v0, 0x0` + `iput-boolean v0, p0, LX;->flag:Z` |
 | 加日志 | 模板 8 |
 
-### 2.12.4 XML / Manifest / 资源：能改，改完必须重签
-
-**看清配置和界面的区别。** Manifest 用来声明应用的组件等信息。界面的文字和布局可以放在资源文件里。看到一个名为“计数”的按钮，只能说明界面上有这段文字。每次究竟加几，要回到计算规则。
+##### 2.12.4 XML / Manifest / 资源：能改，改完必须重签
 
 **AndroidManifest.xml 常用可改项**
 
@@ -1726,9 +1894,7 @@ MT 操作路径：`AndroidManifest.xml` → 点开 → 右上角“编辑/反编
 
 **权限/组件类 `res/xml/*.xml`**：`network_security_config.xml`（信任哪些证书）、`file_paths.xml`（FileProvider 路径）、`backup_rules.xml`。抓包时最常见的是给 `network_security_config` 加 `<certificates src="user"/>`。本包未配置自定义 pinning（以系统默认信任为准，未深入核实）。
 
-### 2.12.5 JSON / 配置 / 本地存储
-
-**先看值两边有没有引号。** 在 JSON 里，`{"count": 3}` 保存的是数字，`{"count": "3"}` 保存的是文字。两者打印出来可能都是 3，程序读取时却要按不同类型处理。JSON 描述数据的组织方式，文件存在哪、关掉应用后是否还在，是另外两个问题。
+##### 2.12.5 JSON / 配置 / 本地存储
 
 | 类型 | 位置 | 读/改 |
 |---|---|---|
@@ -1739,9 +1905,7 @@ MT 操作路径：`AndroidManifest.xml` → 点开 → 右上角“编辑/反编
 
 **为什么破解一般不改 prefs**：`env_suspicious` 有 24h 时间戳（改完只是骗过 `isEnvSuspicious`；直接改 smali 恒 false 更省事）；`license/token` 改不了服务器那边的 `sign`；`remote_config` 会被 `loadCached` 重读；而且清数据/换设备全没了。**改 prefs 只适合临时验证**（比如你先手动把 `env_suspicious` 删掉，看服务端还会不会判你）。
 
-### 2.12.6 HTML / JS（WebView / H5）
-
-**同一个按钮，也可以写成网页。** HTML 描述页面上有什么，CSS 决定它看起来怎样，JavaScript 可以响应点击。WebView 是 Android 应用里显示网页的组件。仅看按钮外观，通常分不清它来自网页还是原生界面。
+##### 2.12.6 HTML / JS（WebView / H5）
 
 - 位置：`assets/*.html`、`assets/*.js`、`assets/www/`；或 `WebView.loadUrl("https://…")` 远程加载（不在包里）。
 - 本地 assets 页面：直接改文件 → 重打包 + 重签。
@@ -1749,9 +1913,7 @@ MT 操作路径：`AndroidManifest.xml` → 点开 → 右上角“编辑/反编
 - 看桥接：smali 里搜 `addJavascriptInterface`，找到 `@JavascriptInterface` 注解的方法 → 那就是 JS 能调的本地函数。
 - 本包：`LegalActivity` 打开的是远程隐私政策/用户协议网页，不是门禁；assets 里没有业务 JS。
 
-### 2.12.7 C / C++ / `.so` / JNI：什么时候才需要碰
-
-**先读懂缩写。** JNI 是 Java 和原生代码之间的接口。一个方法可以在 Java 这边声明，具体计算却由原生库完成。只看到声明时，可以确认输入和输出类型，计算过程仍然未知。
+##### 2.12.7 C / C++ / `.so` / JNI：什么时候才需要碰
 
 **先判断有没有**：搜 smali 里的 `System.loadLibrary`、`.method public static native`、`RegisterNatives`；解压看 `lib/<abi>/*.so` 是谁家的（`libapssdk.so`、`libAMap*` 这类是高德/定位 SDK，不是校验）。
 
@@ -1779,7 +1941,7 @@ if (p) {
 
 > 6.14：应用层没有 native 方法，所以 2.10 的 54 条检验全在 Java 层，**不需要碰 so**。
 
-### 2.12.8 其它框架/语言遇到怎么办（快查）
+##### 2.12.8 其它框架/语言遇到怎么办（快查）
 
 | 框架/栈 | 包里特征 | 读/改工具 | 难度 | 建议 |
 |---|---|---|---|---|
@@ -1793,7 +1955,7 @@ if (p) {
 | Lua（Cocos 等） | `assets/**/*.lua` / `.luac` / `liblua.so` | luac 反编译 / unluac | 中 | 有符号可看 |
 | 加壳（360/梆梆/乐固/爱加密等） | `libjiagu.so`、`libsecexe.so` 等；`classes.dex` 极小 | 脱壳工具 / Frida dump | 难 | 先脱壳再按本教程；本包无壳 |
 
-### 2.12.9 改任何语言的通用 6 条规矩 + 生效路径
+##### 2.12.9 改任何语言的通用 6 条规矩 + 生效路径
 
 **6 条规矩**
 
@@ -1813,7 +1975,7 @@ if (p) {
 | lib/*.so | 否 | 是 | 是 | 是 |
 | 运行时 prefs / 数据（root） | 否 | 否 | 否 | 否（重启 App 即可） |
 
-### 2.12.10 一页速查卡（贴墙）
+##### 2.12.10 一页速查卡（贴墙）
 
 | 看到什么 | 是什么 | 怎么读 | 怎么改 |
 |---|---|---|---|
@@ -1829,13 +1991,11 @@ if (p) {
 
 > 一句话：**能看懂的是 Java，能改的是 smali，能配的是 XML/资源/assets，尽量别碰的是 so。** 本包 6.14 的全部 14 处补丁都在 `classes3.dex` 的 smali 里，其余语言/格式一个都不用动。
 
-## 2.13 AI 时代：没加壳的包，哪些逆向环节可以交给 AI、哪些不用学
+#### 2.13 AI 时代：没加壳的包，哪些逆向环节可以交给 AI、哪些不用学
 
-如果样本里的方法名还保留着原意，AI 往往可以给出通顺的解释。检验它是否讲对，有个简单办法。先让它预测 `next(3)` 会返回几，再请它指出每一步的输入和结果。接着自己把 3 换成 8，看看解释是否仍然成立。分享片段前，去掉个人信息、账号标识和密钥。
+如何区分代码事实和 AI 的猜测，见[第 07 节](#07-怎样核对-ai-的解释)。
 
-> **自测**　如果回答写着“这个方法返回 4，所以用户能在别的设备上看到 4”，试着在“所以”前停住。前半句可以用输入和计算规则核对，后半句还需要保存与同步的证据。
-
-### 2.13.1 先看分层：哪些能交、哪些交完必须验收、哪些不能交
+##### 2.13.1 先看分层：哪些能交、哪些交完必须验收、哪些不能交
 
 | 层 | 环节 | 能否交给 AI | 你还要不要学 | 说明 |
 |---|---|---|---|---|
@@ -1858,7 +2018,7 @@ if (p) {
 | 🔴 | 加壳脱壳、native so 逆向、强混淆控制流、服务端漏洞 | 只能当助手 | 要专门学 | 本包（没加壳）**不涉及**；遇到了是另一门课 |
 | 🔴 | 最后一公里判断：“这处到底是不是门禁、改完会不会连带崩” | 不能替你拍板 | 必须会 | 责任和判断在操作者 |
 
-### 2.13.2 对“没加壳、不混淆”的包，AI 为什么特别好使
+##### 2.13.2 对“没加壳、不混淆”的包，AI 为什么特别好使
 
 四个特征决定它“可验证”，而可验证正是 AI 能干活的前提：
 
@@ -1874,7 +2034,7 @@ if (p) {
 → AI 出模板/复核 → 工具汇编+回读 → 你装机验收 → AI 写变更说明
 ```
 
-### 2.13.3 哪些“不用学”了（放心交给 AI 的 12 件事）
+##### 2.13.3 哪些“不用学”了（放心交给 AI 的 12 件事）
 
 | 原来要学/要背的 | 现在怎么做 | 本教程对应产物 |
 |---|---|---|
@@ -1893,7 +2053,7 @@ if (p) {
 
 > 注意：**“不用学”= 不用背，不是不用懂**。你仍要能看懂 AI 的结论对不对（见 2.13.5 的四条自检）。
 
-### 2.13.4 哪些“还得自己会”（AI 替不了的 6 件事）
+##### 2.13.4 哪些“还得自己会”（AI 替不了的 6 件事）
 
 1. **工具链闭环**：MT 的「Dex 编辑器++ → 保存 → 更新压缩包 → 签名（V1+V2+V3）→ 卸旧版 → 安装」；PC 侧 `baksmali/smali`、`zipalign`、`apksigner`、`jadx`、`adb logcat`。AI 只能给命令，按不按、装没装上、报什么错，是你。
 2. **现象 → 代码的定位直觉**：看到「尚未授权」「次数已用完」「版本过低」「缺少跑单票据」，能立刻想到“去搜文案 → 找显示它的方法 → 反推 if 的数据源”。这是 2.5 / 2.10 反复练的东西。
@@ -1902,7 +2062,7 @@ if (p) {
 5. **验收思维**：每个改动都要有“改前现象 / 改后预期 / 怎么验证”三行；飞行模式全流程、每条拦截文案逐条对照、`logcat` 看崩溃。AI 说“应该可以了”不算验收。
 6. **边界与风险判断**：这次是“本地功能放行”还是“要服务器/第三方承认”？后者改客户端只能骗自己（2.9 / 2.11.7）；以及加壳/native/强混淆出现时该停手换方法。
 
-### 2.13.5 怎么用 AI 才不翻车：四条铁律 + 四个新模板
+##### 2.13.5 怎么用 AI 才不翻车：四条铁律 + 四个新模板
 
 **四条铁律**（2.6 的延伸）：
 
@@ -1961,7 +2121,7 @@ if (p) {
 不确定的地方标 UNKNOWN，不要把旧版本答案当现行。
 ```
 
-### 2.13.6 新手只练 4 件事（其余让 AI 补）
+##### 2.13.6 新手只练 4 件事（其余让 AI 补）
 
 | # | 只练这个 | 达标标准（可自测） | 为什么不能省 |
 |---|---|---|---|
@@ -1972,7 +2132,7 @@ if (p) {
 
 达到这 4 条后，剩下的（指令表、算法、命令、报错、文档、脚本）全部可以“用时问 AI”。
 
-### 2.13.7 一页对照：交给 AI 前 / 后你要做什么
+##### 2.13.7 一页对照：交给 AI 前 / 后你要做什么
 
 | 阶段 | 你自己做 | 交给 AI | 回来的东西怎么验 |
 |---|---|---|---|
@@ -1985,20 +2145,20 @@ if (p) {
 
 > 最后一句：**AI 时代逆向的分水岭不是“会不会背 smali”，而是“能不能把问题切成可验证的小块、并验证 AI 的每一块”。** 没加壳的包，切块和验证的成本都很低——这正是 AI 能帮你把 14 处补丁、54 条检验点、20 条对抗手法整成一本手册的原因；但每一条结论，仍然要能落回“哪个文件哪一行、哪条命令的输出、手机上哪个现象”。
 
-## 3. 正式打补丁（14 个方法，逐个复制粘贴）
+#### 3. 正式打补丁（14 个方法，逐个复制粘贴）
 
 > **历史记录**　以下内容对应当时的 6.14 样本。文中出现的行号和运行结果仅适用于文中所述环境。
 > 每个方法定位方式都一样：**搜索类名 → 进类 → 在方法列表里点带指定签名的那一行 → 编辑 → 全选替换 → 保存**。
-> 下面每个代码块就是"全选替换"用的完整新方法。代码块以 `.method` 开头、`.end method` 结尾。
-> 第 11 节保留了两个版本的对照资料。其中 C-09 包含分段摘要，C-15 只列出 smali。
+> 下面每个代码块就是“全选替换”用的完整新方法。代码块以 `.method` 开头、`.end method` 结尾。
+> [附录 C](#10-附录-c-代码对照)保留了两个版本的对照资料。其中 C-09 包含分段摘要，C-15 只列出 smali。
 
 ---
 
-### 3.1 `util.SecurityHelper` —— 共 3 个方法（签名校验、环境检测）
+##### 3.1 `util.SecurityHelper` —— 共 3 个方法（签名校验、环境检测）
 
 定位：搜索类名 `SecurityHelper`（或翻 `com/example/runapp/util/` → `SecurityHelper`）。
 
-#### 方法 1：`checkSecurity(Landroid/content/Context;)Z`
+###### 方法 1：`checkSecurity(Landroid/content/Context;)Z`
 原内容很长（查签名 + 查调试器 + 查 frida）。
 
 **为什么要改：** `DemoRunApp.onCreate()` 第一行就是 `if (!checkSecurity(this)) { SecurityGuard.block(this); return; }`。`checkSecurity` 会算当前签名证书的 SHA-256 和内置的 `a1b2c3d4…9f0e` 比，你用 MT 重新签名后证书一定变，不通过就把 App 标记为“被篡改”，之后**每个页面一创建就被踢到「检测到重打包」页**，其他补丁全部白搭。原方法还会查调试器（`Debug.isDebuggerConnected`、`/proc/self/status` 的 TracerPid）和 Frida（常见路径 + 27042 端口），命中就写 `env_suspicious` 标记并上报。整段换成 `return true`，这三件事全部不执行。
@@ -2015,7 +2175,7 @@ if (p) {
 .end method
 ```
 
-#### 方法 2：`isEnvSuspicious(Landroid/content/Context;)Z`
+###### 方法 2：`isEnvSuspicious(Landroid/content/Context;)Z`
 **为什么要改：** 它读 `campus_run_prefs` 里的 `env_suspicious` 标记（24 小时内有效），而 `LicenseHelper` 发 `issue-token`/`verify` 时会把这个值放进请求 JSON 发给服务器。你自己测试时开过调试/Frida 一次，标记就会留在手机里并在之后每次请求被上报。改成恒 `false`，历史标记还在也不影响。
 
 **全选替换成：**
@@ -2030,7 +2190,7 @@ if (p) {
 .end method
 ```
 
-#### 方法 3：`isSuspicious(Landroid/content/Context;)Z`
+###### 方法 3：`isSuspicious(Landroid/content/Context;)Z`
 **为什么要改：** 它是“签名不对 或 有调试器 或 有 Frida”的组合判断，原意是给需要时调用；重签名后它一定是 `true`。改成恒 `false` 堵死其他潜在调用点，属于保险补丁。
 
 **全选替换成：**
@@ -2049,11 +2209,11 @@ if (p) {
 
 ---
 
-### 3.2 `LicenseHelper` —— 共 4 个方法（授权）
+##### 3.2 `LicenseHelper` —— 共 4 个方法（授权）
 
 定位：搜索类名 `LicenseHelper`（包路径 `com/example/runapp`）。
 
-#### 方法 4：`verifyDetailed(Landroid/content/Context;)Lcom/example/runapp/LicenseHelper$LicenseInfo;`
+###### 方法 4：`verifyDetailed(Landroid/content/Context;)Lcom/example/runapp/LicenseHelper$LicenseInfo;`
 **为什么要改：** 这是授权页和所有主页面共用的授权总入口：先看本地 token 是否新鲜（<240 秒），否则向 `api.php` 发 `issue-token`（带 `serial=SN-<android_id>`、`fingerprint`、`cert_fp`），服务器按白名单回 `authorized` + `token`，再发 `verify` 并校验响应 `sign = HMAC-SHA256(key=token, data=serial|1|ts)`。未授权设备拿到 `authorized=false` → 授权页停在「尚未授权，把序列号发给管理员」，永远进不了 `MainActivity`。我们改不了服务器白名单，但**页面只看这个返回对象的 `authorized` 字段**，所以直接让它恒返回“已授权”对象即可。`-1` 是代码里“永久”的约定（`daysLeft < 0` 显示「已 永 久 授 权」）。
 
 **全选替换成：**
@@ -2080,7 +2240,7 @@ if (p) {
 .end method
 ```
 
-#### 方法 5：`runCheckinDetailed(Landroid/content/Context;)Lcom/example/runapp/LicenseHelper$LicenseInfo;`
+###### 方法 5：`runCheckinDetailed(Landroid/content/Context;)Lcom/example/runapp/LicenseHelper$LicenseInfo;`
 **为什么要改：** 和 `verifyDetailed` 同款逻辑，只是 `action=run-checkin`（开跑前再验一次授权并扣次数）。同样返回伪造的永久授权对象。
 
 **全选替换成：**
@@ -2107,7 +2267,7 @@ if (p) {
 .end method
 ```
 
-#### 方法 6：`verify(Landroid/content/Context;)Z`
+###### 方法 6：`verify(Landroid/content/Context;)Z`
 **为什么要改：** 布尔包装：调 `verifyDetailed` 后把 `expire_at`/`days_left` 写进 prefs 并返回 `authorized`。虽然主要页面走的是 `verifyDetailed`，但留着它调原逻辑就还会联网、还会受服务器影响；直接 `return true` 一劳永逸。
 
 **全选替换成：**
@@ -2122,7 +2282,7 @@ if (p) {
 .end method
 ```
 
-#### 方法 7：`runCheckin(Landroid/content/Context;)Z`
+###### 方法 7：`runCheckin(Landroid/content/Context;)Z`
 **为什么要改：** 布尔包装：`runCheckinDetailed` 且要求“非网络错误”。同理直接 `return true`。
 
 **全选替换成：**
@@ -2141,11 +2301,11 @@ if (p) {
 
 ---
 
-### 3.3 `RunLimitHelper` —— 1 个方法（次数 + 跑单票据）
+##### 3.3 `RunLimitHelper` —— 1 个方法（次数 + 跑单票据）
 
 定位：搜索类名 `RunLimitHelper`。
 
-#### 方法 8：`request(Landroid/content/Context;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V`
+###### 方法 8：`request(Landroid/content/Context;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V`
 注意它是 **`private final`**（首行照抄下面，别写成 public）。**为什么要改：** 这是**次数/票据门禁的总出口**：`check()`（主页 `onResume` 刷新「今日剩余 x/y 次」和点「开始」时的判断）、`startRun()`（`start-run`）、`ensureRunTicket()`（选点页点「开始运动」时取 `runTicket`）三个入口最后都调它。它 POST `api.php` 的 `check-run`/`start-run`，把服务器回的 `allowed/remaining/limit/locked_until/unlock_text/msg/run_ticket` 塞进 `State` 回调：
 - `allowed=false` 且 `lockedUntil>0` → 主页/选点页弹「今日次数已用完」，不进选点页；`allowed=false` 且无锁定 → 弹 msg「当前无法开始跑步」；
 - `runTicket` 会被存进 `pendingTicket`/页面字段，后面取轨迹、进跑步页、结算全都要用它。
@@ -2188,11 +2348,11 @@ if (p) {
 
 ---
 
-### 3.4 `SecureChannel` —— 1 个方法（轨迹包，改公共方法，好找）
+##### 3.4 `SecureChannel` —— 1 个方法（轨迹包，改公共方法，好找）
 
 定位：搜索类名 `SecureChannel`。
 
-#### 方法 9：`fetchRoutePack(Landroid/content/Context;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V`
+###### 方法 9：`fetchRoutePack(Landroid/content/Context;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V`
 它是 `public final`，方法列表里很靠前/显眼。原方法体里会 `new Thread(...)` 去联网。**为什么要改：** 选点页点「开始运动」拿到 `runTicket` 后，就调它取轨迹。原逻辑是开线程 POST `api.php` 的 `route-pack`（带 `token`、`run_ticket`、画出的 `points`），服务器校验 token/票据/次数后返回 `iv`、`cipher`（AES-CBC，key=SHA-256(token)）、`sign`（HMAC）；客户端验 HMAC、解密，把二进制拆成经纬度列表交给回调；任何一步失败都会 Toast「获取轨迹失败 / 缺少跑单票据 / 授权已失效」并不进跑步页。我们没有真 token、票据是本地伪造的，服务器必然拒绝；而客户端拿到轨迹后**只是把它当“一串经纬度”用**。所以我们绕过网络：把页面已经画好的 `outline`（`List<Pair<纬度, 经度>>`）直接转成 `List<LatLng>`，包成 `RoutePack(list, 0.0)` 调回调——不碰 AES/HMAC，结果和服务器返回的正常轨迹等价。`distance` 传 `0.0` 是因为页面已经算过里程，只有 `>0` 才会覆盖它。
 
 **全选替换成：**
@@ -2282,7 +2442,7 @@ if (p) {
 .end method
 ```
 
-> 说明：`\u8f68\u8ff9\u592a\u77ed` 就是"轨迹太短"四个字的转义，**照抄别改**。
+> 说明：`\u8f68\u8ff9\u592a\u77ed` 就是“轨迹太短”四个字的转义，**照抄别改**。
 > 这方法把画出来的点（`p2`，`Pair(纬度, 经度)`）直接转成 `LatLng` 列表交给回调 `p4`，不联网。`p2/p4` 是参数寄存器名，MT 编辑 smali 时原样保留即可。
 > 另一种改法是改 `fetchRoutePack$lambda$1`（名字带 `$` 的合成方法），效果一样；MT 里找不到 `$` 方法就用上面这个公共方法，二选一即可。
 > 说明 2：改这个方法后，跟电脑脚本改 `fetchRoutePack$lambda$1` 的成品行为一致，只是改的入口不同。
@@ -2291,11 +2451,11 @@ if (p) {
 
 ---
 
-### 3.5 `RemoteConfig` —— 3 个方法（远程强更/公告）
+##### 3.5 `RemoteConfig` —— 3 个方法（远程强更/公告）
 
 定位：搜索类名 `RemoteConfig`。
 
-#### 方法 10：`get()Lcom/example/runapp/RemoteConfig$Config;`
+###### 方法 10：`get()Lcom/example/runapp/RemoteConfig$Config;`
 **为什么要改：** `RemoteConfig` 在启动时会从 `api.example.com/remote_config.php` 拉一份用 RSA 签名的配置，`get()` 返回的就是这份“服务器遥控器”：`featureRun=false` 会让主页点「开始」弹「功能暂停」；`featureMap=false` 会让选点页进不去地图；`versionCodeMin>157` 会让 `RemoteGuard` 弹「版本过低」不可取消弹窗；`notice` 是公告弹窗；`runDailyLimit`/`tipsText`/`speedMs`/`speedPresets` 也会改变次数的默认上限和界面。不改它，哪怕今天全绕过，服务器明天一改配置又能把你锁死。改成恒返回内置 `DEFAULTS`（`featureRun=true, featureMap=true, versionCodeMin=0, notice=null, ...` 的安全出厂值），遥控器就永远“没有信号”。
 
 **全选替换成：**
@@ -2312,7 +2472,7 @@ if (p) {
 
 > `DEFAULTS` 全大写，别写成 `defaults`。
 
-#### 方法 11：`loadCached(Landroid/content/Context;)V`
+###### 方法 11：`loadCached(Landroid/content/Context;)V`
 **为什么要改：** 它从 `SharedPreferences(remote_config)` 读上次缓存的服务器配置并生效——上次运行若存过“功能暂停/强制更新”的配置，重装或清数据前会一直生效。置空后不读缓存，配合 `get()` 恒返回 `DEFAULTS`，状态永远是本地的安全默认值。
 
 **全选替换成：**
@@ -2325,7 +2485,7 @@ if (p) {
 .end method
 ```
 
-#### 方法 12：`refresh(Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V`
+###### 方法 12：`refresh(Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V`
 **为什么要改：** 它是真正联网拉 `remote_config.php` 并验签更新 `current` 的地方（`DemoRunApp.onCreate` 和授权页同意隐私后都会调用），拉下来后还会写缓存。置空后不联网、不验签、不写缓存，服务器再也没有入口改本地这份配置。
 
 **全选替换成：**
@@ -2344,11 +2504,11 @@ if (p) {
 
 ---
 
-### 3.6 `RemoteGuard` —— 1 个方法（强制更新弹窗/公告）
+##### 3.6 `RemoteGuard` —— 1 个方法（强制更新弹窗/公告）
 
 定位：搜索类名 `RemoteGuard`。
 
-#### 方法 13：`apply(Landroid/app/Activity;)V`
+###### 方法 13：`apply(Landroid/app/Activity;)V`
 **为什么要改：** `MainActivity.onAuthorized()` 里调它，干两件事：`showNotice(cfg.notice)` 弹公告、`enforceVersion(cfg)` 在 `currentVc < versionCodeMin` 时弹“版本过低”强制更新弹窗。严格说 `get()` 已恒返回 `DEFAULTS`（`notice=null`、`versionCodeMin=0`）后它已经什么都不弹；这里置空是第二道保险（万一别处改了 `current` 或被后续版本复用），成本一行代码。
 
 **全选替换成：**
@@ -2365,11 +2525,11 @@ if (p) {
 
 ---
 
-### 3.7 `UpdateHelper` —— 1 个方法（OTA 强制更新）
+##### 3.7 `UpdateHelper` —— 1 个方法（OTA 强制更新）
 
 定位：搜索类名 `UpdateHelper`（类比较大，方法多，别点错）。
 
-#### 方法 14：`checkUpdate(Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V`
+###### 方法 14：`checkUpdate(Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V`
 **为什么要改：** 授权页进入主页前会调它：协程请求 `ota.example.com/dl/update.php`（带 `serial`），用内置 RSA 公钥验响应签名，得到 `UpdateInfo(versionCode, versionName, url, sha256, note, force...)`；若 `url` 非空、`versionCode > 157` 且 `force=true` → `showForceUpdate` 弹**不可取消**的「必须更新 vX」对话框，进不了主页。改成直接回调 `null`：授权页收到 `null` 就 `enterMain()`；设置页手动点检查更新会收到 null → 提示「检查更新失败」，没有副作用。
 
 **全选替换成：**
@@ -2386,13 +2546,13 @@ if (p) {
 .end method
 ```
 
-> 效果：许可页/设置页的"检查更新"都收到 null（= 没有新版本），许可页直接进主页。设置里手动点检查更新会提示"检查更新失败"，属正常现象。
+> 效果：许可页/设置页的“检查更新”都收到 null（= 没有新版本），许可页直接进主页。设置里手动点检查更新会提示「检查更新失败」，属正常现象。
 
 保存 → 返回 → 保存 dex → **一路返回**到 APK 压缩包界面 → 提示更新压缩包时点「**确定**」→ 退到文件列表。
 
 ---
 
-## 4. 检查修改是否真的写进了 APK
+#### 4. 检查修改是否真的写进了 APK
 
 查看文件内容和运行程序回答的是两个问题。前者能说明文件里有什么，后者才能说明某次运行时发生了什么。记录结果时，请把两项分开。
 
@@ -2404,7 +2564,7 @@ if (p) {
 
 ---
 
-## 5. 签名（MT 一键完成）
+#### 5. 签名（MT 一键完成）
 
 签名能帮助系统检查安装包的完整性和签名者身份。看到签名信息，并不能据此判断程序的行为是否符合预期。
 1. 在 `/sdcard/MT工作/` 文件列表，**长按（或点击）`6.14_work.apk`** → 菜单里找「**签名**」。
@@ -2419,12 +2579,12 @@ if (p) {
 
 ---
 
-## 6. 安装 + 实测（照着点）
+#### 6. 安装 + 实测（照着点）
 
 **数据提醒**　卸载应用可能清除本地记录。仅阅读案例无需卸载应用。下面是当时测试环境中的观察记录。
 
 1. 原记录将卸载旧版列为第一步。实际能否覆盖安装取决于系统的更新条件。
-2. 在 MT 点击签名后的 APK（如 `6.14_work_sign.apk`）→「**安装**」→ 如提示"未知来源"按系统引导开一次权限 → 安装。
+2. 在 MT 点击签名后的 APK（如 `6.14_work_sign.apk`）→「**安装**」→ 如提示「未知来源」按系统引导开一次权限 → 安装。
 3. 以下现象只描述当时设备上的表现，无法单独证明远端数据发生变化。
 
 | 步骤 | 应该看到 | 说明 |
@@ -2432,17 +2592,17 @@ if (p) {
 | 首次启动 | 隐私弹窗（同意/不同意） | 点同意 |
 | 1~2 秒后 | 页面显示「已 永 久 授 权 / ✓ 永久有效 · 无需重复验证」 | 授权层补丁生效 |
 | 再约 0.6 秒 | 自动进入主界面，底部/卡片显示「今日剩余 9 / 9 次」 | `request` 放行补丁生效 |
-| 点「开始」 | 直接进入选点地图页（无"次数已用完/功能暂停"弹窗） | 次数 + RemoteConfig 补丁生效 |
-| 画轨迹 → 点「开始运动」 | 不提示"获取轨迹失败"，直接进入跑步页开始计时 | `SecureChannel` 补丁生效 |
+| 点「开始」 | 直接进入选点地图页（无“次数已用完/功能暂停”弹窗） | 次数 + RemoteConfig 补丁生效 |
+| 画轨迹 → 点「开始运动」 | 不提示「获取轨迹失败」，直接进入跑步页开始计时 | `SecureChannel` 补丁生效 |
 | 跑完点停止 | 弹出领卡弹窗，无异常闪退 | `finish-run` 客户端本来只写日志，不影响 |
 | 下拉通知栏 → 开**飞行模式** → 杀掉 App 重开 | 上面流程照样全通 | 证明不再依赖服务器 |
 
-> 首次打开如果弹"检查更新失败"之类的 toast，不用管（我们把更新检查改成了回调 null）。
+> 首次打开如果弹“检查更新失败”之类的 toast，不用管（我们把更新检查改成了回调 null）。
 > APK 备份保存的是安装包。即使重新安装应用，原来的个人数据也未必能够恢复。
 
 ---
 
-## 7. MT 里最容易踩的坑（对着查）
+#### 7. MT 里最容易踩的坑（对着查）
 
 先记下提示原文、出现的界面、版本号和当时的操作。同一句提示可能有不同原因。表里的解释是旧版案例的排查记录，不能只看一条消息就下结论。
 
@@ -2450,20 +2610,20 @@ if (p) {
 |---|---|---|
 | 打开类/方法跟本文写的不一样、搜不到 `SecurityHelper` | 打开错了 dex（MT 进了 `classes.dex` 或没勾 `classes3.dex`） | 退出，重新点 `classes3.dex` → Dex 编辑器++ → 勾 `classes3.dex` |
 | 保存时报错 `... expected / got ...`、`Invalid ...` 或红色报错行 | 粘贴时少了 `.end method`、用了中文弯引号 `“ ”`、大小写抄错、方法首行修饰符不对 | 重新全选粘贴本文对应代码块（**建议直接复制粘贴，别手打**）；`const-string` 的引号必须是英文 `"`；`DEFAULTS` 全大写；`request` 首行是 `private final` |
-| 打开 App 直接进「检测到重打包」页 | `checkSecurity` 没替换成功，或改完没"更新压缩包"，或装的还是旧包 | 回第 4 步核对方法内容；确认改完点过"更新压缩包"；重新签名并卸载重装 |
+| 打开 App 直接进「检测到重打包」页 | `checkSecurity` 没替换成功，或改完没“更新压缩包”，或装的还是旧包 | 回第 4 步核对方法内容；确认改完点过“更新压缩包”；重新签名并卸载重装 |
 | 授权页显示「尚未授权/网络异常」 | `verifyDetailed`/`verify` 没改对 | 重新核对 4 个 LicenseHelper 方法 |
-| 进到主页但显示「今日次数已用完」或点开始弹"次数已用完" | `RunLimitHelper.request` 没生效 | 重新核对方法 8，注意首行 `private final`、寄存器 `.registers 13` |
-| 点开始→提示"轨迹太短"以外的"获取轨迹失败/缺少跑单票据"或一直转圈 | `SecureChannel` 两个方法都还没生效 | 核对方法 9 是否已改且保存；如改了公共 `fetchRoutePack` 仍失败，顺手把 `fetchRoutePack$lambda$1` 也替换成同逻辑（一般不需要） |
+| 进到主页但显示「今日次数已用完」或点开始弹“次数已用完” | `RunLimitHelper.request` 没生效 | 重新核对方法 8，注意首行 `private final`、寄存器 `.registers 13` |
+| 点开始→提示「轨迹太短」以外的“获取轨迹失败/缺少跑单票据”或一直转圈 | `SecureChannel` 两个方法都还没生效 | 核对方法 9 是否已改且保存；如改了公共 `fetchRoutePack` 仍失败，顺手把 `fetchRoutePack$lambda$1` 也替换成同逻辑（一般不需要） |
 | 启动/进入主页弹「版本过低/必须更新」或「功能暂停」 | `RemoteConfig` 三个方法或 `RemoteGuard.apply` 漏改 | 重新核对方法 10~13 |
 | 安装时显示 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | 已安装的版本与更新包可能不兼容 | 先保留数据，核对包来源和系统报错，避免直接卸载 |
 | 解析包错误/安装失败 | 签名时没勾 V1（minSdk 23），或 APK 没对齐/损坏 | 重新签名，V1/V2/V3 全勾；仍不行用备份重新走流程 |
 | 改完打开闪退 | 更可能是某个方法粘贴串行/漏了 `.registers`/少了 `return-void` 那行 | 用备份重来，每改一个类就保存并回读一次 |
-| 设置里点"检查更新"提示失败 | 正常 | 无视 |
+| 设置里点「检查更新」提示失败 | 正常 | 无视 |
 | 改完重启手机后又变回去了？ | 不可能，改动在 APK 里；多半你装的是没改的包 | 看已安装版本/包文件时间，确认装的是 `*_sign.apk` |
 
 ---
 
-## 8. 以后想自己分析新版，MT 里怎么找门禁
+#### 8. 以后想自己分析新版，MT 里怎么找门禁
 
 版本更新后，类名、文件布局和方法行为都可能变化。旧版本的观察结果仅作历史参考。
 > 方法论（14 类检验 + 八路普查 + AI 分诊/查漏 + 54 条全量清单）见 2.10 节。
@@ -2472,14 +2632,14 @@ if (p) {
 
 1. 在新 APK 的 `classes*.dex` → Dex 编辑器++ → 放大镜 → 搜索类型选「**字符串**」或「**类名**」，搜这些词：
    `license`、`verify`、`token`、`sign`、`hmac`、`Security`、`Guard`、`Remote`、`Update`、`ticket`、`action`、`checkSignature`、`frida`、`allowed`、`check-run`、`start-run`。
-2. 找到可疑类后，类详情页右上角菜单可切「**翻译**」模式（把 smali 翻成 Java 伪代码，只读），先看懂"谁调用谁、返回什么"。
+2. 找到可疑类后，类详情页右上角菜单可切「**翻译**」模式（把 smali 翻成 Java 伪代码，只读），先看懂“谁调用谁、返回什么”。
 3. 真正的搜索捷径是**字符串搜索**：比如搜 `"run_ticket"` 能看到哪些类在处理票据；搜 `已 永 久 授 权` 能看到 `LicenseActivity`。
 4. 改的优先级永远是：签名校验（否则装完就进 Tamper 页）→ 授权（否则进不了主页）→ 次数/ticket → 轨迹包 → 远程配置/更新（否则过两天被服务器强更）。
-5. 不要用会员功能里的"一键去除签名校验/去壳"：本 App 的签名校验是钉死证书 SHA-256 的，一键功能未必覆盖，还可能往 Manifest 塞东西把包改坏；手工改 `checkSecurity` 最干净。
+5. 不要用会员功能里的“一键去除签名校验/去壳”：本 App 的签名校验是钉死证书 SHA-256 的，一键功能未必覆盖，还可能往 Manifest 塞东西把包改坏；手工改 `checkSecurity` 最干净。
 
----
+### 09 旧版差异与备忘
 
-## 9. 附录：如果你要改的是 6.05（旧版）
+#### 9. 附录：如果你要改的是 6.05（旧版）
 
 本节只记录 6.05。对照笔记时，建议把版本号写在文件名和行号前面，避免把两个版本的同名文件混在一起。
 6.05 的类名是混淆的、只有 1 个 `classes.dex`（没有 `classes3.dex`），补丁只有 3 处（都在 `classes.dex` 里）：
@@ -2490,11 +2650,9 @@ if (p) {
 | 类 `U.e`（包 `U`，类 `e`）方法 `k(Lcom/example/runapp/DemoRunApp;)Z` | 替换为 `.registers 2 / const/4 v0, 0x1 / return v0` |
 | 类 `V.l`（包 `V`，类 `l`）方法 `run()V` 里 | 找到标签 `:goto_1ff`，在它下一行（`new-instance v0, Landroid/os/Handler;` 之前）插入一段 `new State(...)` 覆盖（比 6.14 麻烦，不推荐新手先动 6.05） |
 
-**结论：新手直接练 6.14 即可，它类名没混淆、结构清晰，是 MT 练习的最佳样本。**
-
 ---
 
-## 10. 操作口诀（贴在手机备忘录里）
+#### 10. 操作口诀（贴在手机备忘录里）
 
 如果只想检验自己是否读懂，可以先回答三个问题。这个方法接收了什么？中间哪一步改变了数值？最终由谁收到结果？
 ```
@@ -2521,62 +2679,15 @@ if (p) {
 
 ---
 
----
-
----
+### 10 附录 C 代码对照
 
 <span id="11-附录-c614-原版-vs-改版逐行对比四份代码全逐行注释" class="mt-old-link"></span>
 
-## 11. 附录 C：6.14 原版与改版对照（逐行注释与分段摘要）
+<span class="mt-old-link" id="11-附录-c614-原版与改版对照逐行注释与分段摘要"></span>
 
-**从同一个数字开始，每按一次，A 加 1，B 加 2。** 第一次都从 3 出发，各自算出 4 和 5。再按一次，两个版本的输入还一样吗？
+[回到计数器对照练习](#mt-compare) · [回到全文目录](#mt-start)
 
-<div id="mt-compare" class="mt-reading">
-<strong>计数器 · 比较同一次按键</strong>
-<div class="mt-controls" hidden>
-<label for="mt-number">起始数字　<span data-count="start">3</span></label>
-<input id="mt-number" type="range" min="0" max="20" step="1" value="3">
-<p>拖动滑块，从新数字开始第一次计算。</p>
-</div>
-<div class="mt-scores" aria-live="polite" aria-atomic="true">
-<b>第 <span data-count="turn">1</span> 次按键</b>
-<div><small>A 版 · 每次加 1</small><samp><span data-count="Ain">3</span> + 1 = <strong><span data-count="Aout">4</span></strong></samp></div>
-<div><small>B 版 · 每次加 2</small><samp><span data-count="Bin">3</span> + 2 = <strong><span data-count="Bout">5</span></strong></samp></div>
-</div>
-<div class="mt-controls" hidden>
-<button type="button" id="mt-next">再按一次</button>
-<button type="button" id="mt-reset">回到第 1 次</button>
-</div>
-<fieldset><legend>下面每一步显示哪种写法？</legend>
-<label><input type="radio" name="mt-language" value="java" checked> Java</label>
-<label><input type="radio" name="mt-language" value="smali"> smali</label>
-<label><input type="radio" name="mt-language" value="both"> 两种都看</label>
-</fieldset>
-<p>行号按语言分别计算。变动的数字有底色，相同的代码在第二次按键时也可能收到不同的值。</p>
-<div class="mt-action"><strong>01　接收输入</strong>
-<div class="mt-java"><small>Java · 第 1 行</small><div class="mt-pair"><div><b>A 版</b><code>public static int next(int count) {</code><span>count 收到 <span data-count="Ain">3</span>。左花括号表示方法体从这里开始。</span></div><div><b>B 版</b><code>public static int next(int count) {</code><span>count 收到 <span data-count="Bin">3</span>。左花括号表示方法体从这里开始。</span></div></div></div>
-<div class="mt-smali"><small>smali · 第 1 行</small><div class="mt-pair"><div><b>A 版</b><code>.method public static next(I)I</code><span>这是静态方法。传入的整数 <span data-count="Ain">3</span> 放在 p0。末尾的 I 表示还会交回一个整数。</span></div><div><b>B 版</b><code>.method public static next(I)I</code><span>这是静态方法。传入的整数 <span data-count="Bin">3</span> 放在 p0。末尾的 I 表示还会交回一个整数。</span></div></div></div>
-<div class="mt-smali"><small>smali · 第 2 行</small><div class="mt-pair"><div><b>A 版</b><code>.locals 1</code><span>为这次计算留出一个局部位置 v0。它现在还没有结果。</span></div><div><b>B 版</b><code>.locals 1</code><span>为这次计算留出一个局部位置 v0。它现在还没有结果。</span></div></div></div>
-</div>
-<div class="mt-action"><strong>02　计算并返回</strong>
-<div class="mt-java"><small>Java · 第 2 行</small><div class="mt-pair"><div><b>A 版</b><code>return count + <mark>1</mark>;</code><span>先算 <span data-count="Ain">3</span> + 1，再交回 <span data-count="Aout">4</span>。分号结束这条语句。</span></div><div><b>B 版</b><code>return count + <mark>2</mark>;</code><span>先算 <span data-count="Bin">3</span> + 2，再交回 <span data-count="Bout">5</span>。分号结束这条语句。</span></div></div></div>
-<div class="mt-smali"><small>smali · 第 3 行</small><div class="mt-pair"><div><b>A 版</b><code>add-int/lit8 v0, p0, <mark>0x1</mark></code><span>从 p0 读出 <span data-count="Ain">3</span>，加 1，把 <span data-count="Aout">4</span> 写进 v0。这里还没有返回。</span></div><div><b>B 版</b><code>add-int/lit8 v0, p0, <mark>0x2</mark></code><span>从 p0 读出 <span data-count="Bin">3</span>，加 2，把 <span data-count="Bout">5</span> 写进 v0。这里还没有返回。</span></div></div></div>
-<div class="mt-smali"><small>smali · 第 4 行</small><div class="mt-pair"><div><b>A 版</b><code>return v0</code><span>从 v0 取出 <span data-count="Aout">4</span>，交给调用者。下次按键会把这个结果作为新输入。</span></div><div><b>B 版</b><code>return v0</code><span>从 v0 取出 <span data-count="Bout">5</span>，交给调用者。下次按键会把这个结果作为新输入。</span></div></div></div>
-</div>
-<div class="mt-smali"><details class="mt-quiz"><summary>add-int/lit8 里的 8 是要加的数吗？</summary><p>这里的 8 说明指令中的常数按 8 位有符号数编码。要加几，看最后一项。0x1 是 1，0x2 是 2。前面的 v0 是结果写入的位置，p0 是读取的位置。</p></details></div>
-<div class="mt-action"><strong>03　标明方法的范围</strong>
-<div class="mt-java"><small>Java · 第 3 行</small><div class="mt-pair"><div><b>A 版</b><code>}</code><span>右花括号和第 1 行的左花括号配对。这里不再做计算。</span></div><div><b>B 版</b><code>}</code><span>右花括号和第 1 行的左花括号配对。这里不再做计算。</span></div></div></div>
-<div class="mt-smali"><small>smali · 第 5 行</small><div class="mt-pair"><div><b>A 版</b><code>.end method</code><span>这行标明方法声明到此结束。返回结果的是第 4 行。</span></div><div><b>B 版</b><code>.end method</code><span>这行标明方法声明到此结束。返回结果的是第 4 行。</span></div></div></div>
-</div>
-<div class="mt-terms">
-<details><summary>为什么 Java 第 2 行对应两行 smali？</summary><p>Java 把计算和返回写成一句。smali 第 3 行算出数字，第 4 行才把结果交回。按动作对照，就不需要让两边的行号一致。</p></details>
-<details><summary>从 8 开始，连续按两次，答案是什么？</summary><p>A 从 8 到 9，再到 10。B 从 8 到 10，再到 12。第二次输入已经不同。把滑块调到 8，页面会先算第 1 次，再点一次按钮就能验证。</p></details>
-<details><summary>如果按了两次，第二次仍然从 8 开始呢？</summary><p>这说明调用者又传入了 8。即使按很多次，A 每次也只返回 9，B 每次只返回 10。上面的练习会保存每次结果，这个假设则不会。</p></details>
-</div>
-<div class="mt-links"><a href="#mt-slots">回看寄存器</a><a href="#mt-terms">查术语</a><a href="#mt-start">回到导读 ↑</a></div>
-</div>
-
-**下面回到 6.14 的历史资料。** 主案例从 C-01 到 C-14，C-15 是补充记录。大部分条目依次展示两份反编译 Java 和两份 smali。**C-09** 将原版 smali 的 724 行按 14 段概述。**C-15** 只提供两份 smali。
+**6.14 历史资料。** 主案例从 C-01 到 C-14，C-15 是补充记录。大部分条目依次展示两份反编译 Java 和两份 smali。**C-09** 将原版 smali 的 724 行按 14 段概述。**C-15** 只提供两份 smali。
 
 **行号怎么看？** 竖线左侧是原文件行号，右侧是原文和说明。原版依据 `re2/smali_src3` 与 `re2/jadx_out`，改版依据 `re2/smali_patched3` 与 `re2/jadx_patched`。同一个行号在不同文件里未必指向同一个动作。原版摘录省略了部分空行、调试信息和注解，说明文字也可能单独占行。因此，屏幕上的行数、文件的行数和执行的指令数往往不同。
 
@@ -2603,7 +2714,7 @@ if (p) {
 
 > 行数按原文件计（含空行与 `.line`）。`SecureChannel` 原版 724 → 改版 82，体量最大。
 
-### C.0 先看结论：14 处改动只有 5 种改法
+#### C.0 先看结论：14 处改动只有 5 种改法
 
 | 改法 | 用在哪 | 原版行数 → 改版行数 |
 |---|---|---|
@@ -2616,7 +2727,7 @@ if (p) {
 ---
 
 
-### C-01 `checkSecurity` —— 启动总闸（签名校验 + 反调试 + 反 Frida）
+#### C-01 `checkSecurity` —— 启动总闸（签名校验 + 反调试 + 反 Frida）
 
 **位置**：smali 原版 `util/SecurityHelper.smali` L737–803（67 行） → 改版 L737–743（7 行）；Java 原版 `util/SecurityHelper.java` L71–90（20 行） → 改版 L39–41（3 行）。  
 **动作**：① 恒真　　**方法**：`SecurityHelper.checkSecurity`
@@ -2662,6 +2773,8 @@ if (p) {
 ```
 
 **③ 原版 smali（逐行注释；L737–803，共 33 行指令）**
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（57 个展示行，含说明）</summary>
 
 ```smali
  737| .method public final checkSecurity(Landroid/content/Context;)Z
@@ -2723,6 +2836,8 @@ if (p) {
  803| .end method
 ```
 
+</details>
+
 **④ 改版 smali（逐行注释；L737–743）**
 
 ```smali
@@ -2747,7 +2862,7 @@ if (p) {
 | L802 | L742 | 原版 `return v3`（v3=1 恒真）→ `return v0`（v0=1） |
 
 
-### C-02 `isEnvSuspicious` —— 读历史可疑标记（24 小时内）
+#### C-02 `isEnvSuspicious` —— 读历史可疑标记（24 小时内）
 
 **位置**：smali 原版 `util/SecurityHelper.smali` L890–961（72 行） → 改版 L830–836（7 行）；Java 原版 `util/SecurityHelper.java` L100–115（16 行） → 改版 L43–45（3 行）。  
 **动作**：② 恒假　　**方法**：`SecurityHelper.isEnvSuspicious`
@@ -2796,6 +2911,8 @@ if (p) {
 ```
 
 **③ 原版 smali（逐行注释；L890–961，共 39 行指令）**
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（54 个展示行，含说明）</summary>
 
 ```smali
  890| .method public final isEnvSuspicious(Landroid/content/Context;)Z
@@ -2854,6 +2971,8 @@ if (p) {
  961| .end method
 ```
 
+</details>
+
 **④ 改版 smali（逐行注释；L830–836）**
 
 ```smali
@@ -2874,7 +2993,7 @@ if (p) {
 | L900–960 | L833 | 原版 `try` 块（getSharedPreferences → getBoolean → 比较 0x5265c00=86400000ms → true/false / resetSuspicious）整段删除 |
 | L959–960 | L833 | 原版 `catch` 也返回 v0=0 → 改版直接 `return v0` |
 
-### C-03 `isSuspicious` —— 签名/调试器/Frida 三合一判断
+#### C-03 `isSuspicious` —— 签名/调试器/Frida 三合一判断
 
 **位置**：smali 原版 `util/SecurityHelper.smali` L963–1001（39 行） → 改版 L838–844（7 行）；Java 原版 `util/SecurityHelper.java` L190–193（4 行） → 改版 L47–49（3 行）。  
 **动作**：② 恒假　　**方法**：`SecurityHelper.isSuspicious`
@@ -2904,6 +3023,8 @@ if (p) {
 ```
 
 **③ 原版 smali（逐行注释；L963–1001，共 22 行指令）**
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（31 个展示行，含说明）</summary>
 
 ```smali
  963| .method public final isSuspicious(Landroid/content/Context;)Z
@@ -2939,6 +3060,8 @@ if (p) {
 1001| .end method
 ```
 
+</details>
+
 **④ 改版 smali（逐行注释；L838–844）**
 
 ```smali
@@ -2962,7 +3085,7 @@ if (p) {
 | L996–1000 | L843 | 原版 `:goto_1a` 返回 true 的分支 → 删除，改为 `return v0`（0） |
 
 
-### C-04 `verifyDetailed` —— 授权总入口（所有页面都调它）
+#### C-04 `verifyDetailed` —— 授权总入口（所有页面都调它）
 
 **位置**：smali 原版 `LicenseHelper.smali` L2735–2829（95 行） → 改版 L2581–2599（19 行）；Java 原版 `LicenseHelper.java` L571–584（14 行） → 改版 L70–72（3 行）。  
 **动作**：③ 换对象　　**方法**：`LicenseHelper.verifyDetailed`
@@ -3015,6 +3138,8 @@ if (p) {
 ```
 
 **③ 原版 smali（逐行注释；L2735–2829，共 46 行指令）**
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（72 个展示行，含说明）</summary>
 
 ```smali
 2735| .method public final verifyDetailed(Landroid/content/Context;)Lcom/example/runapp/LicenseHelper$LicenseInfo;
@@ -3091,6 +3216,8 @@ if (p) {
 2829| .end method
 ```
 
+</details>
+
 **④ 改版 smali（逐行注释；L2581–2599）**
 
 ```smali
@@ -3128,7 +3255,7 @@ if (p) {
 | 无 | L2584–2598 | 新增：new LicenseInfo(true,"2099-12-31",-1,null,false) 并 return-object |
 
 
-### C-05 `runCheckinDetailed` —— 开跑前签到/扣次的授权入口
+#### C-05 `runCheckinDetailed` —— 开跑前签到/扣次的授权入口
 
 **位置**：smali 原版 `LicenseHelper.smali` L2577–2669（93 行） → 改版 L2553–2571（19 行）；Java 原版 `LicenseHelper.java` L586–600（15 行） → 改版 L62–64（3 行）。  
 **动作**：③ 换对象　　**方法**：`LicenseHelper.runCheckinDetailed`
@@ -3179,6 +3306,8 @@ if (p) {
 ```
 
 **③ 原版 smali（逐行注释；L2577–2669，共 46 行指令）**
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（64 个展示行，含说明）</summary>
 
 ```smali
 2577| .method public final runCheckinDetailed(Landroid/content/Context;)Lcom/example/runapp/LicenseHelper$LicenseInfo;
@@ -3247,6 +3376,8 @@ if (p) {
 2669| .end method
 ```
 
+</details>
+
 **④ 改版 smali（逐行注释；L2553–2571）**
 
 ```smali
@@ -3279,7 +3410,7 @@ if (p) {
 | 无 | L2556–2570 | 新增：new LicenseInfo(true,"2099-12-31",-1,null,false) 并返回 |
 
 
-### C-06 `verify` —— 授权布尔包装
+#### C-06 `verify` —— 授权布尔包装
 
 **位置**：smali 原版 `LicenseHelper.smali` L2671–2733（63 行） → 改版 L2573–2579（7 行）；Java 原版 `LicenseHelper.java` L562–569（8 行） → 改版 L66–68（3 行）。  
 **动作**：① 恒真　　**方法**：`LicenseHelper.verify`
@@ -3312,6 +3443,8 @@ if (p) {
 ```
 
 **③ 原版 smali（逐行注释；L2671–2733，共 31 行指令）**
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（48 个展示行，含说明）</summary>
 
 ```smali
 2671| .method public final verify(Landroid/content/Context;)Z   │ 方法 verify(Context)→boolean（public final）
@@ -3364,6 +3497,8 @@ if (p) {
 2733| .end method
 ```
 
+</details>
+
 **④ 改版 smali（逐行注释；L2573–2579）**
 
 ```smali
@@ -3383,7 +3518,7 @@ if (p) {
 | L2679–2724 | L2576 | 原版 `verifyDetailed` → 判 authorized → 写 prefs → 整段删 |
 | L2728–2732 | L2578 | 原版取 authorized 并 `return p1` → `return v0`（1） |
 
-### C-07 `runCheckin` —— 签到布尔包装
+#### C-07 `runCheckin` —— 签到布尔包装
 
 **位置**：smali 原版 `LicenseHelper.smali` L2545–2575（31 行） → 改版 L2545–2551（7 行）；Java 原版 `LicenseHelper.java` L602–609（8 行） → 改版 L58–60（3 行）。  
 **动作**：① 恒真　　**方法**：`LicenseHelper.runCheckin`
@@ -3467,7 +3602,7 @@ if (p) {
 | L2553–2574 | L2548 | 原版 `runCheckinDetailed` → 判 networkError → 返回 authorized → 整段删 |
 
 
-### C-08 `request` —— 次数/票据的统一出口（`check` / `startRun` / `ensureRunTicket` 都经过它）
+#### C-08 `request` —— 次数/票据的统一出口（`check` / `startRun` / `ensureRunTicket` 都经过它）
 
 **位置**：smali 原版 `RunLimitHelper.smali` L961–986（26 行） → 改版 L961–985（25 行）；Java 原版 `RunLimitHelper.java` L448–455（8 行） → 改版 L50–52（3 行）。  
 **动作**：③ 换对象　　**方法**：`RunLimitHelper.request`
@@ -3529,6 +3664,8 @@ if (p) {
 
 **④ 改版 smali（逐行注释；L961–985）**
 
+<details class="mt-fold"><summary>展开较长的 smali 摘录（26 个展示行，含说明）</summary>
+
 ```smali
  961| .method private final request(Landroid/content/Context;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
                                                                 │ 方法头：request(Context, String action, Function1
@@ -3558,6 +3695,8 @@ if (p) {
  985| .end method                                               │ 结束
 ```
 
+</details>
+
 > 原版 `request$lambda$13`（`api.php` 网络请求那段，Java 在 `RunLimitHelper.java` 原版 L458 起）改版里仍然留在 dex 里，但已经没有任何调用方，属于死代码。回调线程从「主线程 Handler.post」变成了「调用方线程」；`check()` 与 `ensureRunTicket()` 都在 UI 线程调用，所以行为等价。
 
 **⑤ 对照要点**
@@ -3570,7 +3709,7 @@ if (p) {
 | L985 | L984 | `return-void` 不变 |
 
 
-### C-09 `fetchRoutePack$lambda$1` —— 取轨迹包（AES + HMAC，原版 724 行 → 改版 82 行）
+#### C-09 `fetchRoutePack$lambda$1` —— 取轨迹包（AES + HMAC，原版 724 行 → 改版 82 行）
 
 **位置**：smali 原版 `SecureChannel.smali` L158–881（724 行） → 改版 L158–239（82 行）；Java 原版 `SecureChannel.java` L133–249（117 行） → 改版 L40–52（13 行）。  
 **动作**：④ 断源　　**方法**：`SecureChannel.fetchRoutePack$lambda$1`
@@ -3802,6 +3941,8 @@ if (p) {
 
 **④ 改版 smali（逐行注释；L158–239）**
 
+<details class="mt-fold"><summary>展开较长的 smali 摘录（64 个展示行，含说明）</summary>
+
 ```smali
  158| .method private static final fetchRoutePack$lambda$1(Ljava/util/List;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Landroid/content/Context;)V
                                                                 │ 方法头：fetchRoutePack$lambda$1(List outline,
@@ -3869,6 +4010,8 @@ if (p) {
  239| .end method                                               │ 结束
 ```
 
+</details>
+
 > **关于“结果相同”**　同一个输入得到相同结果，只能说明这一次观察一致。如果调用者收到结果的时间或所在的线程发生变化，程序的其他行为仍可能不同。
 
 **⑤ 对照要点**
@@ -3891,7 +4034,7 @@ if (p) {
 | L824–843 | L228–238 | 原版 `new RoutePack(points, distance)`（distance 取响应）→ 改 `RoutePack(points, 0.0)` 回调 `(RoutePack, "")` |
 | L845–880 | — | 原版整体 `catch` → 回调异常信息/「network error」：删除（本地转换不会 IO 异常） |
 
-### C-10 `get` —— 远程配置读取口（服务器「遥控器」）
+#### C-10 `get` —— 远程配置读取口（服务器「遥控器」）
 
 **位置**：smali 原版 `RemoteConfig.smali` L1366–1373（8 行） → 改版 L1366–1372（7 行）；Java 原版 `RemoteConfig.java` L429–431（3 行） → 改版 L57–59（3 行）。  
 **动作**：④ 断源　　**方法**：`RemoteConfig.get`
@@ -3947,7 +4090,7 @@ if (p) {
 | L1366–1372 | L1366–1371 | 方法头不变；`sget-object ... ->current` 改成 `->DEFAULTS` |
 
 
-### C-11 `loadCached` —— 读本地缓存的服务器配置
+#### C-11 `loadCached` —— 读本地缓存的服务器配置
 
 **位置**：smali 原版 `RemoteConfig.smali` L1375–1477（103 行） → 改版 L1374–1378（5 行）；Java 原版 `RemoteConfig.java` L433–450（18 行） → 改版 L61–62（2 行）。  
 **动作**：④ 断源　　**方法**：`RemoteConfig.loadCached`
@@ -3991,6 +4134,8 @@ if (p) {
 ```
 
 **③ 原版 smali（逐行注释；L1375–1477，共 53 行指令）**
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（73 个展示行，含说明）</summary>
 
 ```smali
 1375| .method public final loadCached(Landroid/content/Context;)V
@@ -4068,6 +4213,8 @@ if (p) {
 1477| .end method
 ```
 
+</details>
+
 **④ 改版 smali（逐行注释；L1374–1378）**
 
 ```smali
@@ -4088,7 +4235,7 @@ if (p) {
 | L1387–1449 | L1377 | 原版 `try`：getSharedPreferences → getString("payload") → 空就 return → `new JSONObject` → getLong("fetched_at") → `parse(...)` → `sput-object current` → Log.d → 整段删 |
 | L1450–1476 | L1377 | 原版 `catchall` → Log.w("loadCached failed: …") → 删 |
 
-### C-12 `refresh` —— 联网拉 remote_config.php（真实实现在 lambda 里）
+#### C-12 `refresh` —— 联网拉 remote_config.php（真实实现在 lambda 里）
 
 **位置**：smali 原版 `RemoteConfig.smali` L1479–1528（50 行） → 改版 L1380–1384（5 行）；Java 原版 `RemoteConfig.java` L460–470（11 行） → 改版 L64–65（2 行）。  
 **动作**：④ 断源　　**方法**：`RemoteConfig.refresh`
@@ -4126,6 +4273,8 @@ if (p) {
 
 **③ 原版 smali（逐行注释；L1479–1528，共 19 行指令）**
 
+<details class="mt-fold"><summary>展开较长的 smali 摘录（32 个展示行，含说明）</summary>
+
 ```smali
 1479| .method public final refresh(Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V
                                                                 │ 方法 refresh(Context, Function1)→void（public final）
@@ -4161,6 +4310,8 @@ if (p) {
 1528| .end method
 ```
 
+</details>
+
 **④ 改版 smali（逐行注释；L1380–1384）**
 
 ```smali
@@ -4183,7 +4334,7 @@ if (p) {
 | L1498–1510 | L1383 | 原版 `inFlight.compareAndSet` 失败就 return → 删 |
 | L1514–1527 | L1383 | 原版 new Thread(SyntheticLambda0：refresh$lambda$4) + start → 删 |
 
-### C-13 `apply` —— 公告弹窗 + 版本过低强制更新
+#### C-13 `apply` —— 公告弹窗 + 版本过低强制更新
 
 **位置**：smali 原版 `RemoteGuard.smali` L898–923（26 行） → 改版 L898–902（5 行）；Java 原版 `RemoteGuard.java` L39–44（6 行） → 改版 L35–36（2 行）。  
 **动作**：④ 断源　　**方法**：`RemoteGuard.apply`
@@ -4257,7 +4408,7 @@ if (p) {
 | L905–920 | L901 | 原版 `get()` → `getNotice()` → `showNotice` → `enforceVersion` → 整段删 |
 | L922 | L901 | return-void |
 
-### C-14 `checkUpdate` —— OTA 更新检查（强制更新弹窗的来源）
+#### C-14 `checkUpdate` —— OTA 更新检查（强制更新弹窗的来源）
 
 **位置**：smali 原版 `UpdateHelper.smali` L1401–1445（45 行） → 改版 L1401–1409（9 行）；Java 原版 `UpdateHelper.java` L638–642（5 行） → 改版 L91–93（3 行）。  
 **动作**：④ 断源　　**方法**：`UpdateHelper.checkUpdate`
@@ -4290,6 +4441,8 @@ if (p) {
 ```
 
 **③ 原版 smali（逐行注释；L1401–1445，共 18 行指令）**
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（30 个展示行，含说明）</summary>
 
 ```smali
 1401| .method public final checkUpdate(Landroid/content/Context;Lkotlin/jvm/functions/Function1;)V
@@ -4324,6 +4477,8 @@ if (p) {
 1445| .end method
 ```
 
+</details>
+
 **④ 改版 smali（逐行注释；L1401–1409）**
 
 ```smali
@@ -4352,9 +4507,11 @@ if (p) {
 
 <span id="c-15-附mt-教程-34-的等价改法改公有-fetchroutepack不动-lambda1" class="mt-old-link"></span>
 
-### C-15 补充记录：两份 smali 的执行时机
+#### C-15 补充记录：两份 smali 的执行时机
 
 原版公有方法（`SecureChannel.smali`）：只有 `new Thread(...).start()`，真正干活的是 `$lambda$1`。逐行注释：
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（26 个展示行，含说明）</summary>
 
 ```smali
 1189| .method public final fetchRoutePack(Landroid/content/Context;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
@@ -4385,7 +4542,11 @@ if (p) {
 1242| .end method
 ```
 
+</details>
+
 第二份 smali 的逐行记录。原记录使用 smali 3.0.10 验证了可汇编性。
+
+<details class="mt-fold"><summary>展开较长的 smali 摘录（60 个展示行，含说明）</summary>
 
 ```smali
    1| .method public final fetchRoutePack(Landroid/content/Context;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
@@ -4450,8 +4611,12 @@ if (p) {
   82| .end method
 ```
 
+</details>
+
 **回调**可以理解成“事情做完后通知我的那段代码”。**线程**决定这段代码在哪条执行路径上运行。这里两份记录的回调时机和线程安排存在差异。能汇编通过，并不足以证明两者在所有场景下行为一致。
 
 ---
 
 **速查：自己写同类对比**——先看 `0x0/0x1/-0x1` 那几行，那几乎就是全部结论；原版里每个 `if-*` 与 `return*` 都是一道门；改版若只剩 `const` + `return` / `invoke` + `return-void`，说明方法被整段替换、原版分支全失效。
+
+[回到全文目录 ↑](#mt-start)
