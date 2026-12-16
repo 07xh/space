@@ -1,3 +1,5 @@
+import { layoutAnnotatedText } from "./annotated-text-controller";
+
 /** 只为长表保留一份数据，窄屏时以列标题作为字段名。 */
 function labelReadingTables(article: HTMLElement) {
 	for (const table of article.querySelectorAll("table")) {
@@ -28,7 +30,13 @@ export function mountReadingCounter(): (() => void) | undefined {
 	const root = document.querySelector<HTMLElement>("#mt-compare");
 	if (!root) return;
 	const article = root.closest<HTMLElement>(".markdown-content");
-	if (article) labelReadingTables(article);
+	if (article) {
+		labelReadingTables(article);
+		const appendix = article
+			.querySelector<HTMLElement>("[id='10-附录-c-代码对照']")
+			?.closest("section");
+		if (appendix) layoutAnnotatedText(appendix);
+	}
 
 	const start = root.querySelector<HTMLInputElement>("#mt-number");
 	const next = root.querySelector<HTMLButtonElement>("#mt-next");

@@ -544,3 +544,111 @@
 .rehype-code-group .rcg-block > .expressive-code {
 	margin: 0 !important;
 }
+
+/* 带原文件行号的注释稿。以代码区的实际宽度决定并排或上下排版。 */
+.custom-md .expressive-code .frame pre.reading-split {
+	container-type: inline-size;
+	display: block;
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	padding: 2.8rem 0 0.5rem;
+	white-space: normal;
+	overflow: visible;
+}
+
+.custom-md .expressive-code pre.reading-split > code {
+	display: none !important;
+}
+
+.custom-md .reading-lines {
+	--reading-rule: var(--line-divider);
+	display: block;
+	width: 100%;
+	font: 0.95rem/1.75 system-ui, sans-serif;
+	color: var(--deep-text);
+	border-block: 1px solid var(--reading-rule);
+}
+
+.custom-md .reading-lines > [role="row"] {
+	display: grid;
+	grid-template-columns: 5.3ch minmax(0, 1.2fr) minmax(0, 1fr);
+	align-items: stretch;
+}
+
+.custom-md .reading-lines > [role="row"] + [role="row"] {
+	border-top: 1px solid var(--reading-rule);
+}
+
+.custom-md .reading-lines > [role="row"] > span {
+	min-width: 0;
+	padding: 0.65rem 0.8rem;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: normal;
+}
+
+.custom-md .reading-lines [role="columnheader"] {
+	background: var(--btn-regular-bg);
+	color: var(--link-color);
+	font-weight: 600;
+	font-size: 0.88rem;
+}
+
+.custom-md .reading-lines > [role="row"] > :first-child {
+	padding-inline: 0 0.4rem;
+	text-align: right;
+	color: var(--content-meta);
+	font-size: 0.8rem;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	border-right: 1px solid var(--reading-rule);
+}
+
+.custom-md .reading-lines [role="cell"]:nth-child(2) {
+	font: 0.9rem/1.75 "JetBrains Mono Variable", Consolas, monospace;
+	white-space: pre-wrap;
+	tab-size: 2;
+}
+
+.custom-md .reading-lines [role="cell"]:nth-child(3) {
+	background: color-mix(in oklab, var(--link-color) 5%, transparent);
+	border-left: 1px solid var(--reading-rule);
+}
+
+@container (max-width: 39rem) {
+	.custom-md .reading-lines > [role="row"] {
+		grid-template-columns: 4.7ch minmax(0, 1fr);
+	}
+
+	.custom-md .reading-lines > [role="row"] > :first-child {
+		grid-row: 1 / 3;
+	}
+
+	.custom-md .reading-lines [role="cell"]:nth-child(2) {
+		padding: 0.6rem 0.45rem;
+		white-space: normal;
+		font-size: 0.87rem;
+	}
+
+	.custom-md .reading-lines [role="cell"]:nth-child(3) {
+		grid-column: 2;
+		margin: 0 0 0.65rem 0.45rem;
+		padding: 0.38rem 0.55rem;
+		border-left: 2px solid var(--link-color);
+		font-size: 0.92rem;
+	}
+
+	.custom-md .reading-lines [role="cell"]:nth-child(3):empty {
+		display: none;
+	}
+
+	.custom-md .reading-lines [role="columnheader"]:nth-child(2)::after {
+		content: " 与注释";
+	}
+
+	.custom-md .reading-lines [role="columnheader"]:nth-child(3) {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+}
