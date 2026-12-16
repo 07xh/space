@@ -510,3 +510,124 @@
   border-bottom-color: var(--link-color);
   border-image: none;
 }
+
+/* MT 读码练习。原文章节的片段链接保留在标题前。 */
+.custom-md .mt-old-link,
+.custom-md .mt-reading {
+  scroll-margin-top: 6rem;
+}
+
+.custom-md .mt-old-link {
+  display: block;
+}
+
+.custom-md:has(#mt-start) {
+  overflow-wrap: anywhere;
+
+  :is(p, li, h2, h3, h4, td) code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .horizontal-scroll-container td {
+    max-inline-size: min(32rem, 72vw);
+  }
+}
+
+.custom-md .mt-reading {
+  container-type: inline-size;
+  margin-block: 1.5rem;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-large);
+  background: color-mix(in oklab, var(--link-color) 4%, transparent);
+  line-height: 1.8;
+
+  fieldset {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    margin-block: 1rem;
+    min-inline-size: 0;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.6rem;
+    min-height: 2.75rem;
+    padding-inline: 0.65rem;
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+  }
+
+  input {
+    accent-color: var(--link-color);
+  }
+
+  label:has(input:checked) {
+    border-color: var(--link-color);
+    background: color-mix(in oklab, var(--link-color) 12%, transparent);
+  }
+
+  &:has([value="java"]:checked) .mt-smali,
+  &:has([value="smali"]:checked) .mt-java {
+    display: none;
+  }
+
+  .mt-action {
+    margin-block: 0.7rem 1.4rem;
+  }
+
+  .mt-pair {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mt-pair > div {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 0.75rem;
+    padding: 0.85rem;
+  }
+
+  .mt-pair b {
+    color: var(--link-color);
+    font-size: 0.9rem;
+  }
+
+  .mt-pair code {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 0;
+    margin: 0.35rem 0;
+    background: transparent;
+    border: none;
+    font-size: 0.95rem;
+    color: var(--deep-text);
+    line-height: 1.6;
+  }
+
+  mark {
+    background: color-mix(in oklab, var(--link-color) 25%, transparent);
+    color: inherit;
+    font-weight: bold;
+  }
+}
+
+@container (min-width: 36rem) {
+  .custom-md .mt-reading .mt-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.custom-md .mt-quiz summary {
+  padding-block: 0.7rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--link-color);
+}
