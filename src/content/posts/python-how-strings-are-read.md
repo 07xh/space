@@ -4,7 +4,7 @@ published: 2026-10-25
 description: "零基础理解 Python 如何区分文字与变量：为什么 print 可以输出变量，f-string 为什么只计算花括号内的表达式、不输出花括号，以及语法解析、转换、格式化、转义和常见错误的真实原因。"
 category: "Python"
 draft: false
-tags: ["Python 入门", "字符串", "f-string", "程序执行原理", "变量与表达式"]
+tags: ["Python", "字符串", "基础语法"]
 slug: "python-how-strings-are-read"
 lang: zh-CN
 series: "Python·零基础系统课"
@@ -1030,6 +1030,6 @@ print(f"姓名：{name}，分数：{score}")
 - [Python 官方教程：输入与输出、格式化字符串](https://docs.python.org/zh-cn/3/tutorial/inputoutput.html)
 - [Python 官方文档：`print()` 的参数与输出规则](https://docs.python.org/zh-cn/3/library/functions.html#print)
 - 站内进阶教程：[Python f-string 学习指南](/posts/python-f-string-guide/)
-- 站内基础教程：[Python 常见符号详解](/posts/Python2/)
+- 站内基础教程：[Python 常见符号详解](/posts/python-symbols-and-operators/)
 
 如果你能用自己的话解释“**没有 f 时，花括号为什么原样显示；有 f 时，花括号为什么只充当语法标记**”，就真正理解了 f-string，而不只是记住了一行写法。

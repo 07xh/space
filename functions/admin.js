@@ -9,25 +9,25 @@ const HTML = String.raw`<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>小慌 · 预览站内容管理</title>
+  <title>小慌 · 内容管理</title>
   <style nonce="__NONCE__">
-    :root{color-scheme:light;--bg:#f5f8f6;--panel:#fff;--text:#25372c;--muted:#60756b;--edge:#dce9e0;--accent:#147b4a}
+    :root{color-scheme:light;--bg:#f7f9fa;--panel:#fff;--text:#1f3038;--muted:#5d6b72;--edge:#dce5e8;--accent:#0d7480}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
     a{color:var(--accent)}header{background:#fff;border-bottom:1px solid var(--edge);padding:18px clamp(18px,4vw,48px)}
     h1{font-size:21px;margin:0;font-weight:750}header p{color:var(--muted);margin:4px 0 0}
     main{max-width:1280px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:20px}
-    section{border-radius:18px;padding:22px;background:var(--panel);border:1px solid var(--edge);box-shadow:0 10px 35px #20492b08;min-width:0}
+    section{border-radius:18px;padding:22px;background:var(--panel);border:1px solid var(--edge);box-shadow:0 10px 35px rgba(31,48,56,.05);min-width:0}
     h2{font-size:16px;margin:0 0 15px}label{display:block;font-weight:600;margin:14px 0 6px}
     input,textarea,select,button{font:inherit}
-    select,input,textarea{width:100%;border:1px solid #cadccf;border-radius:11px;background:#fff;color:var(--text);padding:10px 12px}
+    select,input,textarea{width:100%;border:1px solid #cbd9de;border-radius:11px;background:#fff;color:var(--text);padding:10px 12px}
     textarea{height:min(62vh,720px);min-height:360px;resize:vertical;font:13px/1.65 ui-monospace,Consolas,monospace;tab-size:2}
-    button{border:1px solid #c7dace;color:var(--text);background:white;border-radius:10px;padding:9px 14px;cursor:pointer}
+    button{border:1px solid #cbd9de;color:var(--text);background:white;border-radius:10px;padding:9px 14px;cursor:pointer}
     button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
     button.danger{border-color:#eac1c0;color:#9d302c}
     button:disabled{opacity:.5;cursor:progress}
     .toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}
     .hint{font-size:13px;color:var(--muted)}.hint strong{color:#775217}
-    #status{padding:12px 14px;border:1px solid var(--edge);background:#f7fbf8;border-radius:11px;min-height:48px;overflow-wrap:anywhere}
+    #status{padding:12px 14px;border:1px solid var(--edge);background:#f3f8f9;border-radius:11px;min-height:48px;overflow-wrap:anywhere}
     #status[data-error="true"]{background:#fff4f3;border-color:#eac1c0;color:#a5312c}
     .format-bar{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
     .format-bar button{font-size:13px;padding:6px 10px}
@@ -35,21 +35,21 @@ const HTML = String.raw`<!doctype html>
     .preview-pane :first-child{margin-top:0}
     .preview-pane h1,.preview-pane h2,.preview-pane h3{line-height:1.4;margin:18px 0 9px}
     .preview-pane p,.preview-pane ul,.preview-pane ol,.preview-pane blockquote{margin:8px 0 14px}
-    .preview-pane pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7f5;padding:14px;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}
-    .preview-pane code{background:#f3f7f5;padding:1px 4px;border-radius:4px}
+    .preview-pane pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7f8;padding:14px;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}
+    .preview-pane code{background:#f3f7f8;padding:1px 4px;border-radius:4px}
     .preview-pane pre code{padding:0}
     .preview-pane img{max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0}
     .preview-pane blockquote{border-left:3px solid var(--accent);padding-left:12px;color:var(--muted)}
     .preview-pane a{overflow-wrap:anywhere}
     [hidden]{display:none!important}
-    :focus-visible{outline:3px solid #55b28b;outline-offset:2px}
+    :focus-visible{outline:3px solid #359aa6;outline-offset:2px}
     @media(max-width:780px){main{grid-template-columns:minmax(0,1fr)}section{padding:16px}textarea{min-height:48vh}}
   </style>
 </head>
 <body>
 <header>
   <h1>小慌 · 内容管理</h1>
-  <p>独立预览站 · 只写入 07xh/space · 正式旧站与 0701000.xyz 不受影响</p>
+  <p>0701000.xyz · 写入 07xh/space 主分支并由 Cloudflare Pages 自动构建部署</p>
   <button id="logout" type="button" __LOGOUT_HIDDEN__>退出 GitHub 登录</button>
 </header>
 <main>

@@ -4,7 +4,7 @@ published: 2026-10-26
 description: "从零拆解 Python for 和 while 的执行过程：循环变量为何变化、range 为何不包含终点、break 与 continue 怎样改变流程、for-else 为何存在，以及迭代器、循环不变量、复杂度和真实数据处理。"
 category: "Python"
 draft: false
-tags: ["Python", "循环结构", "for循环", "while循环", "迭代器", "算法思维", "Python 入门"]
+tags: ["Python", "流程控制", "算法思维"]
 slug: "python-loops-deep-dive"
 lang: zh-CN
 series: "Python·零基础系统课"

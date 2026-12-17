@@ -4,7 +4,7 @@ published: 2026-10-25
 description: "专为零基础学习者编写：理解 Python 程序怎样换行、缩进、分块和运行，区分强制语法与 PEP 8 风格，并用变量、条件、循环、函数和完整案例一步步练习。"
 category: "Python"
 draft: false
-tags: ["Python 入门", "程序书写规范", "代码格式", "缩进", "编程入门"]
+tags: ["Python", "基础语法"]
 slug: "python-program-writing-guide"
 lang: zh-CN
 series: "Python·零基础系统课"
@@ -1196,4 +1196,4 @@ print(f"我叫{name}，今年{age}岁")
 
 语法决定程序能否被正确理解；逻辑决定程序会做什么；风格决定它是否容易阅读、检查和维护。
 
-学完这篇，可以接着阅读站内的 [《Python 常见符号详解：从括号到运算符》](/posts/Python2/) 复习 `()`、`[]`、`.`、`==`、`!=` 等符号，再通过 [《Python 格式字符简短总结》](/posts/python-format-characters/) 学习 f-string 的格式控制。真正掌握它们的办法，是亲自写一段程序，再试着解释每一行为什么要这样写。
+学完这篇，可以接着阅读站内的 [《Python 常见符号详解：从括号到运算符》](/posts/python-symbols-and-operators/) 复习 `()`、`[]`、`.`、`==`、`!=` 等符号，再通过 [《Python 格式字符简短总结》](/posts/python-format-characters/) 学习 f-string 的格式控制。真正掌握它们的办法，是亲自写一段程序，再试着解释每一行为什么要这样写。

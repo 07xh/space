@@ -4,7 +4,7 @@ published: 2026-10-26
 description: "从零理解 Python 布尔值到底是什么、为什么 if 和 while 能直接判断数字与字符串，全面拆解真值测试、比较运算、and/or/not、bool/all/any/filter、短路求值与常见逻辑陷阱。"
 category: "Python"
 draft: false
-tags: ["Python", "布尔值", "bool", "真假判断", "条件判断", "逻辑运算", "Python 入门"]
+tags: ["Python", "基础语法", "流程控制"]
 slug: "python-boolean-truthiness-deep-dive"
 lang: zh-CN
 series: "Python·零基础系统课"

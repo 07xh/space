@@ -4,7 +4,7 @@ published: 2026-11-02
 description: "把 Python 切片当作边界区间来理解，从正向、反向、步长、负索引、空切片到切片赋值与浅复制，配例子、输出和练习。"
 category: "Python"
 draft: false
-tags: ["Python", "Python 入门", "切片", "列表", "负索引"]
+tags: ["Python", "列表与切片"]
 lang: zh-CN
 series: "Python·零基础系统课"
 seriesOrder: 9

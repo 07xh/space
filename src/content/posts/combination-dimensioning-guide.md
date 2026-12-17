@@ -5,7 +5,7 @@ description: "零基础学习组合体尺寸标注：从定形尺寸、定位尺
 category: "工程制图"
 draft: false
 pinned: false
-tags: ["工程制图", "组合体", "尺寸标注", "三视图", "机械制图"]
+tags: ["工程制图", "组合体", "三视图", "尺寸标注"]
 lang: zh-CN
 series: "工程制图·从投影到解题"
 seriesOrder: 5

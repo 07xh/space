@@ -4,7 +4,7 @@ published: 2026-10-29
 description: "用三视图、前后棱线和局部遮挡，逐步理解投影重合、实线、虚线与不画线的判断方法。"
 category: "工程制图"
 draft: false
-tags: ["工程制图", "三视图", "正投影", "实线与虚线", "组合体"]
+tags: ["工程制图", "组合体", "三视图", "正投影", "实线与虚线"]
 lang: zh-CN
 series: "工程制图·从投影到解题"
 seriesOrder: 2

@@ -4,8 +4,8 @@ published: 2026-10-25
 description: "写给 Python 零基础读者：详细讲解括号、点号访问、方法调用、赋值比较、运算、字符串与逻辑判断，附逐行分析和运行练习。"
 category: "Python"
 draft: false
-tags: ["Python 入门", "语法符号", "运算符", "编程入门"]
-slug: "Python2"
+tags: ["Python", "基础语法"]
+slug: "python-symbols-and-operators"
 lang: zh-CN
 series: "Python·零基础系统课"
 seriesOrder: 3

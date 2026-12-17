@@ -5,7 +5,7 @@ description: "直接讲解《工程制图与 AutoCAD 习题集》第3章习题3-
 category: "工程制图"
 draft: false
 pinned: false
-tags: ["工程制图", "三视图", "实线与虚线", "补画第三视图", "习题3-14"]
+tags: ["工程制图", "三视图", "实线与虚线"]
 lang: zh-CN
 series: "工程制图·从投影到解题"
 seriesOrder: 6

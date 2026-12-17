@@ -4,7 +4,7 @@ published: 2026-10-28
 description: "组合体三视图从零入门：自绘台阶体示范，再对照胡建生《工程制图与AutoCAD》第3版图3-50支架、图3-52机座和图3-54缺线题进行作图训练。"
 category: "工程制图"
 draft: false
-tags: ["工程制图", "组合体", "三视图", "第一角法", "形体分析法", "线面分析法", "实线和虚线", "手绘"]
+tags: ["工程制图", "组合体", "三视图", "第一角法", "实线与虚线"]
 slug: "engineering-composite-three-views-guide"
 lang: zh-CN
 series: "工程制图·从投影到解题"

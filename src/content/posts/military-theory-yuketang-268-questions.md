@@ -6,7 +6,7 @@ category: "军事理论"
 draft: false
 password: "YKT2026"
 passwordHint: "课程复习资料访问密码"
-tags: ["军事理论", "雨课堂", "268题", "课后作业", "争议题"]
+tags: ["军事理论", "习题解析"]
 slug: "military-theory-yuketang-268-questions"
 ---
 

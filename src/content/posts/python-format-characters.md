@@ -4,7 +4,7 @@ published: 2026-10-19
 description: "用通俗例子总结 Python 常见格式字符：%s、%d、%f、%x、%% 以及 f-string 的宽度、精度和对齐写法，适合初学者快速查阅。"
 category: "Python"
 draft: false
-tags: ["字符串格式化","格式字符","Python"]
+tags: ["Python", "字符串"]
 slug: "python-format-characters"
 lang: zh-CN
 series: "Python·零基础系统课"

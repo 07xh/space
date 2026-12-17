@@ -4,7 +4,7 @@ published: 2026-10-25
 description: "零基础推导三视图的空间投影原理：为什么主、俯、左视图各只保留两个坐标，却能利用长对正、高平齐、宽相等及45°辅助线确定对应空间点，并解释多解与遮挡的边界。"
 category: "工程制图"
 draft: false
-tags: ["工程制图", "三视图", "空间点", "正投影", "第一角法", "45度辅助线"]
+tags: ["工程制图", "三视图", "正投影", "第一角法"]
 slug: "engineering-three-view-corresponding-points"
 lang: zh-CN
 series: "工程制图·从投影到解题"

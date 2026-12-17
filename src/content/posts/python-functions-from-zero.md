@@ -4,7 +4,7 @@ published: 2026-11-02
 description: "从重复代码为什么需要函数出发，分步骤掌握 def、参数与实参、return、None、局部变量、默认参数和可变列表，附可运行实例与自测。"
 category: "Python"
 draft: false
-tags: ["Python", "Python 入门", "函数", "参数", "return", "作用域"]
+tags: ["Python", "函数", "变量与对象"]
 lang: zh-CN
 series: "Python·零基础系统课"
 seriesOrder: 10

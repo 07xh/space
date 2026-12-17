@@ -6,7 +6,7 @@ description: "零基础、无方程的几何逻辑教程。每一笔都讲清为
 category: "工程制图"
 draft: false
 pinned: false
-tags: ["工程制图", "三视图", "截交线", "相贯线", "组合体", "几何逻辑", "DraftAI"]
+tags: ["工程制图", "组合体", "三视图", "截交线与相贯线", "DraftAI"]
 lang: zh-CN
 series: "工程制图·从投影到解题"
 seriesOrder: 6

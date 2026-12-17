@@ -4,7 +4,7 @@ published: 2026-12-16
 description: "从一个计数器看懂参数、寄存器和返回值，再对照 Java 与 smali，学习区分反编译结果、运行现象和推测。附某运动 App 6.14 的历史分析记录与代码对照。"
 category: "逆向学习"
 draft: false
-tags: ["MT管理器", "Android逆向", "Smali", "实战教程"]
+tags: ["Android逆向", "Smali"]
 slug: "mt-manager-android-reverse-tutorial"
 lang: zh-CN
 ---

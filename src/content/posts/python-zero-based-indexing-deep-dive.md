@@ -4,7 +4,7 @@ published: 2026-10-26
 description: "为什么第一个元素是 list[0]，而不是 list[1]？从位置与数量、内存偏移、半开区间、range、负索引、enumerate 和边界错误出发，真正理解 Python 索引设计背后的数学与程序思想。"
 category: "Python"
 draft: false
-tags: ["Python", "索引", "切片", "列表", "range", "数据结构", "算法思维", "Python 入门"]
+tags: ["Python", "列表与切片", "算法思维"]
 slug: "python-zero-based-indexing-deep-dive"
 lang: zh-CN
 series: "Python·零基础系统课"

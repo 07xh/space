@@ -4,8 +4,8 @@ published: 2026-10-18
 description: "刘晓艳四六级翻译写作保底技巧：单词正确、语法正确、逻辑关系词、被动语态、非谓语动词  最近更新 2026年10月10日"
 category: "英语"
 draft: false
-tags: ["英语四级"]
-slug: "my-post"
+tags: ["英语四六级"]
+slug: "cet-translation-writing-guide"
 ---
 刘晓艳四六级翻译写作保底技巧：单词正确、语法正确、逻辑关系词、被动语态、非谓语动词
 
