@@ -1,0 +1,85 @@
+[data-exam-solutions-root] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-exam-solutions-root] .jnu-exam-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: .8rem;
+  margin-block: .8rem;
+}
+[data-exam-solutions-root] .jnu-exam-toolbar[hidden] { display: none; }
+[data-exam-solutions-root] .jnu-exam-toolbar p {
+  width: 100%;
+  margin: 0;
+  font-size: .88rem;
+}
+[data-exam-solutions-root] button[data-exam-batch] {
+  padding: .35rem .65rem;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: .55rem;
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 650;
+}
+[data-exam-solutions-root] .jnu-exam-card {
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: .75rem;
+  margin-block: .45rem 1.25rem;
+  padding: .65rem clamp(.55rem, 2.5vw, 1rem);
+  min-width: 0;
+}
+[data-exam-solutions-root] .jnu-exam-question > p:first-child { margin-top: 0; }
+[data-exam-solutions-root] .jnu-exam-question > ul {
+  list-style: none;
+  padding-inline-start: .1rem;
+}
+[data-exam-solutions-root] .jnu-exam-solution {
+  margin-block-start: .55rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+[data-exam-solutions-root] .jnu-exam-solution > summary {
+  display: list-item;
+  list-style: disclosure-closed inside;
+  cursor: pointer;
+  font-weight: 650;
+  align-content: center;
+  min-height: 44px;
+  padding-inline-start: .15rem;
+}
+[data-exam-solutions-root] .jnu-exam-solution[open] > summary { list-style-type: disclosure-open; }
+[data-exam-solutions-root] .jnu-exam-solution:not([open]) .jnu-show-open,
+[data-exam-solutions-root] .jnu-exam-solution[open] .jnu-show-closed { display: none; }
+[data-exam-solutions-root] :is(summary, button[data-exam-batch]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+[data-exam-solutions-root] .jnu-exam-key {
+  padding: .5rem .65rem;
+  border-inline-start: 3px solid var(--primary, currentColor);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border-radius: .3rem;
+  margin-block: .35rem .75rem;
+}
+[data-exam-solutions-root] .jnu-exam-key p { margin: 0; }
+[data-exam-solutions-root] .katex-display-container { max-width: 100%; }
+[data-exam-solutions-root] .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: .3rem;
+}
+[data-exam-solutions-root] .katex-display > .katex {
+  text-align: start;
+  width: max-content;
+  min-width: 100%;
+  display: block;
+}
+@media print {
+  [data-exam-solutions-root] .jnu-exam-toolbar { display: none; }
+}
+
