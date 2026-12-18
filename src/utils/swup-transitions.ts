@@ -161,7 +161,10 @@ export function setupSwupTransitions(): void {
 	);
 
 	onSwupHook("content:replace", (visit) => {
-		mergeIncomingIconSymbols(visit?.to?.document);
+		const target = visit?.to;
+		if (target && "document" in target && target.document instanceof Document) {
+			mergeIncomingIconSymbols(target.document);
+		}
 		updateSidebarWidgetVisibility();
 		root.classList.toggle(
 			"is-content-pending",
