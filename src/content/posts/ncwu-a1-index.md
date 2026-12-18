@@ -36,6 +36,10 @@ draft: false
 
 ### 第 6 题 · 几何面积
 
+<div class="jnu-exam-card">
+
+<div class="jnu-exam-question">
+
 **题目**
 
 设 $a<b$，$f$ 在 $[a,b]$ 上连续。曲线 $y=f(x)$、直线 $x=a$、$x=b$ 与 $x$ 轴所围图形的面积如何表示？
@@ -48,13 +52,24 @@ draft: false
 
 **D.** $\frac{(f(b)+f(a))(b-a)}2$
 
-**解析**
+</div>
+
+<details class="jnu-exam-solution" id="ncwu-solution-1">
+<summary><span class="jnu-show-closed">展开本题解析</span><span class="jnu-show-open">收起本题解析</span></summary>
 
 横轴下方也应贡献正面积，故 **C，$\int_a^b|f(x)|dx$**。整个积分再取绝对值会让正负部分先相消。
 
 例如在 $[-1,1]$ 上取 $f(x)=x$，上下两个三角形面积各为 $\frac{1}{2}$，合计 1。直接积分得到 0，算的是带符号的净面积。
 
+</details>
+
+</div>
+
 ### 第 7 题 · 比较斜率
+
+<div class="jnu-exam-card">
+
+<div class="jnu-exam-question">
 
 **题目**
 
@@ -68,27 +83,54 @@ draft: false
 
 **D.** $f(1)-f(0)>f'(1)>f'(0)$
 
-**解析**
+</div>
+
+<details class="jnu-exam-solution" id="ncwu-solution-2">
+<summary><span class="jnu-show-closed">展开本题解析</span><span class="jnu-show-open">收起本题解析</span></summary>
 
 中值定理给出差值等于某个内部点的导数，故 $f'(0)>f(1)-f(0)>f'(1)$，选 **B**。
 
+</details>
+
+</div>
+
 ### 第 10 题 · 下限辨读
+
+<div class="jnu-exam-card">
+
+<div class="jnu-exam-question">
 
 **题目**
 
 计算下列定积分（下限按模拟卷清晰版本排印）。
 
-$
+$$
 \int_{-\frac12}^{\frac12}\frac{(\arcsin x)^5}{\sqrt{1-x^2}}\,dx
-$
+$$
 
-**解析**
+</div>
+
+<details class="jnu-exam-solution" id="ncwu-solution-3">
+<summary><span class="jnu-show-closed">展开本题解析</span><span class="jnu-show-open">收起本题解析</span></summary>
 
 第 42 页扫描件中积分下限的负号不清晰。若上下限均为 $\frac{1}{2}$，区间长度为零，积分为零。若依照第 39 页模拟题读成 $-\frac{1}{2}$ 到 $\frac{1}{2}$，被积函数 $\frac{(\arcsin x)^5}{\sqrt{1-x^2}}$ 为奇函数，结果也为零。理由要与手中题面一致。
+
+</details>
+
+</div>
 
 ## 2009–2010 学年 A 卷怎么对照
 
 第 45–50 页可直接使用 [模拟 2 的 22 题讲解](/posts/ncwu-a1-2011-m2/)。第 1–8 题为填空，第 9–14 题为选择，第 15–20 题为解答，第 21、22 题为证明。第 18、19 题不要照抄第 49 页的数值，见下方勘误。
+
+## 容易省掉的四步
+
+先用四个问题找推导断点，再回到相应题目核对：
+
+1. [2018 卷第 11 题](/posts/ncwu-a1-2018/)：合并分式之后，究竟约掉了哪个因子？约分前要写 $x$ 不等于使该因子为零的点。这样能求极限，但没有给原式补函数值。
+2. [2012 卷第 18、24 题](/posts/ncwu-a1-2012/)：哪个端点不正常？先换成有限端点，再做积分并取极限。多个不正常点分别处理，不能把两个方向的发散抵消。
+3. [2020 卷第 18 题](/posts/ncwu-a1-2020/)：半径是切片的哪个坐标到旋转轴的距离？先画一片，再写圆盘、圆环或柱壳对应的面积或体积，最后代上下限。
+4. [2016 卷第 21 题](/posts/ncwu-a1-2016/)：存在性和唯一性分别凭什么？连续加端点异号只给存在；证明唯一还要排除两个根，例如验证单调性。
 
 ## 按知识点复习
 
