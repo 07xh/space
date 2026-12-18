@@ -37,11 +37,11 @@ type LocalFontEntry = {
 };
 
 let resolvedFontsPromise: Promise<
-	ReturnType<typeof googleFonts> | LocalFontEntry[]
+	Awaited<ReturnType<typeof googleFonts>> | LocalFontEntry[]
 > | null = null;
 
 async function resolveOgFonts(): Promise<
-	ReturnType<typeof googleFonts> | LocalFontEntry[]
+	Awaited<ReturnType<typeof googleFonts>> | LocalFontEntry[]
 > {
 	if (resolvedFontsPromise) return resolvedFontsPromise;
 	resolvedFontsPromise = (async () => {
