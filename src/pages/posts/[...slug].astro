@@ -11,6 +11,7 @@ import MainGridLayout from "@layouts/MainGridLayout.astro";
 import QRCode from "qrcode";
 import PostHeaderNav from "@/components/misc/PostHeaderNav.astro";
 import "@/styles/components/post-accordion.css";
+import "@/styles/components/jnu-exam-solutions.css";
 import "@/styles/components/post-hero.css";
 import "@/styles/components/post-header-nav.css";
 import { getCategoryHue } from "@utils/article-list-posts";
@@ -63,6 +64,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const examSolutions = removeFileExtension(entry.id) === "jnu-calculus-a-two-exams";
 const { Content, remarkPluginFrontmatter } = await renderPostCached(entry);
 const publishedDateLabel = formatDateI18n(entry.data.published, false, true);
 
@@ -571,7 +573,16 @@ const serializedJsonLd = serializeJsonLd(jsonLd);
       ) : (
         <>
           <Markdown class="mb-6! markdown-content onload-animation">
-            <Content />
+            {examSolutions ? (
+              <div data-exam-solutions-root>
+                <div class="jnu-exam-toolbar" role="group" aria-label="全部题目解析" data-exam-toolbar hidden>
+                  <button type="button" data-exam-batch="open">展开全部解析</button>
+                  <button type="button" data-exam-batch="close">折叠全部解析</button>
+                  <p role="status" data-exam-status>题目始终可见，点箭头可单独查看解析。</p>
+                </div>
+                <Content />
+              </div>
+            ) : <Content />}
           </Markdown>
 
           <PostFooterActions
@@ -598,11 +609,13 @@ const serializedJsonLd = serializeJsonLd(jsonLd);
 
   <script>
     import dayjs from "dayjs";
+    import { mountExamSolutions } from "@/utils/exam-solutions-controller";
     import { mountPostAccordion } from "@/utils/post-accordion-controller";
     import { mountPostShare } from "@/utils/post-share-controller";
     import { mountReadingCounter } from "@/utils/reading-counter-controller";
     import { definePageIsland } from "@/utils/swup-lifecycle";
 
+    let cleanupExamSolutions: (() => void) | undefined;
     let cleanupPostShare: (() => void) | null = null;
     let cleanupReadingCounter: (() => void) | undefined;
     let cleanupPostAccordion: (() => void) | null = null;
@@ -682,6 +695,7 @@ const serializedJsonLd = serializeJsonLd(jsonLd);
         cleanupPostShare = mountPostShare();
         cleanupReadingCounter = mountReadingCounter();
         cleanupPostAccordion = mountPostAccordion();
+        cleanupExamSolutions = mountExamSolutions();
       },
       unmount: () => {
         cleanupPostShare?.();
@@ -690,6 +704,8 @@ const serializedJsonLd = serializeJsonLd(jsonLd);
         cleanupReadingCounter = undefined;
         cleanupPostAccordion?.();
         cleanupPostAccordion = null;
+        cleanupExamSolutions?.();
+        cleanupExamSolutions = undefined;
       },
     });
   </script>
