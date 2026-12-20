@@ -96,7 +96,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 					/>
 				)}
 			</div>
-			<p class="home-mobile-hero__name" aria-label={displayName}>
+			<p class="home-mobile-hero__name" role="heading" aria-level="1" aria-label={displayName}>
 				{
 					displayName.split("").map((char) => (
 						<span class="home-mobile-hero__name-mask" aria-hidden="true">
@@ -286,6 +286,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 </script>
 
 <script>
+	import { visitCount } from "@/utils/visit-count";
 	import { createCache } from "@/utils/cache-utils";
 	import { formatCompactNumber } from "@/utils/home-data-layer.js";
 	import { bindHomeLayer } from "@/utils/home-lifecycle";
@@ -306,7 +307,13 @@ const statsShareId = umamiConfig?.shareId ?? "";
 	function initVisitStats(root: HTMLElement) {
 		const statsBaseUrl = root.dataset.statsBaseUrl;
 		const statsShareId = root.dataset.statsShareId;
-		if (!statsBaseUrl || !statsShareId) return;
+		if (!statsBaseUrl || !statsShareId) {
+			root.querySelectorAll<HTMLElement>("[data-mobile-stat]").forEach(node => {
+				const button = node.closest<HTMLElement>("[data-stat-key]");
+				if (button) button.dataset.popupValue = "未启用";
+			});
+			return;
+		}
 		const valueNodes = root.querySelectorAll<HTMLElement>("[data-mobile-stat]");
 		if (valueNodes.length === 0) return;
 		const controller = new AbortController();
@@ -350,15 +357,15 @@ const statsShareId = umamiConfig?.shareId ?? "";
 			})
 			.then((data: { uv?: number; visitors?: number; pv?: number; pageviews?: number }) => {
 				if (signal.aborted || !root.isConnected) return;
-				const uvRaw = data.uv ?? data.visitors ?? 0;
-				const pvRaw = data.pv ?? data.pageviews ?? 0;
+				const uvRaw = visitCount(data.uv ?? data.visitors);
+				const pvRaw = visitCount(data.pv ?? data.pageviews);
 				valueNodes.forEach((node) => {
 					const isUv = node.dataset.mobileStat === "UV";
 					const raw = isUv ? uvRaw : pvRaw;
-					node.textContent = formatCompactNumber(raw);
+					node.textContent = raw === null ? "--" : formatCompactNumber(raw);
 					const button = node.closest<HTMLElement>("[data-stat-key]");
 					if (button) {
-						button.dataset.popupValue = Number(raw).toLocaleString();
+						button.dataset.popupValue = raw === null ? "暂不可用" : Number(raw).toLocaleString();
 					}
 				});
 			})
@@ -367,7 +374,7 @@ const statsShareId = umamiConfig?.shareId ?? "";
 				valueNodes.forEach((node) => {
 					node.textContent = "--";
 					const button = node.closest<HTMLElement>("[data-stat-key]");
-					if (button) button.dataset.popupValue = "--";
+					if (button) button.dataset.popupValue = "暂不可用";
 				});
 			});
 	}

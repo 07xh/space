@@ -584,6 +584,7 @@ const statBoxes: {
 </section>
 
 <script>
+	import { visitCount } from "@/utils/visit-count";
 	import { createCache } from "@/utils/cache-utils";
 	import { formatCompactNumber } from "@/utils/home-data-layer.js";
 	import { bootHomeGuide } from "@/utils/home-guide-controller";
@@ -612,7 +613,13 @@ const statBoxes: {
 	function initVisitStats(layer: HTMLElement) {
 		const statsBaseUrl = layer.dataset.statsBaseUrl;
 		const statsShareId = layer.dataset.statsShareId;
-		if (!statsBaseUrl || !statsShareId) return;
+		if (!statsBaseUrl || !statsShareId) {
+			layer.querySelectorAll<HTMLElement>("[data-stat-compact],[data-stat-full]").forEach(node => {
+				node.title = "访问统计未启用";
+				node.setAttribute("aria-label", node.title);
+			});
+			return;
+		}
 		const controller = new AbortController();
 		const { signal } = controller;
 		cleanups.push(() => controller.abort());
@@ -634,8 +641,8 @@ const statBoxes: {
 			return response.json();
 		}).then((data: { uv?: number; visitors?: number; pv?: number; pageviews?: number }) => {
 			if (signal.aborted || !layer.isConnected) return;
-			writeStat(layer, "UV", data.uv ?? data.visitors ?? 0);
-			writeStat(layer, "PV", data.pv ?? data.pageviews ?? 0);
+			writeStat(layer, "UV", visitCount(data.uv ?? data.visitors));
+			writeStat(layer, "PV", visitCount(data.pv ?? data.pageviews));
 		}).catch(() => {
 			// 主动中止不是失败，不要把已写好的数值覆盖回占位符
 			if (signal.aborted || !layer.isConnected) return;

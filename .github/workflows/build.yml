@@ -50,6 +50,11 @@ jobs:
           SPACE_PLAYWRIGHT_PATH: /tmp/space-playwright/node_modules/playwright
           SPACE_PREVIEW_URL: http://127.0.0.1:4321
         run: node tests/browser-smoke.cjs
+      - name: Math and Python reading checks
+        env:
+          SPACE_PLAYWRIGHT_PATH: /tmp/space-playwright/node_modules/playwright
+          SPACE_PREVIEW_URL: http://127.0.0.1:4321
+        run: node tests/reading-smoke.cjs
       - name: Publish visual snapshots
         if: always()
         uses: actions/upload-artifact@v4

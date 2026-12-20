@@ -137,12 +137,15 @@ const totalPostLabel = i18n(
 				.forEach((node) => {
 					if (pageviewLookup === null) {
 						node.textContent = "-";
+						node.title = "访问统计暂不可用";
 						return;
 					}
 					const path = normalizeUmamiPageviewPath(
 						node.dataset.articleListPageviewPath || "",
 					);
-					node.textContent = (pageviewLookup.get(path) || 0).toLocaleString();
+					const count = pageviewLookup.get(path);
+					node.textContent = count?.toLocaleString() ?? "-";
+					node.title = count == null ? "暂无访问统计" : node.textContent;
 				});
 		}
 
