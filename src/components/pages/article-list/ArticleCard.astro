@@ -99,3 +99,17 @@ const wordLabel = i18n(
 		title={post.title}
 	></a>
 </article>
+
+<style>
+	.article-list-card__surface-link:focus-visible::after {
+		content: attr(title);
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 2;
+		background: Canvas;
+		color: CanvasText;
+		padding: .4rem;
+		overflow-wrap: anywhere;
+		pointer-events: none;
+	}
+</style>

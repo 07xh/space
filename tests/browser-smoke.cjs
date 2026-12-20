@@ -174,25 +174,36 @@ async function main(){
     const h1=await page.locator("h1").count();
     assert(h1>0,device.name+" "+path+" has no H1");
     if(path==="/projects/wechat-task-sync/"){
-     assert.equal(await page.locator(".demo-switch button").count(),2,"WeChat task sync demo must expose both notification examples");
-     assert.equal((await page.locator("#example-task").innerText()).trim(),"上传实验记录","dated example must render the extracted task");
-     await page.getByRole("button",{name:"没有明确日期"}).click();
-     assert.equal((await page.locator("#example-task").innerText()).trim(),"带上理论作业","undated example must update the task");
-     assert.equal((await page.locator("#example-due").innerText()).trim(),"未设置截止日期","undated example must not invent a due date");
-     assert((await page.locator("#example-summary").innerText()).includes("不自动补时间"),"assistant summary must preserve the missing-date boundary");
+     assert.equal(await page.locator(".chat-card[data-id]").count(),4);
+     const board=page.locator("#tick-list");
+     assert.match(await board.innerText(),/上传《数字逻辑》实验三记录/);
+     assert.match(await board.innerText(),/周五 20:00 截止/);
+     assert.match(await board.innerText(),/带上纸质版理论作业/);
+     assert.match(await board.innerText(),/未设置截止日期/);
+     for(const [scenario,expected] of [["exam","SYNC: CREATED_IN_COLUMN"],["confirm","SYNC: CREATED_IN_CONFIRM"],["duplicate","SYNC: SKIPPED_IDEMPOTENT"],["study","SYNC: CREATED_IN_COLUMN"]]){
+      await page.locator('.chat-card[data-id="'+scenario+'"]').click();
+      await page.waitForFunction(value=>document.getElementById("verdict-tag")?.textContent.trim()===value,expected,{timeout:5000});
+     }
      await page.screenshot({path:output+"/"+device.name+"-wechat-task-sync.png",fullPage:true});
     }
     if(path==="/dynamic/"){
+     const fs = require("node:fs");
+     const dir = "src/content/dynamic";
+     const published = fs.existsSync(dir) ? fs.readdirSync(dir,{recursive:true})
+       .filter(file=>file.endsWith(".md") && !/^draft:\s*true\s*$/m.test(fs.readFileSync(dir+"/"+file,"utf8").split("---")[1] || "")) : [];
+     assert.equal(await page.locator(".moment-item").count(),published.length,"all published moments must be visible");
+     if (!published.length) {
+      assert.match(await page.locator(".moments-body").innerText(),/暂无公开动态/);
+     } else {
      assert((await page.locator(".moment-avatar__img").first().getAttribute("src")).includes("/brand/xiaohuang-avatar.webp"),"dynamic cards must use the supplied avatar too");
-     const moments=await page.locator(".moment-item").count();
-     assert.equal(moments,4,"migrated moments must be visible");
      const gallery=await page.locator(".moment-images a[data-fancybox]").count();
-     assert(gallery>0,"real Markdown images must be in the original moment grid");
-     if(device.name==="desktop"){
+     if(published.some(file=>/!\[[^\]]*\]\((https?:|\/uploads\/)/.test(fs.readFileSync(dir+"/"+file,"utf8")))) assert(gallery>0);
+     if(gallery && device.name==="desktop"){
       await page.locator(".moment-images a[data-fancybox]").first().click();
       await page.locator(".fancybox__container").waitFor({state:"visible",timeout:5000});
       await page.keyboard.press("Escape");
      }
+    }
     }
     if(path==="/projects/"){
      const items = await page.locator("[data-project-card]").evaluateAll(cards => cards.map(card => card.getAttribute("href")));

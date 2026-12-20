@@ -64,7 +64,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const examSolutions = /^(?:jnu-calculus-a-two-exams|ncwu-a1-(?:2007|2008|2011(?:-m[23])?|2012|2013|2014|2015|2016|2018|2020|index))$/.test(removeFileExtension(entry.id));
+const examSolutions = entry.data.examSolutions ?? /<div\b[^>]*\bjnu-exam-card\b|<details\b[^>]*\bjnu-exam-solution\b/i.test(entry.body ?? "");
 const { Content, remarkPluginFrontmatter } = await renderPostCached(entry);
 const publishedDateLabel = formatDateI18n(entry.data.published, false, true);
 

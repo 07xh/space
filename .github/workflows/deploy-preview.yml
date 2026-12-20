@@ -38,6 +38,34 @@ jobs:
           node --test tests/preview-admin.test.mjs
       - name: Build static site once
         run: pnpm build
+      - name: Install browser smoke dependencies
+        run: |
+          npm install --prefix /tmp/space-playwright --no-save --no-audit playwright@1.56.1
+          /tmp/space-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Start compiled site preview
+        run: |
+          pnpm exec astro preview --host 127.0.0.1 --port 4321 > /tmp/space-preview.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4321/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/space-preview.log
+          exit 1
+      - name: Article illustration browser checks
+        env:
+          SPACE_PLAYWRIGHT_PATH: /tmp/space-playwright/node_modules/playwright
+          SPACE_PREVIEW_URL: http://127.0.0.1:4321
+        run: node tests/post-image-smoke.cjs
+      - name: Desktop and mobile real-browser checks
+        env:
+          SPACE_PLAYWRIGHT_PATH: /tmp/space-playwright/node_modules/playwright
+          SPACE_PREVIEW_URL: http://127.0.0.1:4321
+        run: node tests/browser-smoke.cjs
+      - name: Math and Python reading checks
+        env:
+          SPACE_PLAYWRIGHT_PATH: /tmp/space-playwright/node_modules/playwright
+          SPACE_PREVIEW_URL: http://127.0.0.1:4321
+        run: node tests/reading-smoke.cjs
       - name: Compile existing Pages Functions into the Worker
         run: |
           npx --yes wrangler@4 pages functions build functions \
