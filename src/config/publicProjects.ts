@@ -17,11 +17,11 @@ export const publicProjects = [
     href: "/projects/campus-connect/",
   },
   {
-    title: "微信任务同步",
-    status: "Windows 本地自动读取 · 滴答清单",
-    description: "把已授权微信群里的任务同步到滴答清单，再用 ChatGPT 和 Dot 查任务、做简报。",
+    title: "微信记忆",
+    status: "Windows 本地只读工作台 · 滴答清单 · 远程 MCP",
+    description: "独立单仓（07xh/wechat-memory）：Windows 本机只读检索授权群与 8 类附件、14 类规则对账滴答清单，并由 Cloudflare 控制面提供隔离 /mcp 与 /ui。",
     image: "/project-media/promo-wechat-task-sync.svg",
-    alt: "微信任务同步流程：Windows 本地筛选、滴答清单、ChatGPT 和 Dot",
+    alt: "微信记忆流程：Windows 本地只读检索、滴答清单对账与 Cloudflare 隔离控制面",
     href: "/projects/wechat-task-sync/",
   },
 ];

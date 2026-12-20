@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f5">
-  <meta name="description" content="校序 Windows 本地微信读取器直连滴答清单：复用 wechat-cli-plus、本机规则筛选、MCP over HTTP 写入「微信读取」四分栏、只读 audit 查重、DPAPI 加密凭据，再由 ChatGPT 08:00 简报与 Dot 整理提醒。">
+  <meta name="description" content="微信记忆（WeChat Memory）独立单仓：Windows 本地工作台（WeChatMemory.pyw）与 Cloudflare 控制面分开运行，复用 wechat-readonly-mcp 只读检索授权群、解析 8 类本地附件、14 类规则与 SQLite 持久化去重，默认 dry_run 只读对账后同步滴答清单。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://0701000.xyz/projects/wechat-task-sync/">
-  <meta property="og:title" content="微信任务同步 · 校序本地直连滴答清单">
-  <meta property="og:description" content="Windows 本地微信读取器直连滴答清单：规则筛选、四分栏同步、只读查重与 DPAPI 凭据加密。">
+  <meta property="og:title" content="微信记忆 · WeChat Memory｜Windows 本地微信只读与滴答同步">
+  <meta property="og:description" content="独立单仓，Windows 本机业务与 Cloudflare 控制面分开运行：4.x 只读检索、8 类附件预览、14 类规则对账、滴答双模式接入与远程 /mcp 隔离中继。">
   <meta property="og:image" content="https://0701000.xyz/projects/wechat-task-sync/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://0701000.xyz/projects/wechat-task-sync/share.png">
   <link rel="canonical" href="https://0701000.xyz/projects/wechat-task-sync/">
-  <title>微信任务同步 · 校序本地直连滴答清单</title>
+  <title>微信记忆 · WeChat Memory｜Windows 本地微信只读与滴答同步</title>
   <style>
     :root {
       color-scheme: light;
@@ -1188,20 +1188,20 @@
             <path d="m8.8 11.2 2.1 2.1 4.4-4.3" stroke="#07c160" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span>微信任务同步</span>
-        <span class="brand-sub">校序直连链路</span>
+        <span>微信记忆</span>
+        <span class="brand-sub">WeChat Memory</span>
       </a>
 
       <nav class="nav-pills" aria-label="页面导航">
-        <a href="#workbench">直连演练台</a>
-        <a href="#workflow">架构与命令流</a>
-        <a href="#boundary">数据边界与演进</a>
+        <a href="#workbench">演练工作台</a>
+        <a href="#workflow">单仓架构与命令流</a>
+        <a href="#boundary">安全边界与演进</a>
       </nav>
 
       <div class="topbar-actions">
         <a class="btn-ghost" href="/projects/">← 项目目录</a>
-        <a class="btn-ghost" href="https://github.com/07xh/Academic-OS" target="_blank" rel="noopener noreferrer">校序源码</a>
-        <a class="btn-ghost" href="https://github.com/07xh/wechat-cloud" target="_blank" rel="noopener noreferrer">WeChat Cloud</a>
+        <a class="btn-ghost" href="https://github.com/07xh/wechat-memory" target="_blank" rel="noopener noreferrer">wechat-memory 源码</a>
+        <a class="btn-ghost" href="https://github.com/07xh/wechat-memory/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">架构文档</a>
       </div>
     </div>
   </header>
@@ -1213,47 +1213,47 @@
           <div>
             <div class="status-pill">
               <span class="pulse-dot" aria-hidden="true"></span>
-              电脑零 AI · 校序 collector.py × 滴答 MCP × WeChat Cloud
+              独立单仓 07xh/wechat-memory · apps/desktop × apps/cloud · 云端默认关闭
             </div>
             <h1 id="hero-title">
-              本机无 AI 静默直连，<br>
-              把群通知归入<span class="accent">「微信读取」四分栏</span>。
+              本机只读记忆与对账，<br>
+              把群通知安全接入<span class="accent">滴答清单与远程 MCP</span>。
             </h1>
           </div>
           <div class="hero-side">
             <p class="hero-lead">
-              源自校序（Academic-OS）真实工程链路：Windows 本机复用 <code>wechat-cli-plus 0.2.4</code> 与保守规则筛选，经 <code>MCP over HTTP</code> 直写滴答清单唯一项目，支持只读 <code>audit</code> 查重、精确到分钟的源时间戳去重与 DPAPI 加密凭据。
+              独立单仓架构，Windows 桌面工作台（<code>WeChatMemory.pyw</code>）与 Cloudflare 控制面分开运行：自动发现 <code>wechat-readonly-mcp</code> 只读检索 47 群、解析 8 类本地附件、按 14 类规则与持久化 SQLite 查重，默认 <code>dry_run=True</code> 只读预览。
             </p>
             <div class="hero-facts">
-              <span class="fact-chip">Windows DPAPI 加密 PAT</span>
-              <span class="fact-chip">每 15 分钟计划任务</span>
-              <span class="fact-chip">365 天已完成 + 旧库查重</span>
-              <span class="fact-chip">08:00 ChatGPT 晨间简报</span>
+              <span class="fact-chip">14 类规则 · 查寝/改期/纯文件</span>
+              <span class="fact-chip">8 类附件预览 · 20 MiB 上限</span>
+              <span class="fact-chip">滴答 HTTP/stdio · 默认 dry_run</span>
+              <span class="fact-chip">云端 /mcp 与 /ui · 隔离不推游标</span>
             </div>
             <div class="hero-cta-row">
               <a class="btn-primary" href="#workbench">
-                演练 preview / audit / sync
+                演练 preview / audit / sync_preview
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
-              <a class="btn-secondary" href="#cli-explorer">查看 run.ps1 命令流</a>
+              <a class="btn-secondary" href="#cli-explorer">查看 connect.py 命令流</a>
             </div>
           </div>
         </div>
 
-        <!-- Live Interactive Workbench aligned with Academic-OS -->
-        <section class="workbench" id="workbench" aria-label="校序微信直连滴答清单交互演练台">
+        <!-- Live Interactive Workbench aligned with WeChat Memory V3 -->
+        <section class="workbench" id="workbench" aria-label="微信记忆 Windows 本地工作台与滴答对账交互演练台">
           <div class="wb-bar">
             <div class="wb-bar-left">
               <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
               <div class="wb-title">
-                校序直连演练台
-                <span class="wb-cmd-pill" id="active-cmd">.\integrations\wechat\run.ps1 sync</span>
+                WeChatMemory.pyw 演练台
+                <span class="wb-cmd-pill" id="active-cmd">python apps/desktop/connect.py audit local.json --hours 24</span>
               </div>
             </div>
             <div class="mode-switch" role="group" aria-label="切换运行模式">
-              <button type="button" class="mode-btn" data-mode="preview" aria-pressed="false">preview 本地预览</button>
-              <button type="button" class="mode-btn" data-mode="audit" aria-pressed="false">audit 只读查重</button>
-              <button type="button" class="mode-btn" data-mode="sync" aria-pressed="true">sync 正式同步</button>
+              <button type="button" class="mode-btn" data-mode="preview" aria-pressed="false">preview 候选预览</button>
+              <button type="button" class="mode-btn" data-mode="audit" aria-pressed="true">audit 只读对账</button>
+              <button type="button" class="mode-btn" data-mode="sync_preview" aria-pressed="false">sync_preview 滴答模拟</button>
             </div>
           </div>
 
@@ -1265,70 +1265,70 @@
                   <span class="col-icon wechat" aria-hidden="true">
                     <svg viewBox="0 0 20 20" width="14" height="14" fill="none"><path d="M3 4.5h14v9H9l-3.5 2.5v-2.5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
                   </span>
-                  1. 微信白名单群（本机游标读取）
+                  1. 授权微信群（wechat-readonly-mcp 只读）
                 </span>
-                <span class="col-meta">24h 重叠防漏读</span>
+                <span class="col-meta">72h 首次回看 · 1h 重叠</span>
               </div>
 
               <div class="chat-list" id="chat-list">
-                <button type="button" class="chat-card is-active" data-id="study">
+                <button type="button" class="chat-card is-active" data-id="dorm">
                   <div class="chat-meta">
-                    <span class="chat-group">课程通知群 · 班委（低优先级 P1）</span>
-                    <span class="chat-tag study">→ 作业学习</span>
+                    <span class="chat-group">g2 班级事务 · 生活委员（V3 查寝规则）</span>
+                    <span class="chat-tag study">→ 活动通知</span>
                   </div>
-                  <p class="chat-text">周五 20:00 前上传《数字逻辑》实验三记录，命名格式：学号-姓名。</p>
+                  <p class="chat-text">今晚 22:30 辅导员例行查寝，请全体同学留在宿舍配合点名。</p>
                 </button>
 
-                <button type="button" class="chat-card" data-id="exam">
+                <button type="button" class="chat-card" data-id="reschedule">
                   <div class="chat-meta">
-                    <span class="chat-group">高等数学群 · 任课老师（中优先级 P3）</span>
-                    <span class="chat-tag exam">→ 考试安排</span>
+                    <span class="chat-group">g1 课程通知 · 任课老师（短消息改期）</span>
+                    <span class="chat-tag exam">→ 改期更新</span>
                   </div>
-                  <p class="chat-text">下周三 14:30 在教三 204 进行期中随堂测验，请提前 10 分钟带校园卡到场。</p>
+                  <p class="chat-text">补充说明：数字逻辑实验三截止改到下周一 18:00，不用重复发邮件。</p>
                 </button>
 
-                <button type="button" class="chat-card" data-id="confirm">
+                <button type="button" class="chat-card" data-id="cancel">
                   <div class="chat-meta">
-                    <span class="chat-group">理论课群 · 课代表</span>
-                    <span class="chat-tag confirm">→ 待确认</span>
+                    <span class="chat-group">g4 社团通知 · 负责人（取消强审核）</span>
+                    <span class="chat-tag confirm">→ 人工复核</span>
                   </div>
-                  <p class="chat-text">下次上课把纸质版理论作业带来，具体收卷日期等老师课上另行通知。</p>
+                  <p class="chat-text">原定本周六下午的志愿宣讲会取消，后续时间另行通知。</p>
                 </button>
 
-                <button type="button" class="chat-card" data-id="duplicate">
+                <button type="button" class="chat-card" data-id="file">
                   <div class="chat-meta">
-                    <span class="chat-group">课程通知群 · 14:08 历史重复</span>
-                    <span class="chat-tag dup">源时间戳查重</span>
+                    <span class="chat-group">g5 年级群 · 班长（纯文件提交）</span>
+                    <span class="chat-tag dup">附件安全预览</span>
                   </div>
-                  <p class="chat-text">再提醒一次：周五晚 8 点前别忘了上传实验三记录，逾期系统关闭！</p>
+                  <p class="chat-text">附件：2026秋季奖学金汇总表.xlsx（周五 17:00 前汇总）</p>
                 </button>
               </div>
 
               <form class="custom-tester" id="custom-form">
-                <label for="custom-msg">输入任意群通知，体验本机规则分栏与日期提取：</label>
+                <label for="custom-msg">输入任意群通知，体验 V3 14 类规则分栏、改期/取消拦截与日期提取：</label>
                 <div class="tester-row">
-                  <input id="custom-msg" type="text" placeholder="例：明天 18:00 前提交志愿活动报名表" maxlength="120" autocomplete="off">
+                  <input id="custom-msg" type="text" placeholder="例：明晚 19:00 教三 201 召开年级大会" maxlength="120" autocomplete="off">
                   <button type="submit">执行规则</button>
                 </div>
               </form>
             </div>
 
-            <!-- Col 2: collector.py + ticktick_mcp.py Engine -->
+            <!-- Col 2: rules.py + dedup_store.py + dida_client.py Engine -->
             <div class="wb-col wb-col-engine">
               <div class="col-head">
                 <span class="col-label">
                   <span class="col-icon engine" aria-hidden="true">
                     <svg viewBox="0 0 20 20" width="14" height="14" fill="none"><path d="M3 5h14l-5.5 6v4.5l-3 1.5V11L3 5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
                   </span>
-                  2. collector.py &amp; ticktick_mcp.py
+                  2. rules.py · dedup_store.py · dida_client.py
                 </span>
-                <span class="col-meta">零本地 AI · 纯规则</span>
+                <span class="col-meta">本地纯规则 · 持久化去重</span>
               </div>
 
               <div class="pipeline-steps">
                 <div class="pipe-step">
                   <div class="pipe-step-head">
-                    <span class="pipe-name"><span class="pipe-num">01</span> 群白名单 + 角色优先级</span>
+                    <span class="pipe-name"><span class="pipe-num">01</span> 14 类规则归类与转发展开</span>
                     <span class="pipe-status ok" id="st-1">MATCHED</span>
                   </div>
                   <p class="pipe-detail" id="dt-1"></p>
@@ -1336,36 +1336,36 @@
 
                 <div class="pipe-step">
                   <div class="pipe-step-head">
-                    <span class="pipe-name"><span class="pipe-num">02</span> 分栏归类与日期核实</span>
-                    <span class="pipe-status ok" id="st-2">CLASSIFIED</span>
+                    <span class="pipe-name"><span class="pipe-num">02</span> SQLite 不可变指纹查重</span>
+                    <span class="pipe-status ok" id="st-2">UNIQUE</span>
                   </div>
                   <p class="pipe-detail" id="dt-2"></p>
                 </div>
 
                 <div class="pipe-step">
                   <div class="pipe-step-head">
-                    <span class="pipe-name"><span class="pipe-num">03</span> 跨项目幂等查重</span>
-                    <span class="pipe-status ok" id="st-3">UNIQUE</span>
+                    <span class="pipe-name"><span class="pipe-num">03</span> 滴答 HTTP / stdio MCP 对账</span>
+                    <span class="pipe-status info" id="st-3">READONLY</span>
                   </div>
                   <p class="pipe-detail" id="dt-3"></p>
                 </div>
               </div>
 
               <div class="engine-verdict" aria-live="polite">
-                <span class="verdict-tag" id="verdict-tag">ACTION: CREATE_TASK</span>
+                <span class="verdict-tag" id="verdict-tag">AUDIT: WOULD_CREATE</span>
                 <div id="verdict-log"></div>
                 <div class="cursor-note" id="cursor-note"></div>
               </div>
             </div>
 
-            <!-- Col 3: TickTick 「微信读取」 4-Column Project -->
+            <!-- Col 3: TickTick 唯一任务端预览 -->
             <div class="wb-col wb-col-tick">
               <div class="col-head">
                 <span class="col-label">
                   <span class="col-icon tick" aria-hidden="true">
                     <svg viewBox="0 0 20 20" width="14" height="14" fill="none"><path d="m4.5 10.2 3.4 3.4 7.6-7.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </span>
-                  3. 滴答清单 · 唯一项目「微信读取」
+                  3. 滴答清单 · 唯一正式任务端
                 </span>
                 <span class="col-meta" id="tick-count">3 项未完成</span>
               </div>
@@ -1382,8 +1382,8 @@
 
               <div class="ai-brief">
                 <div class="ai-brief-head">
-                  <span>✦ ChatGPT 08:00 晨间简报 / Dot 提醒</span>
-                  <span>只读微信来源标签</span>
+                  <span>✦ 云端 /mcp 远程只读接口（ChatGPT / Gemini / Claude）</span>
+                  <span>隔离队列 · 不推游标</span>
                 </div>
                 <p class="ai-brief-text" id="ai-brief-text" aria-live="polite"></p>
               </div>
@@ -1391,7 +1391,7 @@
           </div>
 
           <div class="wb-foot">
-            <span>前端模拟演示，严格对齐校序 <code>collector.py</code> 与 <code>ticktick_mcp.py</code> 真实规则，不连接真实账号。</span>
+            <span>前端模拟演示，严格对齐 <code>07xh/wechat-memory</code> 的 <code>rules.py</code>、<code>dedup_store.py</code> 与 <code>dida_client.py</code> 真实规则，不连接真实账号。</span>
             <span>点击任务左侧圆圈可体验勾选完成</span>
           </div>
         </section>
@@ -1403,11 +1403,11 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="kicker">XIAOXU × WECHAT CLOUD · 真实工程架构</p>
-            <h2 id="workflow-title">Windows 电脑不装 AI，<br>每一步都可审计、可回溯。</h2>
+            <p class="kicker">WECHAT MEMORY V3 · 单仓双应用真实架构</p>
+            <h2 id="workflow-title">Windows 本机与 Cloudflare 分开运行，<br>每一步都只读可审计、可回溯。</h2>
           </div>
           <p>
-            复用校序现有 <code>collector.py</code> 与上游 <code>wechat-cli-plus 0.2.4</code>，不引入第二套微信读取器；任务直达滴答清单唯一项目「微信读取」，网站只管策略与只读看板，绝不建立第二份任务库。
+            由校序与 WeChat Cloud 整合演进而来的独立单仓：<code>apps/desktop</code> 负责 Windows 本地微信 4.x 只读检索、8 类附件预览与滴答对账，<code>apps/cloud</code> 提供独立 <code>/mcp</code> 远程只读接口与 <code>/ui</code> 管理台，绝不建立第二份任务库。
           </p>
         </div>
 
@@ -1417,11 +1417,11 @@
               <span class="arch-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
               </span>
-              <span class="arch-step">01 / COLLECTOR.PY</span>
+              <span class="arch-step">01 / APPS/DESKTOP</span>
             </div>
-            <h3>本机读取与保守筛选</h3>
-            <p>调用隔离 Python 3.12 虚拟环境与 <code>wechat-cli-plus 0.2.4</code>，执行增量游标 + 24h 重叠读取、短日期解析、角色优先级映射与链接安全过滤。</p>
-            <div class="arch-foot">定时：schedule.ps1 每 15 分钟</div>
+            <h3>本机只读与桌面工作台</h3>
+            <p>自动检测本机 <code>wechat-readonly-mcp</code> (v1.3.0) 与独立 Python 3.12 运行时；内置单实例锁、<code>WeChatMemory.pyw</code> 图形工作台、跨群搜索、消息阅读窗口与 8 类附件安全预览（含 ZIP 防穿越）。</p>
+            <div class="arch-foot">定时：07:00–23:00 每 15 分钟 + 登录 45 秒补查</div>
           </article>
 
           <article class="arch-card">
@@ -1429,11 +1429,11 @@
               <span class="arch-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="m8 12.2 2.7 2.8 5.5-5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-              <span class="arch-step">02 / TICKTICK MCP</span>
+              <span class="arch-step">02 / DEDUP &amp; DIDA</span>
             </div>
-            <h3>唯一项目「微信读取」</h3>
-            <p>经 <code>https://mcp.dida365.com</code> 直写四分栏，绝不自动新建项目。同步前同时检索 365 天已完成与关闭归档的「微信待确认」旧项目查重。</p>
-            <div class="arch-foot">凭据：Windows DPAPI 本机加密</div>
+            <h3>14 类规则与滴答双模式</h3>
+            <p>补齐查寝、年级大会/班会、短消息改期、合并转发子消息与纯文件提交；SQLite 不可变指纹库 + 失败补偿队列；支持 <code>mcp.dida365.com</code> 直连 HTTP MCP 与 stdio MCP 双模式。</p>
+            <div class="arch-foot">安全：默认 dry_run=True · 取消强人工审核</div>
           </article>
 
           <article class="arch-card">
@@ -1441,11 +1441,11 @@
               <span class="arch-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="m12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
               </span>
-              <span class="arch-step">03 / CHATGPT + DOT</span>
+              <span class="arch-step">03 / APPS/CLOUD</span>
             </div>
-            <h3>08:00 晨间智能整理</h3>
-            <p>ChatGPT 每天 08:00 独立读取滴答清单，按 <code>微信来源</code> 标签核对改期、取消与冲突并生成简报；Dot 按节奏主动提醒，全程不碰微信库。</p>
-            <div class="arch-foot">隔离：AI 与微信数据库零直连</div>
+            <h3>云端 /mcp 与 /ui 控制台</h3>
+            <p>Cloudflare Worker + D1 提供 JSON-RPC 2.0 远程只读 <code>/mcp</code>（兼容 ChatGPT / Gemini / Claude / Antigravity）与深色 <code>/ui</code> 管理台，支持 60 秒一次性登录码与群名同步。</p>
+            <div class="arch-foot">隔离：远程载荷 ≤ 12 KiB · 绝不推游标</div>
           </article>
 
           <article class="arch-card">
@@ -1453,23 +1453,23 @@
               <span class="arch-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M5 12h14M12 5v14M6.5 6.5l11 11m0-11-11 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
               </span>
-              <span class="arch-step">04 / CONTROL PLANE</span>
+              <span class="arch-step">04 / PACKAGING</span>
             </div>
-            <h3>旁路控制面与只读看板</h3>
-            <p>管理已绑定设备、白名单群、运行时段（默认 07:00–23:00）与暂停/恢复；云端仅收群标签与运行状态码，不收正文也不提供写任务按钮。</p>
-            <div class="arch-foot">演进：校序旁路 → WeChat Cloud</div>
+            <h3>免管理员安装与一键回退</h3>
+            <p>从 GitHub Actions 下载 <code>WeChatMemory-Windows</code> 解压即用，双击 <code>WeChatMemory.pyw</code> 启动工作台；<code>Install.cmd</code> 核对清单并试跑安装至 LocalAppData，支持 <code>Rollback.cmd</code> 回退。</p>
+            <div class="arch-foot">凭据：Windows DPAPI 加密 · 绝不入包</div>
           </article>
         </div>
 
-        <!-- Interactive run.ps1 CLI Explorer -->
+        <!-- Interactive connect.py & schedule.ps1 CLI Explorer -->
         <div class="cli-panel" id="cli-explorer">
           <div class="cli-head">
-            <h3>run.ps1 四步安全验收工作流（先查重、再写入、失败不推游标）</h3>
-            <div class="cli-tabs" role="group" aria-label="选择 run.ps1 命令">
-              <button type="button" class="cli-tab" data-cli="verify" aria-pressed="false">1. verify</button>
-              <button type="button" class="cli-tab" data-cli="preview" aria-pressed="false">2. preview</button>
+            <h3>微信记忆五步本地验证与对账命令流（合成试跑 → 只读对账 → 本地复核 → 静默调度）</h3>
+            <div class="cli-tabs" role="group" aria-label="选择微信记忆命令">
+              <button type="button" class="cli-tab" data-cli="demo" aria-pressed="false">1. demo 试跑</button>
+              <button type="button" class="cli-tab" data-cli="search" aria-pressed="false">2. search 检索</button>
               <button type="button" class="cli-tab" data-cli="audit" aria-pressed="true">3. audit（推荐）</button>
-              <button type="button" class="cli-tab" data-cli="sync" aria-pressed="false">4. sync</button>
+              <button type="button" class="cli-tab" data-cli="plan" aria-pressed="false">4. plan 复核页</button>
               <button type="button" class="cli-tab" data-cli="schedule" aria-pressed="false">5. schedule</button>
             </div>
           </div>
@@ -1485,11 +1485,11 @@
     <section class="container boundary-section" id="boundary" aria-labelledby="boundary-title">
       <div class="section-head">
         <div>
-          <p class="kicker light">DATA BOUNDARY &amp; EVOLUTION · 数据边界与演进</p>
+          <p class="kicker light">DATA BOUNDARY &amp; EVOLUTION · 安全边界与单仓演进</p>
           <h2 id="boundary-title">明确什么绝不做，<br>比宣称能做什么更重要。</h2>
         </div>
         <p>
-          任务正文永不进入校序或 WeChat Cloud 的 Cloudflare D1；内部消息 ID 与任务键不污染滴答正文；一切以幂等、可审计与用户可控为前提。
+          坚持本机优先、微信严格只读、原始数据不出 Windows、滴答清单为唯一正式任务端；云端连接默认关闭，所有操作均可本地复核与回溯。
         </p>
       </div>
 
@@ -1497,71 +1497,73 @@
         <div class="matrix-card local">
           <div class="matrix-head">
             <h3>永远留在 Windows 本机</h3>
-            <span class="matrix-pill">零聊天正文上云</span>
+            <span class="matrix-pill">零原始库上云</span>
           </div>
           <ul class="matrix-list">
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>完整微信数据库与聊天正文</strong>仅在本机读取解密与筛选，不上传 Cloudflare Workers / D1。</div>
+              <div><strong>微信 4.x 原始库与附件本体</strong>经只读 SQLite URI 与本地内存接口访问，8 类文档预览限制在授权目录（≤ 20 MiB），绝不自动发送消息或修改原始库。</div>
             </li>
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>DPAPI 加密凭据与同步游标</strong>滴答 MCP PAT 经当前 Windows 用户 DPAPI 加密存于 <code>~/.wechat-cli/xiaoxu-bridge.json</code>。</div>
+              <div><strong>DPAPI 凭据与本地去重库</strong>设备令牌经当前 Windows 用户 DPAPI 加密；<code>.audit.sqlite</code>、<code>.cloud.json</code> 与 <code>.events.jsonl</code> 留在仓库外受保护目录，不进安装包或日志。</div>
             </li>
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>绝不自动发消息或模拟操作</strong>不实现微信回复、群发或 UI 模拟，也不在电脑端安装 AI Agent / Skills。</div>
+              <div><strong>取消通知强制人工复核</strong>识别取消或冲突通知时绝不自动删除已有滴答任务，强制写入本地 HTML 复核页；切换生产写入前需确认旧写入端已停用。</div>
             </li>
           </ul>
         </div>
 
         <div class="matrix-card synced">
           <div class="matrix-head">
-            <h3>最小化同步与幂等保护</h3>
-            <span class="matrix-pill">唯一真相源：滴答</span>
+            <h3>最小化同步与远程隔离</h3>
+            <span class="matrix-pill">唯一任务端：滴答</span>
           </div>
           <ul class="matrix-list">
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>干净的滴答任务正文</strong>保留来源群、发言人、北京时间、脱敏摘要与安全链接，不写入内部消息 ID 或群键。</div>
+              <div><strong>滴答双模式 + 默认 dry_run=True</strong>支持 <code>https://mcp.dida365.com</code> HTTP MCP 与 stdio MCP，核对未完成与近 365 天已完成任务，写入后回读校验。</div>
             </li>
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>全量跨项目去重 + 事务游标</strong>核对来源群、发言人、分钟级时间戳与旧归档项目；中途失败绝不推进本地游标。</div>
+              <div><strong>云端 /mcp 与游标完全隔离</strong><code>remote_worker.py</code> 轮询中继队列时强校验本地授权群白名单，单次响应裁剪 ≤ 12 KiB，绝不推进同步游标或修改滴答任务。</div>
             </li>
             <li>
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><strong>只读看板与独立配对</strong>网站只读展示滴答任务，不改写任务；新云端控制面采用 10 分钟一次性配对码（SHA-256 摘要存储）。</div>
+              <div><strong>按需上报状态与 60 秒一键登录</strong>云端默认关闭；开启状态上报仅发送版本、计数与固定错误码；桌面端支持 60 秒一次性登录码打开 <code>/ui</code> 管理台。</div>
             </li>
           </ul>
         </div>
       </div>
 
-      <!-- Academic-OS -> WeChat Cloud Evolution -->
+      <!-- Academic-OS & WeChat Cloud -> WeChat Memory Monorepo Evolution -->
       <div class="evo-grid">
         <article class="evo-card">
           <div class="evo-top">
-            <h3>当前生产基线 · 校序（Academic-OS）</h3>
-            <span class="s-tag live">已投入日常使用</span>
+            <h3>历史基线 · 校序与 WeChat Cloud</h3>
+            <span class="s-tag live">已整合迁入单仓</span>
           </div>
           <p>
-            由校序仓库 <code>integrations/wechat/</code> 提供完整 Windows 读取器、<code>ticktick_mcp.py</code> 直连、只读 <code>audit</code> 查重、四分栏归类与旧项目历史去重；校序网站提供设备/白名单策略旁路控制与只读滴答看板。
+            早期在 <code>Academic-OS</code> 中验证的规则筛选、滴答四分栏直连与 <code>wechat-cloud</code> 的 Cloudflare Worker / D1 控制面，均已按版本锁定迁入新单仓；迁移过渡期内保留旧写入端作为唯一生产写入保护，新版使用 <code>sync_preview</code> 并行对账。
           </p>
           <div class="evo-links">
-            <a href="https://github.com/07xh/Academic-OS" target="_blank" rel="noopener noreferrer">查看 Academic-OS 源码 →</a>
+            <a href="https://github.com/07xh/Academic-OS" target="_blank" rel="noopener noreferrer">查看 Academic-OS →</a>
+            <a href="https://github.com/07xh/wechat-cloud" target="_blank" rel="noopener noreferrer">查看 wechat-cloud →</a>
           </div>
         </article>
 
         <article class="evo-card highlight">
           <div class="evo-top">
-            <h3>独立云端控制面 · WeChat Cloud</h3>
-            <span class="s-tag next">Worker v0.3.0 · D1 0003</span>
+            <h3>统一新仓库 · 微信记忆（WeChat Memory）</h3>
+            <span class="s-tag next">V3 · Desktop + Cloud</span>
           </div>
           <p>
-            正在将控制面从校序彻底解耦为独立 Cloudflare Workers + D1 服务：不依赖校序账号或会话，支持一次性设备配对码、独立可撤销设备令牌、HMAC 群标识与状态码审计（P4 阶段完成本地读取器迁移）。
+            独立单仓整合 <code>apps/desktop</code>（Windows 图形工作台、跨群检索、8 类附件预览、14 类规则与持久化去重）与 <code>apps/cloud</code>（JSON-RPC 2.0 <code>/mcp</code>、<code>/ui</code> 深色管理台与 0007 群名迁移），已完成实机 20 库/47 群验收与跨语言端到端测试。
           </p>
           <div class="evo-links">
-            <a href="https://github.com/07xh/wechat-cloud" target="_blank" rel="noopener noreferrer">查看 wechat-cloud 源码 →</a>
+            <a href="https://github.com/07xh/wechat-memory" target="_blank" rel="noopener noreferrer">前往 wechat-memory 仓库 →</a>
+            <a href="https://github.com/07xh/wechat-memory/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">查看 V3 路线图 →</a>
           </div>
         </article>
       </div>
@@ -1572,14 +1574,14 @@
             <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M10 3.2 17.2 16H2.8L10 3.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v3.5m0 2.5v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           </span>
           <div>
-            <h3>透明的能力状态</h3>
-            <p>本机规则筛选、滴答「微信读取」四分栏直写、只读 <code>audit</code> 查重与 ChatGPT 08:00 简报均已跑通；<strong>微信附件自动下载与云端上传</strong>以及 <strong>WeChat Cloud P4 读取器迁移</strong>仍在验收中，不提前夸大承诺。</p>
+            <h3>透明的能力与验收状态</h3>
+            <p>本机微信 4.x 只读 20 库解锁与 47 群检索、14 类通知规则、7 类真实附件与 48 项 ZIP 安全预览、滴答双模式只读对账及远程 <code>/mcp</code> + <code>/ui</code> 均已验收通过；<strong>生产写入端切换（默认 dry_run）</strong>、<strong>Cloudflare 生产环境部署</strong>与<strong>独立 EXE 托盘常驻</strong>按路线图推进，不提前夸大承诺。</p>
           </div>
         </div>
         <div class="status-tags">
-          <span class="s-tag live">直连四分栏 · 已上线</span>
-          <span class="s-tag live">只读 audit · 已上线</span>
-          <span class="s-tag wip">附件自动同步 · 验收中</span>
+          <span class="s-tag live">4.x 只读与附件 · 已验收</span>
+          <span class="s-tag live">远程 /mcp 与 /ui · 已验收</span>
+          <span class="s-tag wip">生产写入切换 · 默认关闭</span>
         </div>
       </div>
     </section>
@@ -1587,11 +1589,11 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p class="footer-copy">微信任务同步 · 校序本地直连滴答清单 × WeChat Cloud 独立控制面</p>
+      <p class="footer-copy">微信记忆 · WeChat Memory｜Windows 本地微信只读检索、滴答对账与 Cloudflare 隔离控制面</p>
       <nav class="footer-links" aria-label="项目资源">
-        <a href="https://github.com/07xh/Academic-OS" target="_blank" rel="noopener noreferrer">校序 Academic-OS</a>
-        <a href="https://github.com/07xh/wechat-cloud" target="_blank" rel="noopener noreferrer">WeChat Cloud</a>
-        <a href="https://github.com/07xh/space" target="_blank" rel="noopener noreferrer">项目主页源码</a>
+        <a href="https://github.com/07xh/wechat-memory" target="_blank" rel="noopener noreferrer">wechat-memory 源码</a>
+        <a href="https://github.com/07xh/wechat-memory/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">架构说明</a>
+        <a href="https://github.com/07xh/wechat-memory/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">V3 路线图</a>
         <a href="/projects/">返回项目目录</a>
       </nav>
     </div>
@@ -1599,151 +1601,162 @@
 
   <script>
     const scenarios = {
-      study: {
-        s1: ["P1 · 低优", "ok", "命中白名单「课程通知群」，发言人「班委」映射 TickTick 优先级 P1。"],
-        s2: ["作业学习", "ok", "规则识别「上传实验三记录」，核实明确时间：周五 20:00。"],
+      dorm: {
+        s1: ["查寝点名", "ok", "命中 V3 查寝规则（g2 班级事务 · 生活委员），提取明确时间：今晚 22:30。"],
+        s2: ["唯一指纹", "ok", "SQLite 持久化键 g2@chatroom:89104:1766212200 无历史命中。"],
         s3: {
-          preview: ["SKIPPED", "info", "preview 仅做本机规则预览，不访问滴答远端查重。"],
-          audit: ["READONLY", "info", "已连接滴答 MCP 只读检索 365 天记录与旧项目，未发现重复。"],
-          sync: ["UNIQUE", "ok", "跨项目查重通过，确认唯一项目「微信读取」与四分栏存在。"]
+          preview: ["SKIPPED", "info", "preview 仅在本机输出候选统计，不连接滴答清单。"],
+          audit: ["READONLY", "info", "只读比对滴答未完成与近 365 天已完成任务，未发现重复。"],
+          sync_preview: ["DRY_RUN", "ok", "模拟经 mcp.dida365.com 写入「活动通知」并校验回读，默认不落库。"]
         },
         action: {
-          preview: ["PREVIEW: CANDIDATE_READY", "→ 候选落点：微信读取 / 作业学习（待远端 audit 核验）。", "游标状态：未推进（纯本机预览）"],
-          audit: ["AUDIT: WOULD_CREATE", "→ 只读确认：若执行 sync 将写入「微信读取 / 作业学习」。", "游标状态：未推进（零远端写入）"],
-          sync: ["SYNC: CREATED_IN_COLUMN", "→ 已写入「微信读取 / 作业学习」，附带「微信来源」标签。", "游标状态：本轮全部确认后安全推进"]
+          preview: ["PREVIEW: CANDIDATE_READY", "→ 候选落点：活动通知（今晚 22:30 查寝，待远端 audit 核验）。", "游标状态：未推进（纯本机预览）"],
+          audit: ["AUDIT: WOULD_CREATE", "→ 只读确认：无重复记录，建议写入滴答「活动通知」分栏。", "游标状态：未推进（零远端写入）"],
+          sync_preview: ["SYNC_PREVIEW: DRY_RUN_OK", "→ 滴答 HTTP MCP 载荷校验通过，默认 dry_run=True 不触发真实写入。", "游标状态：未推进（等待确认切换生产写入）"]
+        },
+        highlightId: "t-dorm"
+      },
+      reschedule: {
+        s1: ["短消息改期", "warn", "命中「补充说明 + 改到下周一 18:00」，短消息不再漏读并自动关联主题。"],
+        s2: ["主题匹配", "warn", "检测到既有任务「上传《数字逻辑》实验三记录」，标记为改期候选。"],
+        s3: {
+          preview: ["SKIPPED", "info", "preview 标记为改期候选，不请求滴答远端。"],
+          audit: ["NEEDS_REVIEW", "warn", "只读比对远端未完成任务，建议核对截止时间变更后更新。"],
+          sync_preview: ["DRY_RUN_UPD", "ok", "模拟更新已有任务截止时间至下周一 18:00，避免重复创建卡片。"]
+        },
+        action: {
+          preview: ["PREVIEW: RESCHEDULE_HINT", "→ 识别到短消息改期，已归入本地改期候选队列。", "游标状态：未推进（纯本机预览）"],
+          audit: ["AUDIT: REVIEW_RECOMMENDED", "→ 已写入本地 HTML 复核页，提示原任务截止时间变更为下周一 18:00。", "游标状态：未推进（零远端写入）"],
+          sync_preview: ["SYNC_PREVIEW: WOULD_UPDATE_DUE", "→ 模拟更新既有任务截止日期，不新建重复待办（dry_run=True）。", "游标状态：未推进（模拟模式）"]
         },
         highlightId: "t-lab"
       },
-      exam: {
-        s1: ["P3 · 中优", "warn", "命中白名单「高等数学群」，人工映射「任课老师」→ 中优先级 P3。"],
-        s2: ["考试安排", "ok", "识别关键词「期中随堂测验」，核实时间：下周三 14:30。"],
+      cancel: {
+        s1: ["取消通知", "warn", "识别关键词「取消」，按 V3 安全边界强制拦截自动删除。"],
+        s2: ["保留记录", "warn", "匹配已有任务「志愿宣讲会」，写入本地操作审计日志。"],
         s3: {
-          preview: ["SKIPPED", "info", "preview 不请求远端，仅输出本机候选分栏与日期解析结果。"],
-          audit: ["READONLY", "info", "共用 _find_existing_task 只读比对，确认远端尚无此测验待办。"],
-          sync: ["UNIQUE", "ok", "查重通过，准备写入「考试安排」分栏并设中优先级 P3。"]
+          preview: ["BLOCKED_AUTO", "warn", "取消类消息仅作复核提示，绝不生成删除指令。"],
+          audit: ["MANUAL_ONLY", "warn", "在本地 HTML 复核页高亮标注取消原因，远端任务保持不动。"],
+          sync_preview: ["DRY_RUN_HOLD", "warn", "即使开启同步也强制转入人工审核，绝不自动删除滴答任务。"]
         },
         action: {
-          preview: ["PREVIEW: CANDIDATE_READY", "→ 候选落点：微信读取 / 考试安排（P3 · 下周三 14:30）。", "游标状态：未推进（纯本机预览）"],
-          audit: ["AUDIT: WOULD_CREATE", "→ 只读确认：远端无冲突记录，可安全同步。", "游标状态：未推进（零远端写入）"],
-          sync: ["SYNC: CREATED_IN_COLUMN", "→ 已写入「微信读取 / 考试安排」，保留来源群与北京时间。", "游标状态：已推进本地群聊游标"]
+          preview: ["PREVIEW: MANUAL_REVIEW", "→ 取消通知已标记为人工复核项，不触发自动操作。", "游标状态：未推进"],
+          audit: ["AUDIT: CANCEL_GUARDED", "→ 安全边界生效：只读报告提示取消，不触碰滴答远端任务。", "游标状态：未推进（零远端写入）"],
+          sync_preview: ["SYNC_PREVIEW: AUTO_DELETE_DENIED", "→ 策略拦截自动删除，请核对群聊原文后手动处理。", "游标状态：未推进（人工审核队列）"]
         },
-        highlightId: "t-exam"
+        highlightId: "t-cancel"
       },
-      confirm: {
-        s1: ["P0 · 默认", "ok", "命中白名单「理论课群」，发言人「课代表」按规则保留。"],
-        s2: ["待确认", "warn", "识别「带纸质版理论作业」，但原文未写明具体日期，不擅自推断。"],
+      file: {
+        s1: ["纯文件提交", "ok", "提取文件名「2026秋季奖学金汇总表.xlsx」与截止时间：周五 17:00。"],
+        s2: ["唯一指纹", "ok", "V3 规则纳入纯文件与合并转发子消息，SQLite 指纹查重通过。"],
         s3: {
-          preview: ["SKIPPED", "info", "preview 标记为候选待确认项，不访问滴答清单。"],
-          audit: ["READONLY", "info", "只读检查确认无重复，建议落入「待确认」分栏由人工/晨报核实。"],
-          sync: ["UNIQUE", "ok", "查重通过，按无截止时间写入「待确认」分栏。"]
+          preview: ["SKIPPED", "info", "preview 仅输出脱敏文件名与候选分栏，附件本体保留在本机授权目录。"],
+          audit: ["READONLY", "info", "365 天记录查重无重复，可用 connect.py file 按段预览表格内容。"],
+          sync_preview: ["DRY_RUN", "ok", "模拟写入「作业学习」分栏，正文仅含脱敏摘要与文件名。"]
         },
         action: {
-          preview: ["PREVIEW: NEEDS_CONFIRM", "→ 候选落点：微信读取 / 待确认（不自动补填截止日期）。", "游标状态：未推进（纯本机预览）"],
-          audit: ["AUDIT: WOULD_CREATE", "→ 只读确认：将写入「待确认」分栏等待 08:00 晨报核对。", "游标状态：未推进（零远端写入）"],
-          sync: ["SYNC: CREATED_IN_CONFIRM", "→ 已写入「微信读取 / 待确认」（未设置截止时间）。", "游标状态：已推进本地群聊游标"]
+          preview: ["PREVIEW: FILE_CANDIDATE", "→ 识别纯文件提交通知，支持在桌面阅读窗口直接预览 XLSX 内容。", "游标状态：未推进（纯本机预览）"],
+          audit: ["AUDIT: WOULD_CREATE", "→ 只读对账通过，附件留在授权目录（≤ 20 MiB），绝不上传云端。", "游标状态：未推进（零远端写入）"],
+          sync_preview: ["SYNC_PREVIEW: DRY_RUN_OK", "→ 模拟写入「作业学习」分栏，仅同步脱敏摘要（dry_run=True）。", "游标状态：未推进（模拟模式）"]
         },
-        highlightId: "t-theory"
-      },
-      duplicate: {
-        s1: ["P1 · 低优", "ok", "命中白名单「课程通知群」，提取发送时间与发言人元信息。"],
-        s2: ["作业学习", "ok", "识别动作「上传实验三记录」，截止周期与既有任务一致。"],
-        s3: {
-          preview: ["SKIPPED", "info", "preview 不连远端，需运行 audit 才能识别跨项目历史重复！"],
-          audit: ["DUPLICATE", "warn", "命中「微信读取」已有任务与旧归档「微信待确认」历史副本（按源时间戳匹配）。"],
-          sync: ["DEDUPED", "warn", "唯一匹配已存在任务，自动跳过重复创建，绝不生成双份待办。"]
-        },
-        action: {
-          preview: ["PREVIEW: REMOTE_UNCHECKED", "→ 提示：preview 不做远端查重，请先执行 run.ps1 audit。", "游标状态：未推进"],
-          audit: ["AUDIT: SKIP_DUPLICATE", "→ 只读命中历史记录，列出副本但不修改/不删除旧归档。", "游标状态：未推进"],
-          sync: ["SYNC: SKIPPED_IDEMPOTENT", "→ 幂等跳过重复创建，保留既有「上传《数字逻辑》实验三记录」。", "游标状态：确认已存在，安全推进游标"]
-        },
-        highlightId: "t-lab"
+        highlightId: "t-file"
       }
     };
 
     const tasks = [
       {
-        id: "t-lab",
-        title: "上传《数字逻辑》实验三记录",
-        column: "作业学习",
-        due: "周五 20:00 截止",
-        hasDue: true,
-        prio: "low",
-        prioLabel: "P1 低",
-        source: "课程通知群 · 14:08",
-        done: false
-      },
-      {
-        id: "t-exam",
-        title: "《高等数学》期中随堂测验（教三 204）",
-        column: "考试安排",
-        due: "下周三 14:30",
+        id: "t-dorm",
+        title: "辅导员例行宿舍查寝点名",
+        column: "活动通知",
+        due: "今晚 22:30",
         hasDue: true,
         prio: "med",
         prioLabel: "P3 中",
-        source: "高等数学群 · 09:15",
+        source: "g2 班级事务 · 生活委员",
         done: false
       },
       {
-        id: "t-theory",
-        title: "带上纸质版理论作业",
+        id: "t-lab",
+        title: "上传《数字逻辑》实验三记录",
+        column: "作业学习",
+        due: "改期至下周一 18:00",
+        hasDue: true,
+        prio: "low",
+        prioLabel: "P1 低",
+        source: "g1 课程通知 · 任课老师",
+        done: false
+      },
+      {
+        id: "t-file",
+        title: "汇总《2026秋季奖学金汇总表.xlsx》",
+        column: "作业学习",
+        due: "周五 17:00 截止",
+        hasDue: true,
+        prio: "low",
+        prioLabel: "P1 低",
+        source: "g5 年级群 · 班长",
+        done: false
+      },
+      {
+        id: "t-cancel",
+        title: "志愿宣讲会（收到取消通知·待人工确认）",
         column: "待确认",
-        due: "未设置截止日期",
+        due: "人工审核保留",
         hasDue: false,
         prio: "none",
-        prioLabel: "待核实日期",
-        source: "理论课群 · 11:40",
+        prioLabel: "禁止自动删除",
+        source: "g4 社团通知 · 负责人",
         done: false
       }
     ];
 
     const cliDetails = {
-      verify: {
-        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\run.ps1 verify\n<span class="comment"># 仅校验滴答 MCP 连接与工具列表（list_projects / filter_tasks 等）</span>\n[OK] MCP endpoint: https://mcp.dida365.com\n[OK] Canonical project verified: 微信读取 (4 columns ready)`,
+      demo: {
+        code: `<span class="prompt">PS&gt;</span> python apps/desktop/demo.py\n<span class="comment"># 仅启动合成数据子进程，以 301 条消息验证跨页查询与只读对账</span>\n[DEMO] Synthetic MCP 2025-03-26 server ready (301 messages)\n[OK] Pagination verified · 1 candidate · 1 review · 0 network calls`,
         specs: [
-          ["微信读取", "不读取"],
-          ["滴答写入", "零写入"],
-          ["游标推进", "不推进"]
+          ["真实微信", "不启动不读取"],
+          ["网络与写入", "零联网零写入"],
+          ["验证范围", "301 条跨页对账"]
         ]
       },
-      preview: {
-        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\run.ps1 preview\n<span class="comment"># 仅本机读取白名单群并运行规则筛选，不访问滴答远端</span>\n[LOCAL] Scanned 3 whitelisted groups (24h overlap)\n[CANDIDATE] 作业学习 | 上传《数字逻辑》实验三记录 (待远端查重)`,
+      search: {
+        code: `<span class="prompt">PS&gt;</span> python apps/desktop/connect.py search-groups $cfg --keyword 截止 --hours 72\n<span class="comment"># 跨所有授权群检索并按时间倒序展示脱敏片段，支持发送人/附件过滤</span>\n[SEARCH] Scanned 6 authorized groups (72h window)\n[HIT] g1 课程通知 | 实验三截止改到下周一 18:00 · g5 年级群 | 奖学金汇总表.xlsx`,
         specs: [
-          ["微信读取", "本机只读"],
-          ["滴答访问", "不连接远端"],
-          ["游标推进", "不推进"]
+          ["查询窗口", "1h – 365d"],
+          ["附件预览", "8 类格式 ≤20MiB"],
+          ["数据落点", "仅本机终端显示"]
         ]
       },
       audit: {
-        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\run.ps1 audit\n<span class="comment"># 与 sync 共用 _find_existing_task 远端只读查重，零副作用</span>\n[AUDIT] Checked 微信读取 (active + 365d completed) + legacy 微信待确认\n[RESULT] 1 new candidate · 1 exact timestamp duplicate · 0 conflicts`,
+        code: `<span class="prompt">PS&gt;</span> python apps/desktop/connect.py audit $cfg --hours 24\n<span class="comment"># 启动本机只读与滴答 stdio/HTTP MCP，对照未完成与 365 天已完成任务</span>\n[AUDIT] Checked SQLite dedup_store + Dida365 (active &amp; 365d completed)\n[RESULT] 2 candidates · 1 reschedule review · 1 cancel guarded · 0 writes`,
         specs: [
-          ["远端查重", "完整执行"],
+          ["远端查重", "未完成 + 365 天"],
           ["滴答写入", "绝对零写入"],
           ["游标推进", "不推进"]
         ]
       },
-      sync: {
-        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\run.ps1 sync\n<span class="comment"># 经 audit 验收后正式写入「微信读取」对应分栏</span>\n[SYNC] Created 1 task in 微信读取/作业学习 · Skipped 1 duplicate\n[CHECKPOINT] All candidates confirmed → local cursor advanced`,
+      plan: {
+        code: `<span class="prompt">PS&gt;</span> python apps/desktop/connect.py plan $cfg --hours 48 --html "$HOME/review-local.html"\n<span class="comment"># 生成离线本地 HTML 通知复核页，标明跨群转发、改期与取消拦截原因</span>\n[PLAN] Deduplicated same-source items · kept cross-group forwards\n[SAVED] Local review report written (offline HTML, 0 cloud uploads)`,
         specs: [
-          ["写入目标", "仅「微信读取」"],
-          ["失败保护", "中途失败不推游标"],
-          ["项目创建", "禁止自动新建"]
+          ["输出形式", "离线 HTML 复核页"],
+          ["取消处理", "强制人工确认"],
+          ["隐私保护", "仅存本人目录"]
         ]
       },
       schedule: {
-        code: `<span class="prompt">PS&gt;</span> .\\integrations\\wechat\\schedule.ps1 install\n<span class="comment"># 注册 Windows 计划任务，默认北京时间 07:00–23:00 每 15 分钟巡检</span>\n[SCHED] Task registered: every 15 min (follows remote control policy)\n[NOTE] PC sleep/shutdown pauses local polling automatically`,
+        code: `<span class="prompt">PS&gt;</span> .\\apps\\desktop\\schedule.ps1 -Action Install -Config $cfg\n<span class="comment"># 注册普通用户计划任务 WechatMemory-ReadOnlyAudit，07:00–23:00 每 15 分钟</span>\n[SCHED] Login +45s catch-up · 72h initial lookback · max 6d catch-up\n[DASH] Run -Action Dashboard to open offline .audit.html status page`,
         specs: [
-          ["巡检频率", "每 15 分钟"],
-          ["默认时段", "07:00–23:00"],
-          ["策略拉取", "本机主动轮询"]
+          ["触发频率", "每 15 分钟 + 登录补查"],
+          ["失败隔离", "单群失败保留起点"],
+          ["退出码", "0 成功 / 2 部分 / 1 失败"]
         ]
       }
     };
 
-    let currentMode = "sync";
-    let currentScenario = "study";
+    let currentMode = "audit";
+    let currentScenario = "dorm";
     let activeColumn = "all";
-    let activeHighlight = "t-lab";
+    let activeHighlight = "t-dorm";
 
     const activeCmd = document.getElementById("active-cmd");
     const modeButtons = [...document.querySelectorAll(".mode-btn")];
@@ -1799,7 +1812,7 @@
                   <span class="chip col">${t.column}</span>
                   <span class="chip ${t.hasDue ? "due" : "none"}">${t.due}</span>
                   <span class="chip ${prioClass}">${t.prioLabel}</span>
-                  <span class="chip tag">#微信来源</span>
+                  <span class="chip tag">#微信记忆</span>
                 </div>
               </div>
             </div>
@@ -1808,19 +1821,25 @@
       }
 
       if (openTasks.length === 0) {
-        aiBriefText.textContent = "08:00 晨报：滴答清单「微信读取」中已无未完成待办，今天安排清爽。";
+        aiBriefText.textContent = "远程 /mcp 查询：当前无未完成待办，所有通知已完成对账与人工核实。";
       } else {
         const confirmCount = openTasks.filter((t) => t.column === "待确认").length;
         const firstDated = openTasks.find((t) => t.hasDue);
-        const parts = [`共检索到 ${openTasks.length} 项 #微信来源 待办`];
-        if (firstDated) parts.push(`建议优先处理「${firstDated.title}」（${firstDated.due}）`);
-        if (confirmCount) parts.push(`另有 ${confirmCount} 项位于「待确认」分栏等待核实日期`);
+        const parts = [`/mcp 只读返回 ${openTasks.length} 项待办（≤ 12 KiB 隔离载荷）`];
+        if (firstDated) parts.push(`最近节点「${firstDated.title}」（${firstDated.due}）`);
+        if (confirmCount) parts.push(`另有 ${confirmCount} 项停留在「待确认」人工复核`);
         aiBriefText.textContent = parts.join("；") + "。";
       }
     }
 
+    const modeCmds = {
+      preview: "python apps/desktop/connect.py preview local.json --hours 24",
+      audit: "python apps/desktop/connect.py audit local.json --hours 24",
+      sync_preview: "python apps/desktop/connect.py sync local.json --hours 24 --dry-run"
+    };
+
     function updateWorkbench() {
-      activeCmd.textContent = `.\\integrations\\wechat\\run.ps1 ${currentMode}`;
+      activeCmd.textContent = modeCmds[currentMode] || modeCmds.audit;
       modeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === currentMode)));
       chatCards.forEach((c) => c.classList.toggle("is-active", c.dataset.id === currentScenario));
 
@@ -1880,11 +1899,11 @@
       if (!raw) return;
 
       chatCards.forEach((c) => c.classList.remove("is-active"));
-      const isNoise = /^(收到|好的|谢谢|哈哈|ok|1+|牛|笑死)/i.test(raw) || (raw.length < 6 && !/[交传写填报查带做测考]/.test(raw));
+      const isNoise = /^(收到|好的|谢谢|哈哈|ok|1+|牛|笑死)/i.test(raw) || (raw.length < 6 && !/[交传写填报查带做测考改取消]/.test(raw));
       if (isNoise) {
-        setStep(st1, dt1, ["P0 · 默认", "ok", "命中自定义白名单群，本机读取完成。"]);
-        setStep(st2, dt2, ["NOISE", "skip", `「${raw}」未命中待办规则，判定为普通闲聊。`]);
-        setStep(st3, dt3, ["SKIPPED", "skip", "本机直接过滤，不调用滴答 MCP。"]);
+        setStep(st1, dt1, ["NOISE", "skip", `「${raw}」未命中 14 类待办规则，判定为普通闲聊。`]);
+        setStep(st2, dt2, ["SKIPPED", "skip", "本机直接过滤，不写入 SQLite 去重库。"]);
+        setStep(st3, dt3, ["SKIPPED", "skip", "不调用滴答 MCP，零网络开销。"]);
         verdictTag.textContent = "ACTION: IGNORED_LOCALLY";
         verdictLog.textContent = "→ 噪声已拦截，原消息永不离开 Windows 本机。";
         cursorNote.textContent = "游标状态：安全跳过噪声消息";
@@ -1894,30 +1913,48 @@
         return;
       }
 
-      const dueMatch = raw.match(/(今天|明天|后天|本?周[一二三四五六日天]|下周[一二三四五六日天]|\d{1,2}[月./-]\d{1,2}[日号]?)(\s*(上午|下午|晚上|晚|早)?\s*\d{1,2}[:点时]\d{0,2})?/);
+      const isCancel = /取消|作废|停课/.test(raw);
+      const isResched = /改期|改到|推迟|延期|补充说明/.test(raw);
+      const dueMatch = raw.match(/(今天|明天|明晚|今晚|后天|本?周[一二三四五六日天]|下周[一二三四五六日天]|\d{1,2}[月./-]\d{1,2}[日号]?)(\s*(上午|下午|晚上|晚|早)?\s*\d{1,2}[:点时]\d{0,2})?/);
       const dueText = dueMatch ? `${dueMatch[0].trim()} 截止` : "未设置截止日期";
-      const col = /考|测验|答辩|期末|期中/.test(raw)
-        ? "考试安排"
-        : /活动|讲座|报名|比赛|志愿|团日/.test(raw)
-          ? "活动通知"
-          : dueMatch
-            ? "作业学习"
-            : "待确认";
+      const col = isCancel
+        ? "待确认"
+        : /考|测验|答辩|期末|期中/.test(raw)
+          ? "考试安排"
+          : /查寝|点名|宿舍|年级大会|班会|活动|讲座|报名|比赛|志愿|团日/.test(raw)
+            ? "活动通知"
+            : dueMatch
+              ? "作业学习"
+              : "待确认";
       const cleanTitle = escapeHtml(raw.replace(/^@所有人\s*/, "").slice(0, 32));
       const existing = tasks.find((t) => t.title === cleanTitle);
 
-      setStep(st1, dt1, ["P1 · 自定义", "ok", "命中自定义白名单群，完成链接与敏感字段脱敏。"]);
-      setStep(st2, dt2, [col, dueMatch ? "ok" : "warn", dueMatch ? `归入「${col}」分栏，核实时间：${dueText}。` : `未写明日期，保守归入「${col}」分栏，绝不编造时间。`]);
+      setStep(st1, dt1, [
+        isCancel ? "取消强审核" : isResched ? "短消息改期" : col,
+        isCancel || isResched ? "warn" : "ok",
+        isCancel
+          ? "命中取消规则，强制转入人工审核，绝不自动删除已有任务。"
+          : isResched
+            ? `命中改期规则，核实新时间：${dueText}。`
+            : `命中 V3 规则归入「${col}」，核实时间：${dueText}。`
+      ]);
+      setStep(st2, dt2, existing ? ["DUPLICATE", "warn", "SQLite 指纹命中历史记录，幂等跳过。"] : ["唯一指纹", "ok", "已生成不可变来源键（chat_id + local_id + ts），无历史重复。"]);
 
       if (existing) {
-        setStep(st3, dt3, ["DUPLICATE", "warn", "命中滴答已有同名任务，幂等跳过重复创建。"]);
+        setStep(st3, dt3, ["DEDUPED", "warn", "命中滴答已有同名任务，幂等跳过重复创建。"]);
         verdictTag.textContent = "ACTION: DEDUP_SKIPPED";
         verdictLog.textContent = `→ 已关联现有任务「${cleanTitle}」。`;
-        cursorNote.textContent = "游标状态：去重确认后推进";
+        cursorNote.textContent = "游标状态：去重确认后不重复写入";
         activeHighlight = existing.id;
+      } else if (isCancel) {
+        setStep(st3, dt3, ["MANUAL_ONLY", "warn", "安全边界生效：取消通知禁止自动删改滴答任务。"]);
+        verdictTag.textContent = "ACTION: CANCEL_GUARDED";
+        verdictLog.textContent = `→ 已记录「${cleanTitle}」至本地 HTML 复核页等待人工处理。`;
+        cursorNote.textContent = "游标状态：未推进（人工审核保护）";
+        activeHighlight = "t-cancel";
       } else {
         const newId = "t-custom-" + Date.now();
-        if (currentMode === "sync") {
+        if (currentMode === "sync_preview") {
           tasks.unshift({
             id: newId,
             title: cleanTitle,
@@ -1938,12 +1975,12 @@
           ? ["SKIPPED", "info", "当前为 preview 模式，未连接滴答远端查重。"]
           : currentMode === "audit"
             ? ["READONLY", "info", "当前为 audit 模式，只读确认无重复，不写入滴答。"]
-            : ["CREATED", "ok", `已写入「微信读取 / ${col}」分栏。`]);
-        verdictTag.textContent = currentMode === "sync" ? "SYNC: CREATED_IN_COLUMN" : `${currentMode.toUpperCase()}: READY`;
-        verdictLog.textContent = currentMode === "sync"
-          ? `→ 已创建待办「${cleanTitle}」（${col} · ${dueText}）。`
-          : `→ ${currentMode} 模式下仅演示判断结果，切到 sync 可写入右侧看板。`;
-        cursorNote.textContent = currentMode === "sync" ? "游标状态：确认写入后推进" : "游标状态：未推进（只读模式）";
+            : ["DRY_RUN", "ok", `已模拟写入「${col}」分栏预览（默认 dry_run=True）。`]);
+        verdictTag.textContent = currentMode === "sync_preview" ? "SYNC_PREVIEW: DRY_RUN_OK" : `${currentMode.toUpperCase()}: READY`;
+        verdictLog.textContent = currentMode === "sync_preview"
+          ? `→ 已在右侧预览「${cleanTitle}」（${col} · ${dueText}），真实写入需关闭 dry_run。`
+          : `→ ${currentMode} 模式下仅演示判断结果，切到 sync_preview 可在右侧预览落点。`;
+        cursorNote.textContent = "游标状态：未推进（默认只读保护）";
       }
 
       renderTasks();
