@@ -176,11 +176,11 @@ async function main(){
     if(path==="/projects/wechat-task-sync/"){
      assert.equal(await page.locator(".chat-card[data-id]").count(),4);
      const board=page.locator("#tick-list");
+     assert.match(await board.innerText(),/辅导员例行宿舍查寝点名/);
      assert.match(await board.innerText(),/上传《数字逻辑》实验三记录/);
-     assert.match(await board.innerText(),/周五 20:00 截止/);
-     assert.match(await board.innerText(),/带上纸质版理论作业/);
-     assert.match(await board.innerText(),/未设置截止日期/);
-     for(const [scenario,expected] of [["exam","SYNC: CREATED_IN_COLUMN"],["confirm","SYNC: CREATED_IN_CONFIRM"],["duplicate","SYNC: SKIPPED_IDEMPOTENT"],["study","SYNC: CREATED_IN_COLUMN"]]){
+     assert.match(await board.innerText(),/2026秋季奖学金汇总表\.xlsx/);
+     assert.match(await board.innerText(),/人工审核保留/);
+     for(const [scenario,expected] of [["reschedule","AUDIT: REVIEW_RECOMMENDED"],["cancel","AUDIT: CANCEL_GUARDED"],["file","AUDIT: WOULD_CREATE"],["dorm","AUDIT: WOULD_CREATE"]]){
       await page.locator('.chat-card[data-id="'+scenario+'"]').click();
       await page.waitForFunction(value=>document.getElementById("verdict-tag")?.textContent.trim()===value,expected,{timeout:5000});
      }
