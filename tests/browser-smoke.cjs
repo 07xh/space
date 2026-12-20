@@ -187,16 +187,23 @@ async function main(){
      await page.screenshot({path:output+"/"+device.name+"-wechat-task-sync.png",fullPage:true});
     }
     if(path==="/dynamic/"){
+     const fs = require("node:fs");
+     const dir = "src/content/dynamic";
+     const published = fs.existsSync(dir) ? fs.readdirSync(dir,{recursive:true})
+       .filter(file=>file.endsWith(".md") && !/^draft:\s*true\s*$/m.test(fs.readFileSync(dir+"/"+file,"utf8").split("---")[1] || "")) : [];
+     assert.equal(await page.locator(".moment-item").count(),published.length,"all published moments must be visible");
+     if (!published.length) {
+      assert.match(await page.locator(".moments-body").innerText(),/暂无公开动态/);
+     } else {
      assert((await page.locator(".moment-avatar__img").first().getAttribute("src")).includes("/brand/xiaohuang-avatar.webp"),"dynamic cards must use the supplied avatar too");
-     const moments=await page.locator(".moment-item").count();
-     assert.equal(moments,4,"migrated moments must be visible");
      const gallery=await page.locator(".moment-images a[data-fancybox]").count();
-     assert(gallery>0,"real Markdown images must be in the original moment grid");
-     if(device.name==="desktop"){
+     if(published.some(file=>/!\[[^\]]*\]\((https?:|\/uploads\/)/.test(fs.readFileSync(dir+"/"+file,"utf8")))) assert(gallery>0);
+     if(gallery && device.name==="desktop"){
       await page.locator(".moment-images a[data-fancybox]").first().click();
       await page.locator(".fancybox__container").waitFor({state:"visible",timeout:5000});
       await page.keyboard.press("Escape");
      }
+    }
     }
     if(path==="/projects/"){
      const items = await page.locator("[data-project-card]").evaluateAll(cards => cards.map(card => card.getAttribute("href")));
