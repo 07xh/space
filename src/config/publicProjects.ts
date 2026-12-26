@@ -24,4 +24,12 @@ export const publicProjects = [
     alt: "微信记忆流程：Windows 本地只读检索、滴答清单对账与 Cloudflare 隔离控制面",
     href: "/projects/wechat-task-sync/",
   },
+  {
+    title: "KingoAssistant",
+    status: "Windows 独立 EXE · 纯 HTTP 桌面端",
+    description: "面向华水青果教务系统的毫秒级纯 HTTP 抢课桌面端：13 ms 字节级目录解析、TLS 长连接复用、志愿互斥组与 4 项离线凭证门禁。",
+    image: "/project-media/promo-kingo-assistant.svg",
+    alt: "KingoAssistant 华水青果全自动抢课桌面端核心引擎与 12 项功能一览",
+    href: "/projects/kingo-assistant/",
+  },
 ];

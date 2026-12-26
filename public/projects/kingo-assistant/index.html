@@ -1,0 +1,1720 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KingoAssistant · 华水青果全自动抢课桌面端</title>
+<meta name="description" content="面向华北水利水电大学青果教务系统的纯 HTTP Windows 桌面客户端。13 ms 字节级目录解析、TLS 长连接复用、喜鹊儿扫码/签名登录、零点时钟同步、志愿互斥组与 4 项本地凭证门禁。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://0701000.xyz/projects/kingo-assistant/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0701000.xyz/projects/kingo-assistant/">
+<meta property="og:title" content="KingoAssistant · 华水青果全自动抢课桌面端">
+<meta property="og:description" content="13 ms 字节级目录解析、TLS 长连接复用、喜鹊儿扫码/签名登录、零点时钟同步、志愿互斥组与 4 项离线凭证门禁。">
+<meta property="og:image" content="https://0701000.xyz/projects/kingo-assistant/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f5f9ff">
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f4f8ff;
+  --bg-tint: #ebf3ff;
+  --surface: #ffffff;
+  --ink: #1e293b;
+  --ink-2: #475569;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --line-blue: #cfe0ff;
+  --blue: #2563eb;
+  --blue-hover: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --cyan: #0284c7;
+  --cyan-soft: #e0f2fe;
+  --green: #059669;
+  --green-soft: #ecfdf5;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 1px 2px rgba(30, 41, 59, 0.05), 0 4px 12px rgba(37, 99, 235, 0.04);
+  --shadow-md: 0 12px 32px -12px rgba(37, 99, 235, 0.14), 0 2px 6px rgba(30, 41, 59, 0.04);
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.65 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+code, pre { font-family: var(--font-mono); }
+
+.wrap {
+  width: min(1200px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+/* Header */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.nav__inner {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.brand__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+}
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav__links a {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: background 0.15s, color 0.15s;
+}
+.nav__links a:hover {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.btn:active { transform: translateY(1px); }
+.btn--primary {
+  background: var(--blue);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+}
+.btn--primary:hover {
+  background: var(--blue-hover);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32);
+}
+.btn--secondary {
+  background: #ffffff;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn--secondary:hover {
+  background: var(--bg-soft);
+  border-color: var(--line-blue);
+  color: var(--blue);
+}
+.btn--lg { height: 46px; padding: 0 22px; font-size: 15px; border-radius: 12px; }
+
+/* Hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 56px 0 64px;
+  background:
+    radial-gradient(60% 70% at 85% 15%, rgba(14, 165, 233, 0.13), transparent 70%),
+    radial-gradient(50% 60% at 10% 10%, rgba(37, 99, 235, 0.09), transparent 70%),
+    linear-gradient(180deg, #f5f9ff 0%, #ffffff 100%);
+  border-bottom: 1px solid var(--line);
+}
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 40px;
+  align-items: center;
+}
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 99px;
+  background: #ffffff;
+  border: 1px solid var(--line-blue);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--blue);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.pill-badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+}
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 3.8vw, 48px);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.hero h1 span {
+  background: linear-gradient(120deg, #2563eb 0%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero__lead {
+  margin: 0 0 24px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  max-width: 52ch;
+}
+.hero__tags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+  display: inline-block;
+}
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.hero__subnote {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Interactive Desktop Workbench Preview */
+.mock {
+  background: #ffffff;
+  border: 1px solid var(--line-blue);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.mock__bar {
+  height: 44px;
+  padding: 0 16px;
+  background: #f8fbff;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mock__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.mock__dots { display: inline-flex; gap: 6px; }
+.mock__dots span { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+.mock__dots span:nth-child(1) { background: #60a5fa; }
+.mock__dots span:nth-child(2) { background: #38bdf8; }
+.mock__dots span:nth-child(3) { background: #34d399; }
+.mock__tabs {
+  display: inline-flex;
+  background: #eaf1fc;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 2px;
+}
+.mock__tab {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 7px;
+  transition: background 0.15s, color 0.15s;
+}
+.mock__tab.is-active {
+  background: #ffffff;
+  color: var(--blue);
+  box-shadow: 0 1px 3px rgba(30, 41, 59, 0.08);
+}
+.mock__body {
+  padding: 16px;
+  min-height: 336px;
+  background: #ffffff;
+}
+.mock__pane { display: none; }
+.mock__pane.is-active { display: block; }
+
+.mock__status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chip--blue { background: var(--blue-soft); color: var(--blue); }
+.chip--cyan { background: var(--cyan-soft); color: var(--cyan); }
+.chip--green { background: var(--green-soft); color: var(--green); }
+.chip--amber { background: var(--amber-soft); color: var(--amber); }
+
+.queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.queue-item {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fbff;
+  border: 1px solid #e6eefc;
+}
+.queue-item.is-top {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+.queue-idx {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #dbeafe;
+  color: var(--blue);
+  font: 700 12px/1 var(--font-mono);
+  display: grid;
+  place-items: center;
+}
+.queue-item.is-top .queue-idx {
+  background: var(--blue);
+  color: #ffffff;
+}
+.queue-info b { display: block; font-size: 14px; color: var(--ink); line-height: 1.3; }
+.queue-info small { display: block; font-size: 12px; color: var(--muted); }
+.queue-meta { text-align: right; }
+.queue-meta strong { display: block; font: 600 12px/1.3 var(--font-mono); color: var(--blue); }
+.queue-meta span { font-size: 11px; color: var(--muted); }
+
+/* Latency pane */
+.lat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.lat-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8fbff;
+  border: 1px solid #e6eefc;
+}
+.lat-card small { display: block; font-size: 12px; color: var(--muted); }
+.lat-card strong { font: 700 22px/1.2 var(--font-mono); color: var(--blue); }
+.lat-card em { font-style: normal; font-size: 12px; color: var(--green); margin-left: 4px; font-weight: 600; }
+
+.bar-row { margin-bottom: 9px; }
+.bar-row__top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--ink-2); }
+.bar-row__top b { font-family: var(--font-mono); color: var(--ink); }
+.bar-track { height: 8px; border-radius: 99px; background: #e8eef7; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2563eb, #0ea5e9); }
+.bar-fill--old { background: #cbd5e1; }
+
+/* Log pane */
+.log-box {
+  background: #f8fbff;
+  border: 1px solid #e2ecfb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: 400 12px/1.75 var(--font-mono);
+  color: var(--ink-2);
+  display: grid;
+  gap: 4px;
+}
+.log-line { display: flex; gap: 10px; }
+.log-t { color: var(--muted); flex: none; }
+.log-ok { color: var(--green); font-weight: 600; }
+.log-blue { color: var(--blue); font-weight: 600; }
+.log-warn { color: var(--amber); font-weight: 600; }
+
+/* Metrics strip */
+.metrics {
+  padding: 28px 0;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+}
+.metrics__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.metric {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+  border: 1px solid #e4edfc;
+}
+.metric__val {
+  font: 700 28px/1.15 var(--font-mono);
+  color: var(--blue);
+  letter-spacing: -0.02em;
+}
+.metric__label {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.metric__sub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Sections */
+.sec {
+  padding: 56px 0;
+}
+.sec--soft {
+  background: var(--bg-soft);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.sec__head {
+  max-width: 720px;
+  margin-bottom: 26px;
+}
+.eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: var(--blue-soft);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+.sec__head h2 {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 2.8vw, 34px);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.sec__head p {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+
+/* Engine Bento Grid (2x2 high-density) */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.bento-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 14px;
+  min-width: 0;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.bento-card:hover {
+  border-color: var(--line-blue);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.bento-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bento-card__ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+}
+.bento-card h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.bento-card p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.bento-panel {
+  background: #f8fbff;
+  border: 1px solid #e4edfc;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.kv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.kv-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #dce7f7;
+}
+.kv-list li > span { white-space: nowrap; }
+.kv-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+.kv-list strong { font-family: var(--font-mono); color: var(--blue); font-weight: 600; word-break: break-word; }
+
+/* Human vs KingoAssistant Speed Comparison (#benchmark) */
+.cmp-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.cmp-stat {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+.cmp-stat--hl {
+  background: linear-gradient(145deg, #eff6ff 0%, #ffffff 100%);
+  border-color: var(--line-blue);
+}
+.cmp-stat small { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.cmp-stat strong { font: 700 28px/1.15 var(--font-mono); color: var(--blue); }
+.cmp-stat--human strong { color: var(--ink-2); }
+.cmp-stat p { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+
+.cmp-table {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.cmp-head {
+  display: grid;
+  grid-template-columns: 1.25fr 1.6fr 0.7fr;
+  gap: 16px;
+  padding: 14px 22px;
+  background: #f8fbff;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.cmp-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1.6fr 0.7fr;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 22px;
+  border-bottom: 1px solid #eef2f7;
+}
+.cmp-row:last-child { border-bottom: 0; }
+.cmp-dim b { display: block; font-size: 15px; color: var(--ink); margin-bottom: 2px; }
+.cmp-dim small { font-size: 12.5px; color: var(--muted); }
+.cmp-bars { display: grid; gap: 7px; }
+.cmp-bar-item { display: grid; grid-template-columns: 76px 1fr 92px; align-items: center; gap: 10px; font-size: 12.5px; }
+.cmp-bar-lbl { color: var(--muted); font-weight: 500; }
+.cmp-bar-lbl--ka { color: var(--blue); font-weight: 600; }
+.cmp-bar-val { text-align: right; font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.cmp-bar-val--ka { color: var(--blue); font-weight: 700; }
+.cmp-gain { text-align: right; }
+.cmp-note {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Redesigned 12-Feature 4-Pillar Grouped Matrix (#features) */
+.feat-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.feat-pill {
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 99px;
+  transition: all 0.15s;
+}
+.feat-pill:hover {
+  border-color: var(--line-blue);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+.feat-pill.is-active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+}
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+.pillar-grid[data-filtered="single"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pillar-grid[data-filtered="single"] .pillar-items {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto;
+}
+.pillar-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 14px;
+  min-width: 0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pillar-card.is-hidden { display: none; }
+.pillar-card:hover {
+  border-color: var(--line-blue);
+  box-shadow: var(--shadow-md);
+}
+.pillar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eef2f7;
+}
+.pillar-head__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pillar-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+.pillar-dot--cyan { background: #0284c7; box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12); }
+.pillar-dot--green { background: #059669; box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.12); }
+.pillar-dot--indigo { background: #4f46e5; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12); }
+.pillar-head h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+.pillar-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 10px;
+}
+.pillar-item {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8fbff;
+  border: 1px solid #e7effc;
+  transition: background 0.15s, border-color 0.15s;
+}
+.pillar-item:hover {
+  background: #eff6ff;
+  border-color: #c7ddff;
+}
+.pillar-item__ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #dce8fb;
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.pillar-item__ico--cyan { color: var(--cyan); }
+.pillar-item__ico--green { color: var(--green); }
+.pillar-item__ico--indigo { color: #4f46e5; }
+.pillar-item__body b {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.pillar-item__body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* 4-Step Pipeline */
+.pipe {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.pipe__step {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.pipe__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 12px/1 var(--font-mono);
+  color: var(--blue);
+}
+.pipe__step h3 { margin: 2px 0 0; font-size: 16.5px; color: var(--ink); }
+.pipe__step p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.pipe__rules {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.rule-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1px solid #e2ecfb;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.rule-box b { display: block; color: var(--ink); margin-bottom: 3px; font-size: 14px; }
+
+/* Safety & Attestation */
+.safety-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.gate-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.gate-card h3 { margin: 0 0 8px; font-size: 18px; }
+.gate-card > p { margin: 0 0 16px; font-size: 14px; color: var(--ink-2); }
+.gate-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.gate-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #f8fbff;
+  border: 1px solid #e6eefc;
+}
+.gate-item b { display: block; font-size: 14px; color: var(--ink); }
+.gate-item small { font-size: 12.5px; color: var(--muted); }
+.cmd-block {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f1f6fe;
+  border: 1px solid #d9e6fb;
+  font: 400 12.5px/1.65 var(--font-mono);
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+/* Download & FAQ */
+.dl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 22px;
+  align-items: stretch;
+}
+.dl-card {
+  background: linear-gradient(155deg, #ffffff 0%, #eff6ff 100%);
+  border: 1px solid var(--line-blue);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+.dl-card h3 { margin: 0; font-size: 21px; }
+.dl-card p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.artifact-list {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #dce8fb;
+  font: 500 13px/1.4 var(--font-mono);
+}
+.artifact-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.artifact-list span { color: var(--blue); }
+.faq-list {
+  display: grid;
+  gap: 12px;
+}
+.faq-item {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.faq-item h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+.faq-item p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+/* Footer */
+.footer {
+  background: #ffffff;
+  border-top: 1px solid var(--line);
+  padding: 36px 0 28px;
+}
+.footer__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.footer__desc {
+  max-width: 440px;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.footer__links a:hover { color: var(--blue); }
+.footer__bottom {
+  padding-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .hero__grid, .safety-grid, .dl-grid, .pillar-grid { grid-template-columns: minmax(0, 1fr); }
+  .pillar-grid[data-filtered="single"] .pillar-items { grid-template-columns: minmax(0, 1fr); }
+  .metrics__grid, .pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmp-summary { grid-template-columns: 1fr; }
+  .cmp-head { display: none; }
+  .cmp-row { grid-template-columns: 1fr; gap: 10px; }
+  .cmp-gain { text-align: left; }
+  .pipe__rules { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .wrap { width: calc(100% - 28px); }
+  .nav__links, .nav__actions .btn--secondary { display: none; }
+  .nav__actions .btn--primary { height: 36px; padding: 0 14px; font-size: 13px; }
+  .hero__tags { grid-template-columns: 1fr; }
+  .mock__bar { height: auto; padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+  .mock__tabs { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .mock__tab { text-align: center; padding: 6px 6px; }
+  .bento, .metrics__grid, .pipe { grid-template-columns: 1fr; }
+  .cmp-bar-item { grid-template-columns: 64px 1fr 78px; gap: 6px; font-size: 12px; }
+  .pillar-card { padding: 16px; }
+  .pillar-items { grid-template-rows: auto; }
+  .hero { padding: 28px 0 36px; }
+  .sec { padding: 42px 0; }
+  .lat-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav__inner">
+    <a class="brand" href="#top">
+      <span class="brand__icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </span>
+      KingoAssistant
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a href="#engine">毫秒级引擎</a>
+      <a href="#benchmark">速度对比</a>
+      <a href="#features">12 项功能</a>
+      <a href="#pipeline">纯 HTTP 链路</a>
+      <a href="#safety">门禁与边界</a>
+      <a href="#download">下载</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--secondary" href="/">返回博客</a>
+      <a class="btn btn--secondary" href="https://github.com/07xh/kingo-assistant" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn--primary" href="#download">下载便携版</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div>
+        <div class="pill-badge">
+          <span class="pill-badge__dot"></span>
+          <span>v6.0.0-preview.7 · Windows 10/11 独立 EXE</span>
+        </div>
+        <h1>华水青果<span>全自动抢课</span><br>毫秒级纯 HTTP 桌面端</h1>
+        <p class="hero__lead">
+          专为华北水利水电大学青果教务系统打造的 Windows 原生客户端。告别浏览器模拟点击与卡顿插件，集<strong>字节级目录解析、TLS 长连接复用、突发并发调度、零点时钟同步、喜鹊儿扫码登录与官方回读核实</strong>于一体。
+        </p>
+        <div class="hero__tags">
+          <span class="tag"><i></i>450 行目录 13 ms 解析</span>
+          <span class="tag"><i></i>TLS 复用省 126 ms</span>
+          <span class="tag"><i></i>SQLite 预算 4 ms</span>
+          <span class="tag"><i></i>React 工作台 + 托盘常驻</span>
+        </div>
+        <div class="hero__cta">
+          <a class="btn btn--primary btn--lg" href="#download">下载 Windows 便携版</a>
+          <a class="btn btn--secondary btn--lg" href="#engine">查看实测性能数据</a>
+        </div>
+        <p class="hero__subnote">独立个人开源项目 · 纯本地运行不上传密码/Cookie · 自动提交默认关闭待校内验收</p>
+      </div>
+
+      <!-- Interactive Workbench Preview -->
+      <div class="mock" aria-label="KingoAssistant 交互式桌面工作台预览">
+        <div class="mock__bar">
+          <div class="mock__left">
+            <span class="mock__dots"><span></span><span></span><span></span></span>
+            <span>KingoAssistant · 选课工作台</span>
+          </div>
+          <div class="mock__tabs" role="tablist">
+            <button class="mock__tab is-active" type="button" data-tab="queue">志愿队列</button>
+            <button class="mock__tab" type="button" data-tab="latency">耗时监控</button>
+            <button class="mock__tab" type="button" data-tab="logs">执行追踪</button>
+          </div>
+        </div>
+        <div class="mock__body">
+          <!-- Tab 1: Queue -->
+          <div class="mock__pane is-active" id="pane-queue">
+            <div class="mock__status-strip">
+              <span class="chip chip--blue">纯 HTTP 会话已就绪</span>
+              <span class="chip chip--cyan">时钟偏差 +2 ms</span>
+              <span class="chip chip--green">S202 目录已核对</span>
+              <span class="chip chip--amber">自动提交：默认关闭</span>
+            </div>
+            <ul class="queue-list">
+              <li class="queue-item is-top">
+                <span class="queue-idx">01</span>
+                <div class="queue-info">
+                  <b>工程流体力学 · 教学班 02</b>
+                  <small>备选互斥组 A · S202 匹配成功 · 计划余量 3/60</small>
+                </div>
+                <div class="queue-meta">
+                  <strong>13 ms</strong>
+                  <span>优先顺位</span>
+                </div>
+              </li>
+              <li class="queue-item">
+                <span class="queue-idx">02</span>
+                <div class="queue-info">
+                  <b>水工建筑物 · 教学班 01</b>
+                  <small>备选互斥组 A · 若志愿 01 满员自动顺延</small>
+                </div>
+                <div class="queue-meta">
+                  <strong>互斥备选</strong>
+                  <span>同组不重选</span>
+                </div>
+              </li>
+              <li class="queue-item">
+                <span class="queue-idx">03</span>
+                <div class="queue-info">
+                  <b>人工智能导论 · 教学班 04</b>
+                  <small>独立志愿 · 教学班号 skbjdm 离线校验通过</small>
+                </div>
+                <div class="queue-meta">
+                  <strong>待窗口开放</strong>
+                  <span>定时守候</span>
+                </div>
+              </li>
+              <li class="queue-item">
+                <span class="queue-idx">04</span>
+                <div class="queue-info">
+                  <b>概率论与数理统计 · 教学班 03</b>
+                  <small>官网已选名单回读一致 · 已归档核验记录</small>
+                </div>
+                <div class="queue-meta">
+                  <strong style="color:#059669">已回读确认</strong>
+                  <span>官方记录</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Tab 2: Latency -->
+          <div class="mock__pane" id="pane-latency">
+            <div class="lat-grid">
+              <div class="lat-card">
+                <small>450 行 S202 目录解析</small>
+                <strong>13 ms</strong><em>↓ 91%</em>
+              </div>
+              <div class="lat-card">
+                <small>单会话 TLS 长连接复用</small>
+                <strong>-126 ms</strong><em>每次省去</em>
+              </div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-row__top"><span>旧版 DOM 树解析（450 行目录）</span><b>149 ms</b></div>
+              <div class="bar-track"><div class="bar-fill bar-fill--old" style="width:100%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-row__top"><span>新版字节级流式解析（输出完全一致）</span><b>13 ms</b></div>
+              <div class="bar-track"><div class="bar-fill" style="width:9%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-row__top"><span>SQLite 请求预算句柄复用（突发模式）</span><b>15 ms → 4 ms</b></div>
+              <div class="bar-track"><div class="bar-fill" style="width:26%"></div></div>
+            </div>
+            <div class="bar-row" style="margin-bottom:0">
+              <div class="bar-row__top"><span>连接池并发度修复（不再串行 8→1）</span><b>4× 提速</b></div>
+              <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Logs -->
+          <div class="mock__pane" id="pane-logs">
+            <div class="log-box">
+              <div class="log-line"><span class="log-t">08:59:58.120</span><span><span class="log-blue">[CLOCK]</span> 零点翻日时钟同步完成，窗口边界估算就绪</span></div>
+              <div class="log-line"><span class="log-t">08:59:59.840</span><span><span class="log-blue">[HTTP]</span> 复用单会话 TLS 连接（省去 126 ms 握手）</span></div>
+              <div class="log-line"><span class="log-t">09:00:00.014</span><span><span class="log-ok">[PARSE]</span> S202 目录 450 行字节解析完成 · parse=13ms</span></div>
+              <div class="log-line"><span class="log-t">09:00:00.018</span><span><span class="log-ok">[BUDGET]</span> SQLite 预算校验与预写意图日志 · 4ms</span></div>
+              <div class="log-line"><span class="log-t">09:00:00.142</span><span><span class="log-warn">[GATE]</span> 写入凭证 0/4 未签发，当前为只读预检模式</span></div>
+              <div class="log-line"><span class="log-t">09:00:00.285</span><span><span class="log-ok">[READBACK]</span> 已写入 JSONL 耗时指标（不含学号与课程隐私）</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METRICS STRIP -->
+  <section class="metrics" aria-label="核心实测指标">
+    <div class="wrap metrics__grid">
+      <div class="metric">
+        <div class="metric__val">13 ms</div>
+        <div class="metric__label">450 行目录字节级解析</div>
+        <div class="metric__sub">较 DOM 解析 149 ms 提速 11×，上限可配置</div>
+      </div>
+      <div class="metric">
+        <div class="metric__val">126 ms</div>
+        <div class="metric__label">单次发送省去 TLS 握手</div>
+        <div class="metric__sub">单会话持久化长连接 + 按声明并发池</div>
+      </div>
+      <div class="metric">
+        <div class="metric__val">4 ms</div>
+        <div class="metric__label">SQLite 预算句柄校验</div>
+        <div class="metric__sub">突发期间保持句柄复用，原耗时 15 ms</div>
+      </div>
+      <div class="metric">
+        <div class="metric__val">0 浏览器</div>
+        <div class="metric__label">纯 HTTP 进程内全链路</div>
+        <div class="metric__sub">无需 Playwright / CDP 或人工点最后一步</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENGINE DEEP-DIVE (Highlighted as user selected) -->
+  <section class="sec" id="engine">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">毫秒级核心引擎</span>
+        <h2>把客户端自身延迟压到极限</h2>
+        <p>抢课卡顿往往不是网速慢，而是客户端把时间浪费在重复建连、DOM 解析和锁竞争上。KingoAssistant 对本地执行链做了逐环节压测与重写。</p>
+      </div>
+      <div class="bento">
+        <article class="bento-card">
+          <div class="bento-card__top">
+            <span class="bento-card__ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
+            <span class="chip chip--blue">149 ms → 13 ms</span>
+          </div>
+          <h3>字节级 S202 目录解析器</h3>
+          <p>实测 450 行选课目录页面，传统 DOM 树构建就耗掉 136 ms。新版直接按字节流解析，13 ms 完成且输出完全一致；同时解除 500 行静默截断限制，靠后课程不再隐身。</p>
+          <div class="bento-panel">
+            <ul class="kv-list">
+              <li><span>450 行 DOM 树解析耗时</span><strong>149 ms</strong></li>
+              <li><span>字节级流式解析耗时</span><strong>13 ms</strong></li>
+              <li><span>目录行数上限</span><strong>可自由配置</strong></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-card__top">
+            <span class="bento-card__ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+            </span>
+            <span class="chip chip--cyan">省 126 ms / 4× 提速</span>
+          </div>
+          <h3>TLS 长连接复用与真并发池</h3>
+          <p>写路径按会话复用同一条 TLS 连接，不再每次请求重新握手；连接池严格按声明并发度放行（修复 8 并发被串行成 1 的瓶颈），突发期间复用 SQLite 预算句柄将开销压至 4 ms。</p>
+          <div class="bento-panel">
+            <ul class="kv-list">
+              <li><span>单会话 TLS 复用节省</span><strong>126 ms / 次</strong></li>
+              <li><span>并发池端到端提速</span><strong>4× 墙钟时间</strong></li>
+              <li><span>SQLite 突发预算开销</span><strong>15 ms → 4 ms</strong></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-card__top">
+            <span class="bento-card__ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <span class="chip chip--green">精准卡点调度</span>
+          </div>
+          <h3>突发执行器、自适应调度与时钟同步</h3>
+          <p>内置 <code>--multi-run</code> 突发执行器（<code>AccountSession</code> 架构）、自适应执行调度 v2、预检延迟回读、零点翻日时钟同步与选课窗口边界估算，配合线程化定时预约执行器平稳等待开放窗口。</p>
+          <div class="bento-panel">
+            <ul class="kv-list">
+              <li><span>定时预约守候间隔</span><strong>60–3600 秒可控</strong></li>
+              <li><span>取消请求语义</span><strong>立即停等，不打断在途回读</strong></li>
+              <li><span>无表单凭证账号</span><strong>自动标为 no_form 绝不误发</strong></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-card__top">
+            <span class="bento-card__ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            <span class="chip chip--blue">可观测性</span>
+          </div>
+          <h3>分阶段 JSONL 耗时埋点与 HTTP 追踪</h3>
+          <p>每次只读轮询自动拆分记录五个阶段耗时，支持 HTTP 链路可观测与离线性能基准对比；日志仅存本地且自动剥离课程号、学号与会话数据，方便排障不泄隐私。</p>
+          <div class="bento-panel">
+            <ul class="kv-list">
+              <li><span>埋点阶段</span><strong>budget_wait / request / decode / parse / total</strong></li>
+              <li><span>隐私保护</span><strong>零课程标识 / 零会话落盘</strong></li>
+              <li><span>基准矩阵</span><strong>内置 tools/bench 模拟器</strong></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUMAN VS KINGOASSISTANT SPEED COMPARISON -->
+  <section class="sec sec--soft" id="benchmark">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">速度预测对比</span>
+        <h2>比纯手动抢课快多少？6 个环节拆解</h2>
+        <p>剔除校园网延迟与教务服务器排队等双方共有的外部耗时，把决定先机的「本地触发、建连、解析、找课、顺延与核实」六个环节逐一对比。</p>
+      </div>
+
+      <div class="cmp-summary">
+        <div class="cmp-stat cmp-stat--human">
+          <small>常规人工浏览器操作（单轮预测）</small>
+          <strong>6.0 ~ 12.0 s</strong>
+          <p>看表刷新、页面渲染、肉眼翻找教学班、点击弹窗与切页核对</p>
+        </div>
+        <div class="cmp-stat cmp-stat--hl">
+          <small>KingoAssistant 本地全流程处理</small>
+          <strong>&lt; 25 ms</strong>
+          <p>时钟卡点 + 复用 TLS（0 ms 握手）+ 13 ms 字节解析 + 4 ms 预算校验</p>
+        </div>
+        <div class="cmp-stat cmp-stat--hl">
+          <small>关键本地环节综合提速预测</small>
+          <strong>数十倍 ~ 百倍级</strong>
+          <p>消除肉眼查找与重复建连开销，满员拒绝后毫秒级顺延下一志愿</p>
+        </div>
+      </div>
+
+      <div class="cmp-table" role="region" aria-label="人工操作与 KingoAssistant 速度预测对比表">
+        <div class="cmp-head">
+          <span>抢课关键环节</span>
+          <span>耗时对比（常规人工预测 vs KingoAssistant）</span>
+          <span style="text-align:right">预测优势</span>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-dim">
+            <b>1. 开放瞬间起手触发</b>
+            <small>零点/整点窗口开放时的首次响应反应时间</small>
+          </div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl">人工看表</span><div class="bar-track"><div class="bar-fill bar-fill--old" style="width:92%"></div></div><span class="cmp-bar-val">300–800 ms</span></div>
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl cmp-bar-lbl--ka">客户端</span><div class="bar-track"><div class="bar-fill" style="width:4%"></div></div><span class="cmp-bar-val cmp-bar-val--ka">5–20 ms</span></div>
+          </div>
+          <div class="cmp-gain"><span class="chip chip--blue">约快 25×</span></div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-dim">
+            <b>2. 连接建立与 TLS 握手</b>
+            <small>发起正式请求时的底层网络建连开销</small>
+          </div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl">短连接建连</span><div class="bar-track"><div class="bar-fill bar-fill--old" style="width:85%"></div></div><span class="cmp-bar-val">126–200 ms</span></div>
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl cmp-bar-lbl--ka">长连接复用</span><div class="bar-track"><div class="bar-fill" style="width:2%"></div></div><span class="cmp-bar-val cmp-bar-val--ka">省 126 ms</span></div>
+          </div>
+          <div class="cmp-gain"><span class="chip chip--cyan">0 额外握手</span></div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-dim">
+            <b>3. 450 行选课目录解析</b>
+            <small>浏览器 DOM 渲染与翻页 vs 字节级流式解析（实测）</small>
+          </div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl">浏览器渲染</span><div class="bar-track"><div class="bar-fill bar-fill--old" style="width:100%"></div></div><span class="cmp-bar-val">1.2–2.5 s</span></div>
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl cmp-bar-lbl--ka">字节解析</span><div class="bar-track"><div class="bar-fill" style="width:3%"></div></div><span class="cmp-bar-val cmp-bar-val--ka">13 ms 实测</span></div>
+          </div>
+          <div class="cmp-gain"><span class="chip chip--blue">解析快 11×+</span></div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-dim">
+            <b>4. 匹配教学班与互斥校验</b>
+            <small>人工核对课程号、班号与备选冲突 vs 内存与 SQLite 校验</small>
+          </div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl">人工核对</span><div class="bar-track"><div class="bar-fill bar-fill--old" style="width:96%"></div></div><span class="cmp-bar-val">1.5–3.0 s</span></div>
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl cmp-bar-lbl--ka">预算校验</span><div class="bar-track"><div class="bar-fill" style="width:2%"></div></div><span class="cmp-bar-val cmp-bar-val--ka">4 ms 实测</span></div>
+          </div>
+          <div class="cmp-gain"><span class="chip chip--green">零漏看错选</span></div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-dim">
+            <b>5. 满员拒绝后顺延备选</b>
+            <small>第一志愿满员时关闭弹窗并改选同组第二志愿</small>
+          </div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl">人工改选</span><div class="bar-track"><div class="bar-fill bar-fill--old" style="width:90%"></div></div><span class="cmp-bar-val">1.2–2.5 s</span></div>
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl cmp-bar-lbl--ka">自动顺延</span><div class="bar-track"><div class="bar-fill" style="width:6%"></div></div><span class="cmp-bar-val cmp-bar-val--ka">15–40 ms</span></div>
+          </div>
+          <div class="cmp-gain"><span class="chip chip--blue">约快 50×</span></div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-dim">
+            <b>6. 官方已选名单回读核实</b>
+            <small>防止假成功或漏选，切换页面二次确认结果</small>
+          </div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl">手动切页</span><div class="bar-track"><div class="bar-fill bar-fill--old" style="width:88%"></div></div><span class="cmp-bar-val">1.5–3.0 s</span></div>
+            <div class="cmp-bar-item"><span class="cmp-bar-lbl cmp-bar-lbl--ka">自动回读</span><div class="bar-track"><div class="bar-fill" style="width:8%"></div></div><span class="cmp-bar-val cmp-bar-val--ka">自动闭环</span></div>
+          </div>
+          <div class="cmp-gain"><span class="chip chip--green">失败仅重查</span></div>
+        </div>
+      </div>
+
+      <p class="cmp-note">注：13 ms 目录解析、126 ms TLS 复用节省与 4 ms SQLite 预算句柄为本机实测数据；人工耗时与提速倍数为基于常规浏览器交互的预测估算，最终端到端耗时会受校园网延迟与教务服务器队列影响。当前自动提交默认关闭，待真实校内验收后启用。</p>
+    </div>
+  </section>
+
+  <!-- ALL 12 FEATURES: 4-PILLAR STRUCTURED MATRIX -->
+  <section class="sec" id="features">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">完整能力一览</span>
+        <h2>12 项核心功能，四大模块清晰归类</h2>
+        <p>按真实使用流程分为四大核心模块，支持按分类快速筛选查看，从登录卡点到离线诊断一目了然。</p>
+      </div>
+
+      <div class="feat-filter" role="tablist" aria-label="功能模块筛选">
+        <button class="feat-pill is-active" type="button" data-pillar="all">全部 12 项</button>
+        <button class="feat-pill" type="button" data-pillar="auth">登录与卡点 (3)</button>
+        <button class="feat-pill" type="button" data-pillar="plan">志愿与核对 (3)</button>
+        <button class="feat-pill" type="button" data-pillar="write">写入与回读 (3)</button>
+        <button class="feat-pill" type="button" data-pillar="desk">桌面与诊断 (3)</button>
+      </div>
+
+      <div class="pillar-grid" id="pillar-grid" data-filtered="all">
+        <!-- Pillar 1 -->
+        <article class="pillar-card" data-pillar-card="auth">
+          <div class="pillar-head">
+            <div class="pillar-head__title">
+              <span class="pillar-dot"></span>
+              <h3>登录会话与精准卡点</h3>
+            </div>
+            <span class="chip chip--blue">3 项能力</span>
+          </div>
+          <ul class="pillar-items">
+            <li class="pillar-item">
+              <span class="pillar-item__ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <div class="pillar-item__body">
+                <b>本机签名纯 HTTP 登录</b>
+                <p>EXE 进程内完成华水签名登录与会话核验，登录失效立即中止，绝不复用过期 Cookie。</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-item__ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/></svg></span>
+              <div class="pillar-item__body">
+                <b>喜鹊儿扫码会话支持</b>
+                <p>支持喜鹊儿扫码会话接入与独立入口隔离，认证通道与教务读写职责清晰分离。</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-item__ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+              <div class="pillar-item__body">
+                <b>零点时钟同步与窗口边界估算</b>
+                <p>对齐服务端时间并估算开放窗口边界，配合定时预约执行器自动守候开放瞬间。</p>
+              </div>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Pillar 2 -->
+        <article class="pillar-card" data-pillar-card="plan">
+          <div class="pillar-head">
+            <div class="pillar-head__title">
+              <span class="pillar-dot pillar-dot--cyan"></span>
+              <h3>志愿编排与双表核对</h3>
+            </div>
+            <span class="chip chip--cyan">3 项能力</span>
+          </div>
+          <ul class="pillar-items">
+            <li class="pillar-item">
+              <span class="pillar-item__ico pillar-item__ico--cyan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+              <div class="pillar-item__body">
+                <b>志愿优先级与备选互斥组</b>
+                <p>上移/下移自由排顺位；同互斥组课程自动互斥，选中一门自动跳过同组备选。</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-item__ico pillar-item__ico--cyan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <div class="pillar-item__body">
+                <b>S202 目录与开课计划双核对</b>
+                <p>直读正选目录（tableId=2568）与开课计划（tableId=5327042），离线校验真实教学班标识。</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-item__ico pillar-item__ico--cyan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+              <div class="pillar-item__body">
+                <b>突发执行器与自适应调度 v2</b>
+                <p>支持 --multi-run 多账号 AccountSession 调度、预检延迟回读与按声明并发度放行。</p>
+              </div>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Pillar 3 -->
+        <article class="pillar-card" data-pillar-card="write">
+          <div class="pillar-head">
+            <div class="pillar-head__title">
+              <span class="pillar-dot pillar-dot--green"></span>
+              <h3>可靠写入与官方回读</h3>
+            </div>
+            <span class="chip chip--green">3 项能力</span>
+          </div>
+          <ul class="pillar-items">
+            <li class="pillar-item">
+              <span class="pillar-item__ico pillar-item__ico--green"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+              <div class="pillar-item__body">
+                <b>预写意图日志与串行写入</b>
+                <p>写前复核窗口状态并落盘意图日志，仅允许串行写入，未知响应立即停机防误选。</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-item__ico pillar-item__ico--green"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <div class="pillar-item__body">
+                <b>官方已选回读与退课逐条归档</b>
+                <p>回读官网已选列表作为唯一成功依据；v6.0.0-preview.7 支持待核验退课归档与损坏记录重关联。</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-item__ico pillar-item__ico--green"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              <div class="pillar-item__body">
+                <b>四项离线能力凭证门禁</b>
+                <p>关键写入能力绑定证据文档哈希与有效期，文档变更自动撤防，自动提交默认关闭。</p>
+              </div>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Pillar 4 -->
+        <article class="pillar-card" data-pillar-card="desk">
+          <div class="pillar-head">
+            <div class="pillar-head__title">
+              <span class="pillar-dot pillar-dot--indigo"></span>
+              <h3>桌面体验与诊断工具箱</h3>
+            </div>
+            <span class="chip chip--blue">3 项能力</span>
+          </div>
+          <ul class="pillar-items">
+            <li class="pillar-item">
+              <span class="pillar-item__ico pillar-item__ico--indigo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+              <div class="pillar-item__body">
+                <b>React 工作台 + Tkinter 回退</b>
+                <p>Windows 打包版优先加载现代 React 工作台，内置 Tkinter 兼容回退，双入口极简导航。</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-item__ico pillar-item__ico--indigo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+              <div class="pillar-item__body">
+                <b>系统托盘常驻后台监测</b>
+                <p>关闭主窗口自动退居 Windows 系统托盘继续监测，右键菜单一键恢复窗口或完全退出。</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-item__ico pillar-item__ico--indigo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+              <div class="pillar-item__body">
+                <b>离线 HAR 诊断、入口检测与 CI 自检</b>
+                <p>支持离线 HAR 脱敏分析、官方入口可达性检测及 GitHub Actions 自动构建 + SHA256 校验。</p>
+              </div>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PURE HTTP PIPELINE -->
+  <section class="sec sec--soft" id="pipeline">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">唯一执行架构</span>
+        <h2>纯 HTTP 四步闭环，不依赖浏览器自动化</h2>
+        <p>从登录到结果核实全部在桌面端进程内完成，废止旧版浏览器预约与模拟点击方案，每一步均有清晰的状态机与异常兜底。</p>
+      </div>
+      <div class="pipe">
+        <div class="pipe__step">
+          <div class="pipe__num"><span>STEP 01</span><span>会话核验</span></div>
+          <h3>纯 HTTP 接口登录</h3>
+          <p>本机签名登录或喜鹊儿扫码建立进程内会话，单会话复用 TLS 长连接。</p>
+        </div>
+        <div class="pipe__step">
+          <div class="pipe__num"><span>STEP 02</span><span>13 ms 匹配</span></div>
+          <h3>课程与教学班精确匹配</h3>
+          <p>字节级解析 S202 正选目录，精准核对课程代码、教学班号与互斥组。</p>
+        </div>
+        <div class="pipe__step">
+          <div class="pipe__num"><span>STEP 03</span><span>意图落盘</span></div>
+          <h3>窗口开放后串行提交</h3>
+          <p>写前复核官方选课窗口状态，写入 SQLite 预算与预写意图日志后串行提交。</p>
+        </div>
+        <div class="pipe__step">
+          <div class="pipe__num"><span>STEP 04</span><span>唯一凭证</span></div>
+          <h3>官方已选名单回读确认</h3>
+          <p>不以 HTTP 200 视作成功，自动回读教务系统已选列表核对最终结果。</p>
+        </div>
+      </div>
+      <div class="pipe__rules">
+        <div class="rule-box">
+          <b>明确拒绝 → 刷新目录顺延</b>
+          收到名额满或冲突等明确业务拒绝后，重新拉取最新目录并自动切换下一志愿。
+        </div>
+        <div class="rule-box">
+          <b>未知结果 → 立即停机不乱重试</b>
+          遇到超时、断连等不确定写状态时立刻停止并留痕，避免重复提交或误操作。
+        </div>
+        <div class="rule-box">
+          <b>回读失败 → 仅重试只读查询</b>
+          提交后若已选名单回读波动，仅自动重试只读查询核实，绝不重新发起写入。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY & ATTESTATION -->
+  <section class="sec" id="safety">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">安全门禁与诚实边界</span>
+        <h2>四项离线凭证门禁，先核验、再放行</h2>
+        <p>我们把「当前能做什么」和「什么尚未验收」透明写在软件里。自动提交默认关闭，离线测试通过绝不伪装成校内真实验收。</p>
+      </div>
+      <div class="safety-grid">
+        <div class="gate-card">
+          <h3>本地离线能力凭证注册表</h3>
+          <p>4 项关键能力均受哈希校验与有效期约束，证据文档一旦修改即自动撤防，无需配置文件与联网即可离线管理：</p>
+          <ul class="gate-list">
+            <li class="gate-item">
+              <div><b>只读目录与开课计划监测</b><small>默认 60 秒轮询（本地硬下限 30 秒），遇 403/429 严格退避停机</small></div>
+              <span class="chip chip--green">已可用</span>
+            </li>
+            <li class="gate-item">
+              <div><b>本地志愿预检与离线 HAR 诊断</b><small>不保存密码/Cookie，配置快照与诊断报告均脱敏存于本机</small></div>
+              <span class="chip chip--green">已可用</span>
+            </li>
+            <li class="gate-item">
+              <div><b>正式选课写入门禁（0 / 4 已注册）</b><small>自动提交按钮默认禁用，待真实校内接口与回读完成端到端验收</small></div>
+              <span class="chip chip--amber">默认锁定</span>
+            </li>
+          </ul>
+          <pre class="cmd-block">python main.py --attest status
+python main.py --attest issue --gate official_write_verified \
+  --evidence docs/acceptance/ncwu-write-contract.md --days 90</pre>
+        </div>
+
+        <div class="gate-card">
+          <h3>隐私与合规底线</h3>
+          <p>仅限本人授权账号在官方允许范围内使用，所有安全护栏均硬编码在客户端内：</p>
+          <ul class="kv-list">
+            <li><span>验证码绕过 / 访问控制规避</span><strong style="color:#059669">严禁且不支持</strong></li>
+            <li><span>高频爆破 / 换号绕过限流</span><strong style="color:#059669">严禁且不支持</strong></li>
+            <li><span>密码 / Cookie / 学籍数据上传</span><strong style="color:#059669">纯本地 0 上传</strong></li>
+            <li><span>官方隶属关系</span><strong>独立个人开源项目</strong></li>
+            <li><span>Android 移动端</span><strong>单独规划中（暂无 APK）</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD & FAQ -->
+  <section class="sec sec--soft" id="download">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="eyebrow">立即体验</span>
+        <h2>获取 Windows 便携版或从源码构建</h2>
+        <p>支持 Windows 10 / 11，单文件独立 EXE 解压即用，也支持 Python 3.10+ 一键本机打包自检。</p>
+      </div>
+      <div class="dl-grid">
+        <div class="dl-card">
+          <span class="chip chip--blue" style="justify-self:start">v6.0.0-preview.7 · Windows 10 / 11</span>
+          <h3>KingoAssistant-Windows-portable</h3>
+          <p>在 GitHub Releases 获取正式发布，或在 Actions 的 <strong>Windows standalone EXE</strong> 工作流中下载最新构建产物；本地也可直接运行打包脚本并核对摘要。</p>
+          <div class="artifact-list">
+            <div>KingoAssistant-Windows.exe <span>独立便携版</span></div>
+            <div>SHA256.txt <span>构建摘要校验</span></div>
+            <div>build-verification.json <span>离线自检报告</span></div>
+          </div>
+          <pre class="cmd-block" style="margin-top:0">cd clients/windows/source
+build-windows.bat</pre>
+          <div class="hero__cta">
+            <a class="btn btn--primary" href="https://github.com/07xh/kingo-assistant/releases" target="_blank" rel="noopener">前往 GitHub Releases</a>
+            <a class="btn btn--secondary" href="https://github.com/07xh/kingo-assistant/actions/workflows/windows-build.yml" target="_blank" rel="noopener">查看 Actions 构建</a>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>现在下载就能直接开启自动提交抢课吗？</h3>
+            <p>不能。自动提交默认关闭且当前 0/4 校内写入凭证已注册。当前版本可直接使用登录核验、S202 只读目录查询、开课计划核对、志愿互斥组编排、预约监测与离线 HAR 诊断。</p>
+          </div>
+          <div class="faq-item">
+            <h3>和浏览器插件或模拟点击脚本有什么区别？</h3>
+            <p>KingoAssistant 全程在进程内走纯 HTTP 接口，不启动浏览器、不依赖页面 DOM 点击；450 行目录解析仅 13 ms，复用 TLS 每次再省 126 ms。</p>
+          </div>
+          <div class="faq-item">
+            <h3>关闭主窗口后定时监测会中断吗？</h3>
+            <p>不会。关闭窗口会自动最小化到 Windows 系统托盘继续运行（需保持电脑唤醒），右键托盘图标可随时恢复窗口或完全退出。</p>
+          </div>
+          <div class="faq-item">
+            <h3>志愿配置、日志或账号密码会传到外部服务器吗？</h3>
+            <p>完全不会。所有志愿方案、意图日志与分阶段耗时记录仅存于本机磁盘，本地配置文件不保存密码、Cookie 或个人隐私凭据。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div>
+        <a class="brand" href="#top">
+          <span class="brand__icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </span>
+          KingoAssistant
+        </a>
+        <p class="footer__desc">面向华北水利水电大学青果教务系统的纯 HTTP Windows 桌面客户端。独立个人开源项目，与华北水利水电大学及青果软件官方无隶属关系。</p>
+      </div>
+      <div class="footer__links">
+        <a href="/">返回博客</a>
+        <a href="#engine">毫秒级引擎</a>
+        <a href="#features">12 项核心功能</a>
+        <a href="#pipeline">纯 HTTP 链路</a>
+        <a href="#safety">门禁与边界</a>
+        <a href="https://github.com/07xh/kingo-assistant" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>&copy; 2026 KingoAssistant</span>
+      <span>Windows 10 / 11 · Pure HTTP Desktop Client</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.mock__tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mock__tab').forEach(b => b.classList.remove('is-active'));
+    document.querySelectorAll('.mock__pane').forEach(p => p.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    const target = document.getElementById('pane-' + btn.dataset.tab);
+    if (target) target.classList.add('is-active');
+  });
+});
+document.querySelectorAll('.feat-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.feat-pill').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    const key = btn.dataset.pillar;
+    const grid = document.getElementById('pillar-grid');
+    if (grid) grid.dataset.filtered = key === 'all' ? 'all' : 'single';
+    document.querySelectorAll('.pillar-card').forEach(card => {
+      card.classList.toggle('is-hidden', key !== 'all' && card.dataset.pillarCard !== key);
+    });
+  });
+});
+</script>
+</body>
+</html>

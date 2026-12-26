@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2f7ff"/>
+      <stop offset="100%" stop-color="#e8f2ff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <g font-family="Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif">
+    <text x="80" y="78" font-size="26" fill="#2563eb" font-weight="700">07XH / KINGO-ASSISTANT</text>
+    <rect x="1120" y="36" width="400" height="56" rx="28" fill="#ffffff"/>
+    <text x="1152" y="72" font-size="23" fill="#2563eb" font-weight="700">WINDOWS · PURE HTTP</text>
+
+    <text x="80" y="212" font-size="116" fill="#1e293b" font-weight="700">KingoAssistant</text>
+    <text x="84" y="296" font-size="42" fill="#475569" font-weight="500">华水青果全自动抢课 · 毫秒级纯 HTTP 桌面端</text>
+
+    <!-- Left Workbench Card -->
+    <rect x="80" y="356" width="850" height="630" rx="28" fill="#ffffff"/>
+    <text x="120" y="420" font-size="36" fill="#1e293b" font-weight="700">毫秒级本地核心引擎</text>
+    <text x="120" y="466" font-size="24" fill="#64748b">零浏览器依赖 · 进程内纯 HTTP 全链路闭环</text>
+
+    <rect x="120" y="508" width="370" height="168" rx="20" fill="#f4f8ff"/>
+    <text x="148" y="574" font-size="52" fill="#2563eb" font-weight="700">13 ms</text>
+    <text x="148" y="618" font-size="25" fill="#1e293b" font-weight="600">450 行目录字节解析</text>
+    <text x="148" y="652" font-size="21" fill="#64748b">较 DOM 解析 149 ms 提速 11×</text>
+
+    <rect x="520" y="508" width="370" height="168" rx="20" fill="#f4f8ff"/>
+    <text x="548" y="574" font-size="52" fill="#0284c7" font-weight="700">-126 ms</text>
+    <text x="548" y="618" font-size="25" fill="#1e293b" font-weight="600">单会话 TLS 长连接复用</text>
+    <text x="548" y="652" font-size="21" fill="#64748b">并发连接池 4× 墙钟提速</text>
+
+    <rect x="120" y="704" width="370" height="168" rx="20" fill="#f4f8ff"/>
+    <text x="148" y="770" font-size="52" fill="#2563eb" font-weight="700">4 ms</text>
+    <text x="148" y="814" font-size="25" fill="#1e293b" font-weight="600">SQLite 预算句柄复用</text>
+    <text x="148" y="848" font-size="21" fill="#64748b">突发模式校验 15 ms → 4 ms</text>
+
+    <rect x="520" y="704" width="370" height="168" rx="20" fill="#f4f8ff"/>
+    <text x="548" y="770" font-size="52" fill="#059669" font-weight="700">&lt; 25 ms</text>
+    <text x="548" y="814" font-size="25" fill="#1e293b" font-weight="600">本地全流程处理耗时</text>
+    <text x="548" y="848" font-size="21" fill="#64748b">对比人工 6~12 秒交互操作</text>
+
+    <rect x="120" y="906" width="770" height="44" rx="12" fill="url(#blue)"/>
+    <text x="146" y="936" font-size="23" fill="#ffffff" font-weight="600">纯 HTTP 登录 → S202 匹配 → 串行提交 → 官方已选名单回读</text>
+
+    <!-- Right 6 Capability Tiles -->
+    <rect x="966" y="356" width="265" height="196" rx="22" fill="#ffffff"/>
+    <text x="990" y="408" font-size="30" fill="#1e293b" font-weight="700">签名 / 扫码</text>
+    <text x="990" y="452" font-size="22" fill="#64748b">本机签名登录与</text>
+    <text x="990" y="482" font-size="22" fill="#64748b">喜鹊儿扫码会话</text>
+    <rect x="990" y="522" width="34" height="5" rx="2.5" fill="#2563eb"/>
+
+    <rect x="1255" y="356" width="265" height="196" rx="22" fill="#ffffff"/>
+    <text x="1279" y="408" font-size="30" fill="#1e293b" font-weight="700">精准卡点</text>
+    <text x="1279" y="452" font-size="22" fill="#64748b">零点时钟同步与</text>
+    <text x="1279" y="482" font-size="22" fill="#64748b">窗口边界估算</text>
+    <rect x="1279" y="522" width="34" height="5" rx="2.5" fill="#0ea5e9"/>
+
+    <rect x="966" y="573" width="265" height="196" rx="22" fill="#ffffff"/>
+    <text x="990" y="625" font-size="30" fill="#1e293b" font-weight="700">志愿互斥组</text>
+    <text x="990" y="669" font-size="22" fill="#64748b">优先级顺位编排</text>
+    <text x="990" y="699" font-size="22" fill="#64748b">同组满员自动顺延</text>
+    <rect x="990" y="739" width="34" height="5" rx="2.5" fill="#2563eb"/>
+
+    <rect x="1255" y="573" width="265" height="196" rx="22" fill="#ffffff"/>
+    <text x="1279" y="625" font-size="30" fill="#1e293b" font-weight="700">官方回读</text>
+    <text x="1279" y="669" font-size="22" fill="#64748b">预写意图日志与</text>
+    <text x="1279" y="699" font-size="22" fill="#64748b">待核验退课归档</text>
+    <rect x="1279" y="739" width="34" height="5" rx="2.5" fill="#059669"/>
+
+    <rect x="966" y="790" width="265" height="196" rx="22" fill="#ffffff"/>
+    <text x="990" y="842" font-size="30" fill="#1e293b" font-weight="700">React 桌面端</text>
+    <text x="990" y="886" font-size="22" fill="#64748b">独立便携 EXE</text>
+    <text x="990" y="916" font-size="22" fill="#64748b">托盘常驻 + Tk 回退</text>
+    <rect x="990" y="956" width="34" height="5" rx="2.5" fill="#4f46e5"/>
+
+    <rect x="1255" y="790" width="265" height="196" rx="22" fill="#ffffff"/>
+    <text x="1279" y="842" font-size="30" fill="#1e293b" font-weight="700">安全门禁</text>
+    <text x="1279" y="886" font-size="22" fill="#64748b">4 项离线凭证门禁</text>
+    <text x="1279" y="916" font-size="22" fill="#64748b">离线 HAR 脱敏诊断</text>
+    <rect x="1279" y="956" width="34" height="5" rx="2.5" fill="#0ea5e9"/>
+
+    <!-- Bottom Banner -->
+    <rect x="80" y="1026" width="1440" height="110" rx="22" fill="#ffffff"/>
+    <text x="112" y="1074" font-size="28" fill="#1e293b" font-weight="700">独立个人开源项目 · 纯本地运行零上传 · 自动提交默认关闭待校内验收</text>
+    <text x="112" y="1114" font-size="23" fill="#64748b">v6.0.0-preview.7 · GitHub Actions 自动构建与 SHA256 自检</text>
+    <text x="80" y="1178" font-size="22" fill="#64748b">07XH SPACE / KINGO-ASSISTANT</text>
+  </g>
+</svg>
