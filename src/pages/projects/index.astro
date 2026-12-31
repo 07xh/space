@@ -1,41 +1,85 @@
 ---
-import PageTitle from "@components/common/PageTitle.astro";
-import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { publicProjects } from "@/config/publicProjects";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { registerPageIcon } from "@/utils/icon-sprite";
+import "@/styles/pages/projects.css";
 
-const title = "公开项目";
-const description = "学序、校园通 MCP、微信记忆与 KingoAssistant：管理学习进度、查询校园信息、同步微信待办，以及华水青果纯 HTTP 桌面抢课工具。";
+const title = "我的项目";
+const description =
+	"小慌的个人软件作品集，收录学序、校园通 MCP、微信记忆和 KingoAssistant。";
+const count = publicProjects.length.toString().padStart(2, "0");
+
+// 导航工具组可能晚于布局的图标精灵渲染，直达项目页时先登记。
+function isIconContext(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+const locals = Astro.locals;
+if (isIconContext(locals)) {
+	for (const name of [
+		"material-symbols:tune-rounded",
+		"mdi:monitor",
+		"fa7-solid:arrow-up-right-from-square",
+	]) {
+		registerPageIcon(locals, name);
+	}
+}
 ---
 
 <MainGridLayout title={title} description={description} hasOwnH1={true}>
-  <div class="card-base w-full px-4 py-7 md:px-9">
-    <PageTitle title={title} description={description} eyebrow="Projects" variant="stacked" />
-    <div class="project-grid" aria-label="公开项目">
-      {publicProjects.map(project => (
-        <a class="project-card" href={project.href} data-project-card data-no-swup>
-          <img src={project.image} alt={project.alt} width="960" height="540" decoding="async" />
-          <div class="project-copy">
-            <p class="project-status">{project.status}</p>
-            <h2>{project.title}</h2>
-            <p class="project-description">{project.description}</p>
-            <span class="project-open">查看项目 <span aria-hidden="true">↗</span></span>
-          </div>
-        </a>
-      ))}
-    </div>
-  </div>
+	<div class="project-shelf" data-pagefind-body>
+		<header class="shelf-head">
+			<div>
+				<p class="shelf-kicker" aria-hidden="true">
+					<svg width="23" height="13" viewBox="0 0 23 13" fill="currentColor">
+						<path d="M5 0h4L4 13H0zm7 0h4l-5 13H7zm7 0h4l-5 13h-4z"/>
+					</svg>
+					Projects
+				</p>
+				<h1>{title}<sup aria-label={`共 ${publicProjects.length} 个项目`}>{count}</sup></h1>
+			</div>
+			<fieldset class="shelf-modes" data-pagefind-ignore>
+				<legend class="sr-only">项目显示方式</legend>
+				<label title="卡片视图">
+					<input class="sr-only" type="radio" name="project-layout" value="grid" checked />
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+						<rect x="2.5" y="2.5" width="8" height="8" rx="1.8"/>
+						<rect x="13.5" y="2.5" width="8" height="8" rx="1.8"/>
+						<rect x="2.5" y="13.5" width="8" height="8" rx="1.8"/>
+						<rect x="13.5" y="13.5" width="8" height="8" rx="1.8"/>
+					</svg>
+					<span>卡片</span>
+				</label>
+				<label title="列表视图">
+					<input class="sr-only" type="radio" name="project-layout" value="list" />
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+						<path d="M3 5h.5M3 12h.5M3 19h.5M8 5h13M8 12h13M8 19h13"/>
+					</svg>
+					<span>列表</span>
+				</label>
+			</fieldset>
+		</header>
+		<ul class="shelf-grid" role="list">
+			{publicProjects.map(({ title: name, href, catalog }, i) => (
+				<li>
+					<a class="shelf-item" data-project-card data-no-swup data-piece={catalog.illustration} href={href}>
+						<div class="shelf-art" aria-hidden="true">
+							<img src={`/project-media/shelf/${catalog.illustration}.webp`} alt="" width="520" height="520" decoding="async" />
+						</div>
+						<div class="shelf-meta">
+							<span class="shelf-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+							{catalog.platform}
+						</div>
+						<h2>{name}</h2>
+						<p>{catalog.summary}</p>
+						<span class="shelf-go" aria-hidden="true">
+							<span>查看项目</span>
+							<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M5 19 19 5M5 5h14v14"/>
+							</svg>
+						</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</div>
 </MainGridLayout>
-
-<style>
-  .project-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.9rem,2.6vw,1.5rem);margin-top:1.75rem}
-  .project-card {display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--content-meta) 28%,transparent);border-radius:var(--radius-large);color:var(--deep-text);text-decoration:none}
-  .project-card:focus-visible {outline:2px solid var(--primary);outline-offset:3px}
-  .project-card:hover {border-color:var(--primary)}
-  .project-card img {display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:contain;background:#e9f0f3}
-  .project-copy {display:grid;gap:.4rem;padding:clamp(.85rem,2vw,1.25rem);min-width:0}
-  .project-copy h2 {font-size:clamp(1.25rem,2.2vw,1.65rem);line-height:1.25;font-weight:700}
-  .project-status,.project-description {color:var(--content-meta);line-height:1.55}
-  .project-status,.project-open {font-size:.85rem}
-  .project-open {color:var(--primary);font-weight:650;margin-top:.45rem}
-  @media(max-width:639px){.project-grid{grid-template-columns:minmax(0,1fr)}}
-</style>
