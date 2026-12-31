@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>学序 StudyFlow：多平台网课自动刷课与并发调度桌面软件</title>
-  <meta name="description" content="在本地 Windows 客户端并行推进学习通、知到与雨课堂视频及 AI 掌握度任务，自动回读服务端确认进度，凭据经 DPAPI 本机加密落盘。">
+  <meta name="description" content="专为 Windows 打造的开源多平台网课挂机与进度核验桌面客户端（Tauri 2 + React + Python Sidecar，一键安装包开箱即用）。统一管理学习通、知到、雨课堂与 U校园，支持上报/回读/确认三态真落库核验、本地断点续跑队列、DPAPI 加密与 SHA-256 校验云更新。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://0701000.xyz/projects/studyflow/">
   <meta property="og:title" content="学序 StudyFlow：多平台网课自动刷课与并发调度桌面软件">
-  <meta property="og:description" content="支持学习通、知到、雨课堂多路并发刷课与服务端回读核验，GPL-3.0 开源免费。">
+  <meta property="og:description" content="Tauri 2 原生托盘静默挂机、学习通/知到/雨课堂自动学习与 U校园只读监控、服务端三态真落库核验，GPL-3.0 开源免费。">
   <meta property="og:image" content="https://0701000.xyz/projects/studyflow/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://0701000.xyz/projects/studyflow/share.png">
@@ -34,9 +34,9 @@
   </header>
   <main class="wrap" id="main">
     <section class="hero cover" aria-labelledby="project-title" data-enter>
-      <div class="meta"><svg width="23" height="13" viewBox="0 0 23 13" fill="currentColor" aria-hidden="true"><path d="M5 0H9L4 13H0ZM12 0H16L11 13H7ZM19 0H23L18 13H14Z"/></svg><span>PROJECT 01</span><span>Windows 10 / 11 · GPL-3.0</span></div>
+      <div class="meta"><svg width="23" height="13" viewBox="0 0 23 13" fill="currentColor" aria-hidden="true"><path d="M5 0H9L4 13H0ZM12 0H16L11 13H7ZM19 0H23L18 13H14Z"/></svg><span>PROJECT 01</span><span>Windows 10 / 11 · Tauri 2 · GPL-3.0</span></div>
       <h1 id="project-title">学序</h1>
-      <p>把学习通、知到、雨课堂和 U校园的课程放在一个窗口，按章节核对平台确认的进度。</p>
+      <p>在一个原生 Windows 桌面工作台统一管理学习通、知到、雨课堂自动挂机与 U校园只读进度监控，坚持上报/回读/确认三态真落库核验，一键安装开箱即用。</p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/07xh/StudyFlow/releases" target="_blank" rel="noopener noreferrer"><svg class="icon icon-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>下载客户端</a>
         <a class="btn secondary" href="#workspace"><svg class="icon icon-play" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4q0-1 1-.5l13 8q.7.5 0 1l-13 8Q6 21 6 20Z"/></svg>体验演示</a>
@@ -155,29 +155,29 @@
       </div>
     </section>
     <section class="split" id="features">
-      <div class="intro"><h2>课程与进度</h2><p>按平台查看章节状态，复核进度。</p></div>
+      <div class="intro"><h2>核心能力与工程设计</h2><p>Tauri 2 (Rust) + React + Python Sidecar，零对外端口、原生托盘静默挂机。</p></div>
       <div class="body">
-        <div class="row"><span class="sig"><svg class="icon icon-stack" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></span><div><h3>安排章节顺序</h3><p>学习通支持 1 到 4 路章节并行，知到支持跨章学习。平台确认本节完成后，队列再补入下一节。</p></div></div>
-        <div class="row"><span class="sig"><svg class="icon icon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-5l2 3m0-5v5h-5M20 13A8 8 0 0 1 6 18l-2-3m0 5v-5h5"/></svg></span><div><h3>发现进度停滞</h3><p>播放器仍在运行、平台进度却不再变化时，学序会暂停对应任务。电脑休眠超过 60 秒后先核对进度。</p></div></div>
-        <div class="row"><span class="sig"><svg class="icon icon-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.2M4 12h.2M4 18h.2"/></svg></span><div><h3>设置掌握度目标</h3><p>在知到智慧课程里设置目标分数、每个知识点的轮数和题库查询上限，连续没有提升时停止。</p></div></div>
-        <div class="row"><span class="sig"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v5c0 4-2 7-8 10-6-3-8-6-8-10V6zM9 12l2 2 4-4"/></svg></span><div><h3>导出诊断记录</h3><p>本地记录章节切换和进度核对结果，导出时隐藏敏感信息。</p></div></div>
+        <div class="row"><span class="sig"><svg class="icon icon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-5l2 3m0-5v5h-5M20 13A8 8 0 0 1 6 18l-2-3m0 5v-5h5"/></svg></span><div><h3>上报 / 回读 / 确认三态真落库</h3><p>独创双轨进度条区分「本地上报」与「服务端回读确认」，只有平台服务器真正确认落库才标记完成，未核验项显式标出。</p></div></div>
+        <div class="row"><span class="sig"><svg class="icon icon-stack" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></span><div><h3>四平台统一工作台与断点续跑队列</h3><p>支持学习通扫码/心跳队列、知到扫码与知识图谱/掌握度辅助、雨课堂 12 项参数隔离运行，以及 U校园只读监控；章节抽屉精准勾选，断网/重启自动续跑。</p></div></div>
+        <div class="row"><span class="sig"><svg class="icon icon-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.2M4 12h.2M4 18h.2"/></svg></span><div><h3>Rust + Python Sidecar 进程隔离</h3><p>Rust 桌面壳通过操作白名单与冻结的 studyflow-bridge.exe 走 stdin/stdout JSONL 通信，不开启任何本地 HTTP 端口，前端零凭据接触。</p></div></div>
+        <div class="row"><span class="sig"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v5c0 4-2 7-8 10-6-3-8-6-8-10V6zM9 12l2 2 4-4"/></svg></span><div><h3>DPAPI 本机加密与 SHA-256 云更新</h3><p>零云端账号，凭据经 Windows DPAPI 加密落盘（知到兼容 ~/.zhs + HMAC 校验）；支持稳定版/Beta 双通道检测与 SHA-256 校验更新，不破坏旧版数据。</p></div></div>
       </div>
     </section>
     <section class="split" id="faq">
-      <div class="intro"><h2>使用前须知</h2><p>Windows 10 / 11（64 位）</p></div>
+      <div class="intro"><h2>使用前须知</h2><p>Windows 10 / 11（64 位）· 零 Python / 浏览器插件配置</p></div>
       <div class="body">
-        <details><summary>支持哪些网课平台与任务类型？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>支持学习通视频与音频多路刷课、知到智慧课程与共享课程视频及 AI 自动掌握度、雨课堂视频与图文停留；U校园目前提供 Socket.IO 只读进度监控。</p></details>
-        <details><summary>为什么 U校园 只有只读监控，不能自动刷课？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>本地心跳上报在 U校园 已退役，学序仅保留低延迟只读状态拉取，方便在一个界面查看全部学期课程进度，避免无效上报。</p></details>
-        <details><summary>笔记本合盖休眠后，进度会异常跳变或丢失吗？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>不会。引擎默认开启单调时钟步进钳位；系统挂起超过 60 秒唤醒后，会先自动调用服务端接口校准真实进度，再继续推进剩余章节。</p></details>
-        <details id="architecture"><summary>账号 Cookie 和外部题库 Token 存在哪里？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>全部通过 Windows DPAPI 加密后保存在你自己的电脑上，诊断包导出时自动脱敏，不经过任何云端中转服务器。</p></details>
-        <details><summary>运行知到播放器需要额外配置什么环境？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>Windows 11 默认自带 WebView2 运行时；Windows 10 用户可在知到工作台点击「检查 WebView2」一键确认状态。</p></details>
+        <details><summary>支持哪些网课平台与核心能力？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>支持学习通（扫码/会话接入、章节勾选后台挂机与三态核验）、知到（软件内直接扫码、知识图谱与 AI 掌握度辅助及题库接入）、雨课堂（视频查询、12 项参数微调与独立 Sidecar 隔离运行），以及 U校园 5.0/AI 版只读课程同步与 Socket 诊断监控。</p></details>
+        <details><summary>进度会不会出现“本地 100% 实际没落库”的假完成？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>不会。学序不修改前端进度条，坚持「上报 → 回读 → 确认」三态核验；每节完成后都会向平台服务端重新回读，只有服务器确认落库的记录才标记完成，未核验项会在双轨进度条与状态栏中单独标出。</p></details>
+        <details><summary>后台挂机时影响正常使用电脑吗？断网重启怎么办？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>不影响。任务启动后可最小化或关闭窗口缩进 Windows 系统托盘静默运行，不占浏览器内存、不抢焦点；本地任务队列自动记录断点，断网或重启后打开软件即可继续跑。</p></details>
+        <details id="architecture"><summary>是否免费？账号 Cookie 和学习记录会上传云端吗？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>完全免费且以 GPL-3.0 开源。软件不设自有云端账号，不开启本地对外端口，也不上传任何凭据或日志；学习通/雨课堂/U校园凭据经 Windows DPAPI 本机加密保存，知到兼容 ~/.zhs 并执行同会话 HMAC 校验，导出诊断日志自动脱敏。</p></details>
+        <details><summary>安装和升级需要配置 Python 环境吗？会覆盖旧数据吗？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>不需要。下载官方 Windows NSIS 安装包双击即可运行（Windows 11 默认内置 WebView2）；应用内支持检测新版并强制 SHA-256 校验，升级与卸载绝不覆盖或删除旧版 ZHSDesktop / 雨课堂目录及本地已有数据。</p></details>
       </div>
     </section>
     <section class="split" id="pricing">
-      <div class="intro"><h2>安装与源码</h2><p>可最小化到 Windows 系统托盘。</p></div>
+      <div class="intro"><h2>安装与源码</h2><p>一键安装包开箱即用，可最小化到 Windows 系统托盘。</p></div>
       <div class="body">
-        <a href="https://github.com/07xh/StudyFlow/releases" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span><div><h3>下载 Windows 安装包</h3><p>预发布版 v0.1.2-rc.1 为 24.6 MB。下载后可按对应版本的 SHA-256 摘要校验。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-        <a href="https://github.com/07xh/StudyFlow" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-code" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg></span><div><h3>07xh / StudyFlow</h3><p>GPL-3.0 开源，包含客户端和本地运行服务的源码。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="https://github.com/07xh/StudyFlow/releases" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span><div><h3>下载 Windows 安装包</h3><p>最新预览版 v0.1.1-rc.84（x64 安装包约 43.9 MB）。应用内升级自动执行 SHA-256 摘要校验。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="https://github.com/07xh/StudyFlow" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-code" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg></span><div><h3>07xh / StudyFlow</h3><p>GPL-3.0 开源，包含 Tauri 2 Rust 壳、React 工作台、Python Sidecar 引擎与三端回归测试。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
     </section>
   </main>

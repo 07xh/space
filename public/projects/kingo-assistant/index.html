@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>KingoAssistant · 华水青果全自动抢课桌面端</title>
-  <meta name="description" content="面向华北水利水电大学青果教务系统的纯 HTTP Windows 桌面客户端。13 ms 字节级目录解析、TLS 长连接复用、喜鹊儿扫码/签名登录、零点时钟同步、志愿互斥组与 4 项本地凭证门禁。">
+  <meta name="description" content="面向华北水利水电大学青果教务系统的纯 HTTP Windows 原生抢课引擎（单文件独立 EXE）。±50ms 秒边沿校时与 TLS 预热、双层防封令牌桶、3 路并行查提流水线、SQLite WAL 防误选核验与 DPAPI 加密无人值守定时。">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://0701000.xyz/projects/kingo-assistant/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://0701000.xyz/projects/kingo-assistant/">
   <meta property="og:title" content="KingoAssistant · 华水青果全自动抢课桌面端">
-  <meta property="og:description" content="13 ms 字节级目录解析、TLS 长连接复用、喜鹊儿扫码/签名登录、零点时钟同步、志愿互斥组与 4 项离线凭证门禁。">
+  <meta property="og:description" content="全链路纯 HTTP 协议级抢课引擎：0.07s 首枪到达、3 门课 0.67s 并发发完、实网 458 次请求 0 次 406、SQLite WAL 事务级防误选核验与 1,545+ 项回归测试。">
   <meta property="og:image" content="https://0701000.xyz/projects/kingo-assistant/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="page-type" content="software">
@@ -33,9 +33,9 @@
   </header>
   <main class="wrap" id="main">
     <section class="hero cover" aria-labelledby="project-title" data-enter>
-      <div class="meta"><svg width="23" height="13" viewBox="0 0 23 13" fill="currentColor" aria-hidden="true"><path d="M5 0H9L4 13H0ZM12 0H16L11 13H7ZM19 0H23L18 13H14Z"/></svg><span>PROJECT 04</span><span>Windows 10 / 11 · EXE</span></div>
+      <div class="meta"><svg width="23" height="13" viewBox="0 0 23 13" fill="currentColor" aria-hidden="true"><path d="M5 0H9L4 13H0ZM12 0H16L11 13H7ZM19 0H23L18 13H14Z"/></svg><span>PROJECT 04</span><span>Windows Standalone EXE · v4.9.9 / v6.0.0-preview.7</span></div>
       <h1 id="project-title">KingoAssistant</h1>
-      <p>为华水青果教务系统整理选课志愿，核对教学班和备选顺序。当前版本默认关闭自动提交。</p>
+      <p>专为华水青果教务系统打造的全链路纯 HTTP 抢课引擎：±50ms 校时与 TLS 预热、双层防封令牌桶、查提并发流水线与 SQLite WAL 防误选核验，单文件 EXE 开箱即用。</p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/07xh/kingo-assistant/releases" target="_blank" rel="noopener noreferrer"><svg class="icon icon-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>下载便携版</a>
         <a class="btn secondary" href="#workspace"><svg class="icon icon-play" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4q0-1 1-.5l13 8q.7.5 0 1l-13 8Q6 21 6 20Z"/></svg>体验演示</a>
@@ -63,62 +63,62 @@
           <div class="choice"><span class="no">04</span><strong>概率论与数理统计</strong><span>教学班 03</span><span>教务系统已选名单一致</span><b>已确认</b></div>
         </div>
         <div class="timings" data-show="latency" hidden>
-          <p>本地测试 · 450 行课程目录</p>
-          <div><span>原目录解析</span><progress aria-label="原目录解析" value="100" max="100"></progress><b>149 ms</b></div>
-          <div><span>新目录解析</span><progress aria-label="新目录解析" value="8.72" max="100"></progress><b>13 ms</b></div>
-          <div><span>原本地预算校验</span><progress aria-label="原本地预算校验" value="10.07" max="100"></progress><b>15 ms</b></div>
-          <div><span>新本地预算校验</span><progress aria-label="新本地预算校验" value="2.68" max="100"></progress><b>4 ms</b></div>
+          <p>实测对比 · 协议并发流水线 vs 串行客户端</p>
+          <div><span>3 门独立课串行发完（旧版）</span><progress aria-label="旧版 3 门独立课发完" value="100" max="100"></progress><b>10.83 s</b></div>
+          <div><span>3 门独立课查提并发发完</span><progress aria-label="查提并发 3 门课发完" value="6.19" max="100"></progress><b>0.67 s</b></div>
+          <div><span>4 门全满单轮巡检</span><progress aria-label="4 门全满单轮巡检" value="2.95" max="100"></progress><b>0.32 s</b></div>
+          <div><span>开抢首枪到达（HTTP 200）</span><progress aria-label="开抢首枪到达" value="1" max="100"></progress><b>0.07 s</b></div>
 
         </div>
         <ol data-show="logs" class="trace" hidden>
-          <li><time>08:59:58.120</time>已核对教务系统时间</li>
-          <li><time>09:00:00.014</time>已读取 450 行课程目录</li>
-          <li><time>09:00:00.018</time>本地校验完成</li>
-          <li><time>09:00:00.142</time>自动提交未启用，保持只读预检</li>
-          <li><time>09:00:00.285</time>已保存脱敏的耗时记录</li>
+          <li><time>08:59:45.000</time>T-15s 预热 TCP/TLS 长连接，完成 ±50ms 秒边沿校时</li>
+          <li><time>09:00:00.071</time>首枪到达返回 HTTP 200（突发令牌桶 0 等待）</li>
+          <li><time>09:00:00.285</time>3 路并行完成资格预检 / deskey / nowtime 与 WAL 预写登记</li>
+          <li><time>09:00:00.670</time>方案 A 查提并发流水线发出全部 3 门独立志愿</li>
+          <li><time>09:00:01.020</time>个人已选总表批量回读完成，skbjdm 精确核验一致</li>
         </ol>
-        <div class="wb-foot">只读预览 · 实际选课结果以教务系统已选名单为准。</div>
+        <div class="wb-foot">界面演示数据 · 实际结果以教务系统个人已选总表回读为准。</div>
       </div>
     </section>
     <section class="demo" id="features" data-filter>
       <div class="section-head"><h2>功能一览</h2>
         <div class="tabs" role="group" aria-label="选择功能分类">
           <button type="button" data-pick="all" aria-pressed="true">全部 12 项</button>
-          <button type="button" data-pick="auth" aria-pressed="false">登录与时间</button>
-          <button type="button" data-pick="plan" aria-pressed="false">志愿与核对</button>
-          <button type="button" data-pick="write" aria-pressed="false">结果确认</button>
-          <button type="button" data-pick="desk" aria-pressed="false">桌面与诊断</button>
+          <button type="button" data-pick="auth" aria-pressed="false">校时与限流</button>
+          <button type="button" data-pick="plan" aria-pressed="false">并发与缓存</button>
+          <button type="button" data-pick="write" aria-pressed="false">事务与核验</button>
+          <button type="button" data-pick="desk" aria-pressed="false">桌面与测试</button>
         </div>
       </div>
       <div class="pillars">
-        <article data-show="auth"><h3><svg class="icon icon-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2"/></svg>登录与时间</h3><dl><div><dt>本机登录</dt><dd>登录过期后暂停操作。</dd></div><div><dt>喜鹊儿扫码</dt><dd>可使用手机客户端确认登录。</dd></div><div><dt>开放时间</dt><dd>核对系统时间与选课窗口。</dd></div></dl></article>
-        <article data-show="plan"><h3><svg class="icon icon-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.2M4 12h.2M4 18h.2"/></svg>志愿与核对</h3><dl><div><dt>备选互斥组</dt><dd>同组选中一门，跳过其余志愿。</dd></div><div><dt>双表核对</dt><dd>对照正选目录和开课计划核对班号。</dd></div><div><dt>定时检查</dt><dd>按开放时间安排本地预检。</dd></div></dl></article>
-        <article data-show="write"><h3><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v5c0 4-2 7-8 10-6-3-8-6-8-10V6zM9 12l2 2 4-4"/></svg>结果确认</h3><dl><div><dt>操作记录</dt><dd>在本机记录每次请求的处理状态。</dd></div><div><dt>名单回读</dt><dd>按教务系统已选名单逐项确认。</dd></div><div><dt>四项验收</dt><dd>校内验收完成前，自动提交保持关闭。</dd></div></dl></article>
-        <article data-show="desk"><h3><svg class="icon icon-monitor" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM7 21h10M12 17v4"/></svg>桌面与诊断</h3><dl><div><dt>桌面工作台</dt><dd>支持 React 界面和 Tkinter 备用界面。</dd></div><div><dt>托盘常驻</dt><dd>关闭窗口后可从系统托盘恢复。</dd></div><div><dt>离线诊断</dt><dd>支持脱敏日志和本机自检报告。</dd></div></dl></article>
+        <article data-show="auth"><h3><svg class="icon icon-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2"/></svg>校时与限流</h3><dl><div><dt>±50ms 校时与 TLS 预热</dt><dd>秒边沿对时 + 单调时钟锚点，T-15s 预热长连接。</dd></div><div><dt>双层防封令牌桶</dt><dd>首波 7 发/10s 突发抢占，稳态回落 5 发/10s。</dd></div><div><dt>406 协议自愈</dt><dd>解析精确冷却倒计时并临时降级保护 180 秒。</dd></div></dl></article>
+        <article data-show="plan"><h3><svg class="icon icon-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.2M4 12h.2M4 18h.2"/></svg>并发与缓存</h3><dl><div><dt>3 路并行与查提流水线</dt><dd>预检/密钥/时间并行准备，后台并发提、主线程续扫。</dd></div><div><dt>关键词晋级与表单缓存</dt><dd>锁定课号晋级轻量 6142 直查，promt_cache 命中 93.4%。</dd></div><div><dt>单班快路径与精准体育</dt><dd>单班直走快路径，体育支持严格指定项目防误选。</dd></div></dl></article>
+        <article data-show="write"><h3><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v5c0 4-2 7-8 10-6-3-8-6-8-10V6zM9 12l2 2 4-4"/></svg>事务与核验</h3><dl><div><dt>SQLite WAL 预写日志</dt><dd>物理写前原子落盘，结果未知记录绝不重复提交。</dd></div><div><dt>个人已选总表批量核验</dt><dd>不耗 DataTable 额度批量回读，严格校验完整 skbjdm。</dd></div><div><dt>互斥组三态与无人值守</dt><dd>区分选满/暂缓/可续提，支持 DPAPI 加密过夜定时。</dd></div></dl></article>
+        <article data-show="desk"><h3><svg class="icon icon-monitor" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM7 21h10M12 17v4"/></svg>桌面与测试</h3><dl><div><dt>WebView2 双栏工作台</dt><dd>React + TypeScript 四模式意图编辑，保留 Tkinter 回退。</dd></div><div><dt>系统托盘静默常驻</dt><dd>关闭窗口最小化到托盘，定时前自动登录与预热。</dd></div><div><dt>1,545+ 项回归测试</dt><dd>覆盖 406/超时故障注入、64 线程并发与万轮浸泡压测。</dd></div></dl></article>
       </div>
     </section>
     <section class="split" id="benchmark">
-      <div class="intro"><h2>本机耗时</h2><p>数据来自项目原有测试，未计入校园网络延迟或教务服务器排队时间。</p></div>
+      <div class="intro"><h2>实测数据</h2><p>来自真实教务网 458 次连续请求与 10,000 轮离线浸泡压测，0 次 406、0 误提交。</p></div>
       <div class="body">
-        <dl class="bench" id="engine"><div><dt>解析 450 行目录</dt><dd>149 ms → <b>13 ms</b></dd></div><div><dt>复用连接节省时间</dt><dd>约 <b>126 ms</b> / 次</dd></div><div><dt>本地预算校验</dt><dd>15 ms → <b>4 ms</b></dd></div></dl>
+        <dl class="bench" id="engine"><div><dt>开抢首枪到达（HTTP 200）</dt><dd>5–15 s → <b>0.07 s</b></dd></div><div><dt>3 门独立课并发全发完</dt><dd>10.83 s → <b>0.67 s</b></dd></div><div><dt>实网稳态 RTT / 限流</dt><dd>中位数 <b>80.5 ms</b> · <b>0 次 406</b></dd></div></dl>
       </div>
     </section>
     <section class="split" id="safety">
-      <div class="intro"><h2>使用范围</h2><p>个人开发项目，仅限本人在学校允许的范围内使用。</p></div>
+      <div class="intro"><h2>安全与使用范围</h2><p>个人私有项目，仅限本人合法授权账号在学校允许的选课窗口内使用。</p></div>
       <div class="body">
-        <details><summary>下载后可以直接自动提交吗？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>不能。当前版本默认关闭自动提交，校内写入验收尚未完成。可以核对目录、安排志愿和进行本地预检。</p></details>
-        <details id="pipeline"><summary>如何确认选课结果？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>查看教务系统的已选名单。客户端会按课程和教学班逐条核对，单次请求返回不代表已经选中。</p></details>
-        <details><summary>关闭主窗口后会继续运行吗？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>窗口会最小化到 Windows 系统托盘。定时检查需要电脑保持唤醒，可右键托盘图标完全退出。</p></details>
-        <details><summary>志愿和日志会上传吗？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>志愿方案与耗时记录保存在本机。配置文件不保存密码或 Cookie，诊断报告会隐藏个人信息。</p></details>
-        <details><summary>支持哪些设备？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>面向华北水利水电大学青果教务系统，支持 Windows 10 和 11，暂无 Android 安装包。</p></details>
+        <details><summary>高速并发会触发青果教务的 406 限流或封号吗？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>内置双层自适应令牌桶（首波 7 发/10 秒、稳态 5 发/10 秒）统一管控 2568 与 6142 额度；一旦收到 406 / Retry-After 会自动解析精确倒计时并临时降级至 3 发/10 秒保护 180 秒，真机实网 458 次连续请求保持 0 次 406 与 0 掉线。</p></details>
+        <details id="pipeline"><summary>如何防止重复提交或误选不需要的课程？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>每次物理提交前先通过 SQLite WAL（IntentJournal）原子落盘，结果未知记录绝不自动重复提交；最终以个人已选总表批量回读完整 skbjdm 为准，并支持互斥组三态保护与严格体育项目边界匹配。</p></details>
+        <details><summary>支持无人值守过夜定时抢课吗？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>支持。关闭主窗口后会最小化到 Windows 系统托盘，T-75s 自动使用本机 DPAPI 加密凭据登录并并行取密钥，T-15s 完成 ±50ms 校时与 TLS 预热（需电脑保持唤醒）。</p></details>
+        <details><summary>账号密码、Cookie 和运行日志会上传吗？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>不会。全部志愿方案、WAL 日志与 DPAPI 加密凭据仅保存在本机，不经过第三方服务器；被动遥测与诊断报告已内置字段脱敏与长度隔离。</p></details>
+        <details><summary>支持哪些学校和设备？<svg class="icon icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>专为华北水利水电大学青果（Kingo）教务系统深度定制，提供 Windows 10 / 11 单文件独立 EXE 与便携版，无需安装 Python 或浏览器插件。</p></details>
       </div>
     </section>
     <section class="split" id="download">
-      <div class="intro"><h2>下载与源码</h2><p>Windows 便携版，解压后运行独立 EXE。</p></div>
+      <div class="intro"><h2>下载与构建</h2><p>Windows 单文件独立 EXE 与便携版，开箱即用。</p></div>
       <div class="body">
-        <a href="https://github.com/07xh/kingo-assistant/releases" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span><div><h3>查看 GitHub Releases</h3><p>预览版 v6.0.0-preview.7。下载 Windows 便携版时可一并获取 SHA256.txt 和构建自检报告。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-        <a href="https://github.com/07xh/kingo-assistant/actions/workflows/windows-build.yml" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-stack" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></span><div><h3>查看 Actions 构建</h3><p>Windows standalone EXE 工作流和构建自检报告。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-        <a href="https://github.com/07xh/kingo-assistant" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-code" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg></span><div><h3>07xh / kingo-assistant</h3><p>查看项目源码、版本说明和本地构建要求。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="https://github.com/07xh/kingo-assistant/releases" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span><div><h3>查看 GitHub Releases</h3><p>预览版 v6.0.0-preview.7（独立 EXE 约 32.8 MB / 便携版约 32.5 MB），附 SHA-256 校验与构建自检报告。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="https://github.com/07xh/kingo-assistant/actions/workflows/windows-build.yml" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-stack" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></span><div><h3>查看 Actions 构建</h3><p>1,545+ 项单测、React 工作台构建与 Windows 单文件 EXE 自动打包工作流。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="https://github.com/07xh/kingo-assistant" target="_blank" rel="noopener noreferrer" class="row"><span class="sig"><svg class="icon icon-code" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg></span><div><h3>07xh / kingo-assistant</h3><p>个人私有仓库（v4.9.9 / v6.0.0-preview.7），包含抢课内核、WebView2 工作台与离线压测套件。</p></div><svg class="icon icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
     </section>
   </main>

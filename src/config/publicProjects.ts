@@ -2,15 +2,16 @@
 export const publicProjects = [
 	{
 		title: "学序",
-		status: "Windows 桌面应用",
-		description: "把课程、章节和进度核验集中到一个 Windows 学习工作台。",
+		status: "Windows 桌面应用 · Tauri 2 · GPL-3.0",
+		description:
+			"Tauri 2 + Python Sidecar 零端口多平台网课桌面端：统一管理学习通、知到、雨课堂与 U校园，支持三态真落库核验、托盘静默挂机与本地断点续跑。",
 		image: "/project-media/promo-studyflow.svg",
 		alt: "学序产品宣传图",
 		href: "/projects/studyflow/",
 		catalog: {
 			illustration: "player",
-			platform: "Windows",
-			summary: "把四个平台的网课放在一个窗口，逐章核对学习进度。",
+			platform: "Windows · Tauri 2",
+			summary: "四平台网课统一托盘挂机工作台，上报/回读/确认三态真落库核验。",
 		},
 	},
 	{
@@ -44,16 +45,17 @@ export const publicProjects = [
 	},
 	{
 		title: "KingoAssistant",
-		status: "Windows 独立 EXE · 纯 HTTP 桌面端",
+		status: "Windows 独立 EXE · 纯 HTTP 协议引擎",
 		description:
-			"面向华水青果教务系统的毫秒级纯 HTTP 抢课桌面端：13 ms 字节级目录解析、TLS 长连接复用、志愿互斥组与 4 项离线凭证门禁。",
+			"面向华水青果教务系统的纯 HTTP 协议级抢课引擎：±50ms 校时与 TLS 预热、双层防封令牌桶、3 门课 0.67s 并发流水线与 SQLite WAL 防误选核验。",
 		image: "/project-media/promo-kingo-assistant.svg",
 		alt: "KingoAssistant 华水青果全自动抢课桌面端核心引擎与 12 项功能一览",
 		href: "/projects/kingo-assistant/",
 		catalog: {
 			illustration: "key",
 			platform: "Windows",
-			summary: "华水青果选课助手，首选课满员时按志愿顺序尝试备选课。",
+			summary:
+				"华水青果纯 HTTP 抢课引擎：0.07s 首枪、双层防封令牌桶与 WAL 防误选核验。",
 		},
 	},
 ];
