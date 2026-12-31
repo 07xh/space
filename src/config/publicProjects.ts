@@ -15,16 +15,17 @@ export const publicProjects = [
 	},
 	{
 		title: "校园通 MCP",
-		status: "ChatGPT MCP · 可自部署",
+		status: "只读 MCP · 可自部署",
 		description:
-			"公开源码，可部署到自己的 ChatGPT Sites。查询课程、作业、附件与已接入的校园信息。",
+			"公开源码，支持 ChatGPT Sites 与标准 OAuth MCP 自部署。36 项只读工具涵盖所有高校通用的学习通查询（24 项）与可选的华水公告、青果教务及一卡通扩展（12 项）。",
 		image: "/project-media/promo-campus-connect.svg",
 		alt: "校园通 MCP 对话使用示意图",
 		href: "/projects/campus-connect/",
 		catalog: {
 			illustration: "cap",
-			platform: "ChatGPT",
-			summary: "在对话里查课表、看作业，找到老师发的课程附件。",
+			platform: "ChatGPT · MCP",
+			summary:
+				"36 项只读工具：通用学习通课表/作业/附件查询，并可选扩展华水教务与一卡通。",
 		},
 	},
 	{
