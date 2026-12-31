@@ -11,13 +11,10 @@ const headline = config.reveal.headline;
 const headlineMessages = headline.messages.filter(
 	(text) => text.trim().length > 0,
 );
-const sceneItems: HomeBlindsSceneItem[] = [
-	{
-		...config.scenes.composite,
-		image: background,
-	},
-	...config.scenes.items,
-];
+const opening: HomeBlindsSceneItem = {
+	...config.scenes.composite,
+	image: background,
+};
 const standImages = config.scenes.standImages;
 /** 背景跑马灯胶带：文字、角度、落位、厚度与速度全部来自配置 */
 const marqueeTapes = config.scenes.marquee.tapes.filter(
@@ -54,7 +51,7 @@ const runtimeConfig = {
 	},
 	scenes: {
 		scrollDistance: config.scenes.scrollDistance,
-		sceneCount: sceneItems.length,
+		sceneCount: 1 + config.scenes.items.length,
 		bubbleMessages,
 		commentBubble,
 	},
@@ -181,7 +178,7 @@ const runtimeConfig = {
 		<div class="home-blinds-reveal__viewport"></div>
 	</section>
 
-	<section class="home-blinds-scenes" data-home-blinds-scenes aria-label="横向影像叙事">
+	<section class="home-blinds-scenes" data-home-blinds-scenes aria-label="项目开场影像">
 		<div class="home-blinds-scenes__viewport" data-scenes-viewport>
 			<!-- 背景跑马灯胶带：三条不同角度斜着横贯影像层，文字沿胶带匀速循环滚动。
 			     胶带边缘由实线与斜纹组成，入场时沿各自轴向描线展开，退场反着收走 -->
@@ -252,15 +249,7 @@ const runtimeConfig = {
 			</div>
 
 			<div class="home-blinds-scenes__track" data-scenes-track>
-				{
-					sceneItems.map((item, index) => (
-						<HomeBlindsScene
-							index={index}
-							item={item}
-							composite={index === 0}
-						/>
-					))
-				}
+				<HomeBlindsScene index={0} item={opening} composite />
 			</div>
 
 			<div class="home-blinds-scenes__stands" data-scenes-stands aria-hidden="true">
@@ -305,7 +294,7 @@ const runtimeConfig = {
 	// 这一层带 pin、循环动画与可拖拽轨道，必须在 Swup 替换容器之前拆掉，
 	// 否则 kill() 会落在已经脱离文档的节点上（同 HomeHero）
 	bindHomeLayer("blinds", {
-		media: "(min-width: 901px)",
+		media: "(min-width: 901px) and (min-height: 560px)",
 		boot: bootHomeBlinds,
 		teardown: teardownHomeBlinds,
 	});

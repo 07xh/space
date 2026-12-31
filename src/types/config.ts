@@ -317,8 +317,13 @@ export type HomeBlindsConfig = {
 		};
 		/** 由揭示层背景合成的首幕文案（序幕） */
 		composite: Omit<HomeBlindsSceneItem, "image" | "alt"> & { alt: string };
-		/** 后续画面，运行时最多读取前 4 张 */
-		items: HomeBlindsSceneItem[];
+		/** 首页项目共用目录插画，另附完整介绍、要点和原始宣传图。 */
+		items: (HomeBlindsSceneItem & {
+			href: string;
+			status: string;
+			highlights: string[];
+			catalog: { illustration: string };
+		})[];
 		/** 底部图片列表：限制单张尺寸、底边对齐；每张独立往返与拖拽，显示全部图片 */
 		standImages: string[];
 	};

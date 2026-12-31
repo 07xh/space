@@ -70,7 +70,7 @@ const BUBBLE_POP_EASE = "elastic.out(1, 0.42)";
 const SCENE_ENTER_DISTANCE = 0.42;
 /** 自动影像的入场、阅读停留与切换分别计时，不再由滚轮速度决定。 */
 const SCENES_ENTER_DURATION = 1.25;
-const SCENE_HOLD_DURATION = 2.8;
+const SCENE_HOLD_DURATION = 7;
 const SCENE_TRANSITION_DURATION = 1.1;
 
 let activeRoot: HTMLElement | null = null;
@@ -246,7 +246,31 @@ function setupScenes(context: SetupContext) {
 		card.querySelector<HTMLVideoElement>("[data-scene-video]"),
 	);
 	let activeVideo: HTMLVideoElement | null = null;
-	const cardOutlines = scenes.map((scene) => scene.cardOutline);
+	// 开场仍是原有的实况明信片。项目区独立于动画容器，窄屏、减弱动效或初始化失败时可直接阅读。
+	const portfolio = root.closest(".home-portfolio");
+	if (!portfolio) throw new Error("缺少首页项目区域");
+	const showcase = selectRequired<HTMLElement>(
+		portfolio,
+		"[data-home-showcase]",
+	);
+	const projects = Array.from(
+		showcase.querySelectorAll<HTMLElement>("[data-home-project]"),
+	);
+	const picks = Array.from(
+		showcase.querySelectorAll<HTMLButtonElement>("[data-showcase-pick]"),
+	);
+	const toggle = selectRequired<HTMLButtonElement>(
+		showcase,
+		"[data-showcase-toggle]",
+	);
+	const skip = selectRequired<HTMLButtonElement>(
+		showcase,
+		"[data-showcase-skip]",
+	);
+	const cardOutlines = [
+		...scenes.map((scene) => scene.cardOutline),
+		...showcase.querySelectorAll<HTMLElement>("[data-scene-card-outline]"),
+	];
 	const swings = scenes.map((scene) => scene.swing);
 	const stands = selectRequired<HTMLElement>(section, "[data-scenes-stands]");
 	const standsTrack = selectRequired<HTMLElement>(
@@ -306,7 +330,9 @@ function setupScenes(context: SetupContext) {
 		scenes.length,
 		Math.max(1, config.scenes.sceneCount),
 	);
-	const lastSceneIndex = Math.max(0, sceneCount - 1);
+	const lastSceneIndex = projects.length;
+	let currentProject = 0;
+	let pausedByReader = false;
 	const previousSceneX = Array.from({ length: sceneCount }, () => Number.NaN);
 	// 只对实际进入画幅的明信片提交绘制更新，离屏卡片只在退场时隐藏一次。
 	const renderedCardVisible = Array.from({ length: sceneCount }, () => false);
@@ -323,9 +349,9 @@ function setupScenes(context: SetupContext) {
 	let scenesTrigger: ScrollTriggerInstance | null = null;
 	let scenePlayback: GsapTimeline | null = null;
 	const playbackState = { intro: 0, scene: 0, revealExit: 0 };
-	const sceneImages = cards.flatMap((card) =>
-		Array.from(
-			card.querySelectorAll<HTMLImageElement>("img.home-blinds-scene__image"),
+	const sceneImages = Array.from(
+		portfolio.querySelectorAll<HTMLImageElement>(
+			"img.home-blinds-scene__image",
 		),
 	);
 	let requestedSceneImages = false;
@@ -437,7 +463,7 @@ function setupScenes(context: SetupContext) {
 	// 错峰 + 跨度恰好收在 intro=1，最后一幕画满时整条线正好闭合
 	const CARD_INTRO_SHARE = 0.8;
 	const CARD_INTRO_STAGGER =
-		sceneCount > 1 ? (1 - CARD_INTRO_SHARE) / (sceneCount - 1) : 0;
+		lastSceneIndex > 0 ? (1 - CARD_INTRO_SHARE) / lastSceneIndex : 0;
 	const SWING_INTRO_OFFSET = 7;
 	/** 卡片本体浮现占用的 intro 比例：淡入 + 滑入，不再瞬间出现 */
 	const CARD_APPEAR_SHARE = 0.22;
@@ -572,7 +598,7 @@ function setupScenes(context: SetupContext) {
 
 	// 循环暂停时保留当前帧，回到前台或滚回本层后继续。
 	const syncAnimationPlayback = () => {
-		const loopsRun = loopsShouldRun();
+		const loopsRun = loopsShouldRun() && currentProject === 0;
 		const nextVideo = loopsRun
 			? (sceneVideos[Math.round(playbackState.scene)] ?? null)
 			: null;
@@ -597,7 +623,8 @@ function setupScenes(context: SetupContext) {
 				(image.naturalWidth > 0 || failedSceneImages.has(image)),
 		);
 		scenePlayback?.paused(
-			!rootInView ||
+			pausedByReader ||
+				!rootInView ||
 				!scenesTrigger?.isActive ||
 				document.visibilityState !== "visible" ||
 				!imagesReady,
@@ -646,7 +673,8 @@ function setupScenes(context: SetupContext) {
 			lastPaintedScene.intro === intro &&
 			lastPaintedScene.step === step &&
 			lastPaintedScene.live === layerLive
-		) return;
+		)
+			return;
 		lastPaintedScene = {
 			progress: sceneProgress,
 			visible: isVisible,
@@ -734,7 +762,8 @@ function setupScenes(context: SetupContext) {
 			lastStageVisible === visible &&
 			lastStagePhase === phase &&
 			lastRevealOpacity === revealOpacity
-		) return;
+		)
+			return;
 		lastStageVisible = visible;
 		lastStagePhase = phase;
 		lastRevealOpacity = revealOpacity;
@@ -753,6 +782,34 @@ function setupScenes(context: SetupContext) {
 		return "reveal";
 	}
 
+	// 每次切换只更新一次可访问状态。手动阅读时停在整张卡片，不把焦点带到下一项。
+	const paintProject = () => {
+		const index = Math.round(playbackState.scene);
+		if (index !== currentProject) {
+			currentProject = index;
+			root.inert = index > 0;
+			showcase.toggleAttribute("data-presenting", index > 0);
+			projects.forEach((card, i) => {
+				card.inert = i + 1 !== index;
+				card.toggleAttribute("data-current", !card.inert);
+			});
+			picks.forEach((button, i) => {
+				button.setAttribute("aria-pressed", String(i + 1 === index));
+			});
+		}
+		const ended = scenePlayback?.progress() === 1;
+		const label = ended
+			? "重新播放项目"
+			: pausedByReader
+				? "继续轮播"
+				: "暂停轮播";
+		if (toggle.title !== label) {
+			toggle.title = label;
+			toggle.setAttribute("aria-label", label);
+			toggle.toggleAttribute("data-paused", pausedByReader || ended);
+		}
+	};
+
 	/** 舞台显隐与各幕位置的唯一入口；滚动只决定可见性，播放进度独立计时 */
 	function syncStage() {
 		if (signal.aborted) return;
@@ -765,6 +822,7 @@ function setupScenes(context: SetupContext) {
 			for (const image of sceneImages) image.loading = "eager";
 		}
 		renderScenes(playbackState.scene, phase === "scenes", playbackState.intro);
+		paintProject();
 		syncAnimationPlayback();
 	}
 
@@ -877,8 +935,51 @@ function setupScenes(context: SetupContext) {
 				duration: SCENE_TRANSITION_DURATION,
 				ease: "power2.inOut",
 			})
+			.addLabel(`project-${index}`)
 			.to({}, { duration: SCENE_HOLD_DURATION });
 	}
+
+	const showProject = (index: number, pause = true) => {
+		pausedByReader = pause;
+		scenePlayback?.seek(`project-${index}`);
+		syncStage();
+	};
+	// 指向项目区的直达链接跳过开场，其余访问仍走原来的实况动画。
+	if (location.hash === "#home-projects" && projects.length) showProject(1);
+	for (const [index, button] of picks.entries()) {
+		button.addEventListener("click", () => showProject(index + 1), { signal });
+	}
+	skip.addEventListener(
+		"click",
+		() => {
+			showProject(1);
+			picks[0]?.focus({ preventScroll: true });
+		},
+		{ signal },
+	);
+	toggle.addEventListener(
+		"click",
+		() => {
+			if (scenePlayback?.progress() === 1) {
+				showProject(1, false);
+				return;
+			}
+			pausedByReader = !pausedByReader;
+			syncStage();
+		},
+		{ signal },
+	);
+	for (const project of projects) {
+		project.addEventListener(
+			"focusin",
+			() => {
+				pausedByReader = true;
+				syncStage();
+			},
+			{ signal },
+		);
+	}
+
 	// 只观察区域进出；不锁住页面，也不把滚动位置写入画面进度。
 	scenesTrigger = ScrollTrigger.create({
 		id: "home-blinds-scenes-playback",
@@ -973,6 +1074,13 @@ function setupScenes(context: SetupContext) {
 			);
 		}
 		scenePlayback?.kill();
+		root.inert = false;
+		showcase.removeAttribute("data-presenting");
+		for (const project of projects) {
+			project.inert = false;
+			project.removeAttribute("data-current");
+		}
+		for (const button of picks) button.setAttribute("aria-pressed", "false");
 		gsap.killTweensOf([
 			...cards,
 			...cardOutlines,

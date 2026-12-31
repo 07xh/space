@@ -2,9 +2,10 @@
 export const publicProjects = [
 	{
 		title: "学序",
-		status: "Windows 桌面应用 · Tauri 2 · GPL-3.0",
+		status: "Windows · Tauri 2",
 		description:
-			"Tauri 2 + Python Sidecar 零端口多平台网课桌面端：统一管理学习通、知到、雨课堂与 U校园，支持三态真落库核验、托盘静默挂机与本地断点续跑。",
+			"把学习通、知到和雨课堂的网课放进同一个队列。学序会核对平台记录，确认后才标记完成。U校园仅同步进度。",
+		highlights: ["托盘运行", "断点续跑", "凭据本机加密"],
 		image: "/project-media/promo-studyflow.svg",
 		alt: "学序产品宣传图",
 		href: "/projects/studyflow/",
@@ -16,9 +17,10 @@ export const publicProjects = [
 	},
 	{
 		title: "校园通 MCP",
-		status: "只读 MCP · 可自部署",
+		status: "ChatGPT · 可自部署",
 		description:
-			"公开源码，支持 ChatGPT Sites 与标准 OAuth MCP 自部署。36 项只读工具涵盖所有高校通用的学习通查询（24 项）与可选的华水公告、青果教务及一卡通扩展（12 项）。",
+			"用 24 项通用工具查学习通课表、待交作业和教师附件。华水另有 12 项扩展，能查空教室、宿舍剩余电量和校园卡余额。",
+		highlights: ["36 项只读工具", "每周简报", "附件解析"],
 		image: "/project-media/promo-campus-connect.svg",
 		alt: "校园通 MCP 对话使用示意图",
 		href: "/projects/campus-connect/",
@@ -31,9 +33,10 @@ export const publicProjects = [
 	},
 	{
 		title: "微信记忆",
-		status: "Windows 本地只读工作台 · 滴答清单 · 远程 MCP",
+		status: "Windows · MCP",
 		description:
-			"独立单仓（07xh/wechat-memory）：Windows 本机只读检索授权群与 8 类附件、14 类规则对账滴答清单，并由 Cloudflare 控制面提供隔离 /mcp 与 /ui。",
+			"在电脑上搜索微信群聊和附件，把通知与滴答清单逐条核对。改期和取消的消息留给你复核，默认不会改动清单。",
+		highlights: ["微信只读", "本地 OCR", "待办去重"],
 		image: "/project-media/promo-wechat-task-sync.svg",
 		alt: "微信记忆流程：Windows 本地只读检索、滴答清单对账与 Cloudflare 隔离控制面",
 		href: "/projects/wechat-task-sync/",
@@ -45,9 +48,10 @@ export const publicProjects = [
 	},
 	{
 		title: "KingoAssistant",
-		status: "Windows 独立 EXE · 纯 HTTP 协议引擎",
+		status: "Windows · 独立 EXE",
 		description:
-			"面向华水青果教务系统的纯 HTTP 协议级抢课引擎：±50ms 校时与 TLS 预热、双层防封令牌桶、3 门课 0.67s 并发流水线与 SQLite WAL 防误选核验。",
+			"在华水青果教务系统里安排首选和备选课，首选满员时按顺序尝试备选。同组只选一门，最后对照已选名单核实教学班。",
+		highlights: ["志愿互斥", "结果回读", "离线日志"],
 		image: "/project-media/promo-kingo-assistant.svg",
 		alt: "KingoAssistant 华水青果全自动抢课桌面端核心引擎与 12 项功能一览",
 		href: "/projects/kingo-assistant/",
