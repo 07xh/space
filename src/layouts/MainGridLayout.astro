@@ -13,12 +13,20 @@ import {
 	spineModelConfig,
 } from "@/config";
 import { LinkPresets } from "@/constants/link-presets";
+import { registerPageIcons } from "@/utils/icon-sprite";
 import type { RelatedPostCard } from "@/utils/related-posts";
 import Layout from "./Layout.astro";
 
 import "@/styles/markdown.css";
 import "@/styles/expressive-code.css";
 import "@/styles/toc.css";
+
+// 直达任意内页也应完整显示常驻工具栏。
+registerPageIcons(Astro.locals, [
+	"material-symbols:tune-rounded",
+	"mdi:monitor",
+	"fa7-solid:arrow-up-right-from-square",
+]);
 
 interface Props {
 	title?: string;

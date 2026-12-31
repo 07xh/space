@@ -1,10 +1,55 @@
+.about-page .about-intro {
+	padding: var(--space-pad);
+}
+.about-intro.custom-md h2:first-child {
+	margin-top: 0;
+	letter-spacing: -.035em;
+}
+.about-intro.custom-md > section > p {
+	max-width: 48em;
+	margin-block: .75em;
+	line-height: 1.85;
+}
+.about-intro.custom-md > section > ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: var(--space-gap) 0 0;
+	padding: 0;
+	list-style: none;
+}
+.about-intro.custom-md > section > ul > li {
+	margin: 0;
+	padding: 0;
+}
+.about-intro.custom-md > section > ul > li > a:not(.anchor) {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--control-size);
+	padding-inline: 18px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--page-bg);
+	color: var(--hp-ink);
+	font-size: .875rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+.about-intro.custom-md > section > ul > li > a .external-link__label {
+	border: 0;
+}
+.about-intro.custom-md > section > ul > li > a:not(.anchor):is(:hover, :focus-visible) {
+	background: var(--hp-ink);
+	color: var(--page-bg);
+}
+
 /* ==========================================================================
    关于页 · 更新日志链路图谱
    蛇形网格 + 行间回环箭头 + 悬停 SVG 虚线关联
    ========================================================================== */
 
 .about-page__changelog {
-	margin-top: 0.625rem;
+	margin-top: var(--space-section-gap);
 }
 
 .changelog {
@@ -105,7 +150,7 @@
 	overflow: hidden;
 	border: 1px solid color-mix(in oklch, var(--article-title-marker) 35%, transparent);
 	border-radius: 999px;
-	background: #fafafa;
+	background: var(--hp-bar);
 	box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
 	color: var(--article-title-marker);
 	font-size: 0.6875rem;
@@ -125,10 +170,6 @@
 .changelog-wire-label.is-in {
 	opacity: 1;
 	visibility: visible;
-}
-
-:root.dark .changelog-wire-label {
-	background: #161616;
 }
 
 @keyframes changelog-dash {
@@ -167,18 +208,14 @@
 	padding: 0.875rem 1rem;
 	overflow: hidden;
 	border: 0;
-	border-radius: var(--radius-medium);
-	background: #fafafa;
+	border-radius: var(--space-radius);
+	background: var(--hp-bar);
 	text-align: start;
 	cursor: pointer;
 	transition:
 		transform 0.18s ease,
 		box-shadow 0.18s ease,
 		background-color 0.18s ease;
-}
-
-:root.dark .changelog-card__inner {
-	background: #161616;
 }
 
 .changelog-card__inner:hover {
@@ -499,15 +536,11 @@ a.changelog-card__page-chip:hover {
 	align-items: baseline;
 	padding: 0.625rem 0.875rem;
 	border: 0;
-	border-radius: var(--radius-medium);
-	background: #fafafa;
+	border-radius: var(--space-radius);
+	background: var(--hp-bar);
 	text-align: start;
 	cursor: pointer;
 	transition: background-color 0.18s ease;
-}
-
-:root.dark .changelog-dialog__related-btn {
-	background: #161616;
 }
 
 .changelog-dialog__related-btn:hover {

@@ -61,6 +61,17 @@ export function registerPageIcon(
 	return meta;
 }
 
+/** 布局、异步内容的图标可能晚于精灵渲染，先在对应页面的 frontmatter 登记。 */
+export function registerPageIcons(
+	locals: unknown,
+	names: readonly string[],
+): void {
+	if (typeof locals !== "object" || locals === null) return;
+	for (const name of names) {
+		registerPageIcon(locals as Record<string, unknown>, name);
+	}
+}
+
 /**
  * 获取当前页面已登记的全部唯一图标 symbol，供页面底部 <IconSprite /> 一次性输出。
  */

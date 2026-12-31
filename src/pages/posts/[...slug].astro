@@ -36,6 +36,7 @@ import { homeConfig } from "@/config/homeConfig";
 import { siteConfig } from "@/config/siteConfig";
 import { buildCoverImage, COVER_IMAGE_WIDTH } from "@/utils/cover-image";
 import { formatDateI18n, formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { registerPageIcons } from "@/utils/icon-sprite";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
 import { isPublicWikiPost, toWikiPath } from "@/utils/llm-wiki";
 import { renderPostCached } from "@/utils/post-render";
@@ -64,7 +65,14 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const examSolutions = entry.data.examSolutions ?? /<div\b[^>]*\bjnu-exam-card\b|<details\b[^>]*\bjnu-exam-solution\b/i.test(entry.body ?? "");
+if (entry.data.password) {
+	registerPageIcons(Astro.locals, ["material-symbols:shield-lock"]);
+}
+const examSolutions =
+	entry.data.examSolutions ??
+	/<div\b[^>]*\bjnu-exam-card\b|<details\b[^>]*\bjnu-exam-solution\b/i.test(
+		entry.body ?? "",
+	);
 const { Content, remarkPluginFrontmatter } = await renderPostCached(entry);
 const publishedDateLabel = formatDateI18n(entry.data.published, false, true);
 
@@ -399,7 +407,7 @@ const serializedJsonLd = serializeJsonLd(jsonLd);
       const categoryName = entry.data.category?.trim() || i18n(I18nKey.uncategorized);
       const tags = (entry.data.tags ?? []).filter((tag) => tag.trim());
       return (
-        <div class="post-accordion mb-8" data-post-accordion>
+        <div class="post-accordion space-paper mb-8" data-post-accordion>
           {siteConfig.showLastModified && (
             <section class="post-accordion__item">
               <div class="post-accordion__static">

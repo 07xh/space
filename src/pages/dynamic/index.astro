@@ -1,34 +1,46 @@
 ---
-import {getCollection, render} from "astro:content";
-import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getCollection, render } from "astro:content";
 import PageTitle from "@/components/common/PageTitle.astro";
 import MomentCard from "@/components/moments/MomentCard.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import "@/styles/features/moments.css";
 // The rendering follows fqzlr's published MomentCard component and CSS,
 // replacing only its original author's hardcoded items with real 07xh Markdown.
-const entries=(await getCollection("dynamic", ({data}) => !data.draft)).sort((a,b)=>
-  Number(b.data.pinned)-Number(a.data.pinned)||
-  b.data.published.getTime()-a.data.published.getTime()
+const entries = (
+	await getCollection("dynamic", ({ data }) => !data.draft)
+).sort(
+	(a, b) =>
+		Number(b.data.pinned) - Number(a.data.pinned) ||
+		b.data.published.getTime() - a.data.published.getTime(),
 );
 // Read external images and the admin uploader's /uploads/ assets into the existing grid.
 // The theme's FancyboxManager handles opening and navigation.
-const markdownImages = (body: string) => Array.from(
-  body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/uploads\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp|gif))(?:\s+["'][^"']*["'])?\)/g),
-  match => match[2]
+const markdownImages = (body: string) =>
+	Array.from(
+		body.matchAll(
+			/!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/uploads\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp|gif))(?:\s+["'][^"']*["'])?\)/g,
+		),
+		(match) => match[2],
+	);
+const cards = await Promise.all(
+	entries.map(async (e) => ({
+		moment: {
+			id: "dynamic-" + e.id.replace(/[^a-zA-Z0-9_-]/g, "-"),
+			author: "小慌",
+			published: e.data.published.toISOString(),
+			pinned: e.data.pinned,
+			location: e.data.location,
+			images: markdownImages(e.body ?? ""),
+			tags: [],
+			body: e.body ?? "",
+		},
+		Content: (await render(e)).Content,
+	})),
 );
-const cards=await Promise.all(entries.map(async e=>({
-  moment:{
-    id:"dynamic-"+e.id.replace(/[^a-zA-Z0-9_-]/g,"-"),
-    author:"小慌",
-    published:e.data.published.toISOString(),pinned:e.data.pinned,
-    location:e.data.location,images:markdownImages(e.body??""),tags:[],body:e.body??""
-  },
-  Content:(await render(e)).Content
-})));
 ---
 <MainGridLayout title="动态" description="开发与学习中的简短记录" hasOwnH1={true}>
-  <div class="moments-page card-base z-10 px-4 py-6 md:px-9 relative w-full">
-    <div class="mb-8">
+  <div class="moments-page space-page relative z-10">
+    <div>
       <PageTitle title="动态" eyebrow="Moments" description="开发、学习和日常的简短记录" variant="stacked"/>
     </div>
     <div class="moments-body">
@@ -37,7 +49,7 @@ const cards=await Promise.all(entries.map(async e=>({
           {cards.map(({moment,Content})=><MomentCard {moment}><Content /></MomentCard>)}
         </div>
       ) : (
-        <div class="py-16 text-center text-sm text-(--content-meta)">
+        <div class="space-empty space-paper">
           暂无公开动态，后续会在这里记录开发与学习片段。
         </div>
       )}
@@ -47,14 +59,14 @@ const cards=await Promise.all(entries.map(async e=>({
 <style is:global>
   /* Only bridge theme variables; keep fqzlr's full existing card CSS. */
   .moments-page{
-    --moments-surface:var(--card-bg);
+    --moments-surface:var(--hp-bar);
     --moments-soft:var(--page-bg);
-    --moments-border:var(--line-divider);
+    --moments-border:var(--card-border);
     --moments-border-width:1px;
-    --moments-radius-card:16px;
-    --moments-gap-card:14px;
-    --moments-padding-card:18px;
-    --moments-avatar-ring:var(--line-divider);
+    --moments-radius-card:var(--space-radius);
+    --moments-gap-card:var(--space-gap);
+    --moments-padding-card:var(--space-pad);
+    --moments-avatar-ring:var(--card-border);
     --text-primary:var(--deep-text);
     --text-secondary:var(--content-meta);
   }

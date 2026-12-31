@@ -1,69 +1,23 @@
-/* 页脚在 Swup 容器外，只在项目目录存在时与卡片共享配色和宽度。 */
-#main-grid-wrapper:has(.project-shelf) {
-	--shelf-ink: #13171e;
-	--shelf-secondary: #3c4859;
-	--shelf-blue: #215def;
-	--shelf-space: clamp(16px, 1.65vw, 26px);
-
-	#main-grid, .site-footer__inner {
-		max-width: 77rem;
-	}
-
-	/* 跟随正文的 md:px-6，底部给右下角的返回顶部按钮留位。 */
-	@media (min-width: 48rem) {
-		.site-footer__inner {
-			padding-inline: var(--space-6);
-			padding-bottom: calc(5rem + env(safe-area-inset-bottom));
-		}
-	}
-
-	.site-footer {
-		--deep-text: var(--shelf-ink);
-		--content-meta: var(--shelf-secondary);
-		--primary: var(--shelf-blue);
-		--link-color: var(--shelf-ink);
-		--line-divider: var(--card-border);
-		margin-top: var(--shelf-space);
-		background: transparent;
-	}
-}
-
-.project-shelf {
-	color: var(--shelf-ink);
-	padding-top: clamp(40px, 6.2vh, 88px);
-}
-
 .shelf-head {
 	display: flex;
 	align-items: end;
 	justify-content: space-between;
 	gap: 12px;
-	margin-bottom: clamp(24px, 2.3vw, 36px);
 }
 
-.shelf-kicker, .shelf-meta {
+.shelf-meta {
 	display: flex;
 	align-items: center;
-	font-family: var(--font-code, ui-monospace), Consolas, monospace;
+	font-family: var(--hp-mono);
 	font-size: 13px;
 	font-weight: 600;
 	line-height: 1.4;
-}
-
-.shelf-kicker {
-	gap: 10px;
-	margin: 0 0 12px;
-	color: var(--shelf-blue);
-	text-transform: uppercase;
-	letter-spacing: .14em;
 }
 
 .shelf-head h1 {
 	display: flex;
 	align-items: start;
 	gap: 14px;
-	font: 800 clamp(38px, 4vw, 56px)/1.15 "PingFang SC","Microsoft YaHei",sans-serif;
-	letter-spacing: -.058em;
 }
 
 .shelf-head sup {
@@ -95,7 +49,7 @@
 	min-width: 44px;
 	height: 44px;
 	border-radius: inherit;
-	font: 600 14px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;
+	font: 600 14px/1.2 var(--space-font);
 	cursor: pointer;
 	transition: color .18s, background-color .18s, box-shadow .18s;
 }
@@ -108,24 +62,19 @@
 }
 
 .shelf-item:focus-visible, .shelf-modes label:has(input:focus-visible) {
-	outline: 3px solid var(--shelf-blue);
+	outline: 3px solid var(--hp-action);
 	outline-offset: 3px;
 }
 
 .shelf-grid {
 	display: grid;
 	grid-template-columns: repeat(2,minmax(0,1fr));
-	gap: var(--shelf-space);
+	gap: var(--space-gap);
 	list-style: none;
 	padding: 0;
 	margin: 0;
 }
 .shelf-grid li { min-width: 0; container-type: inline-size; }
-
-.shelf-item[data-piece="player"] { --tint: #dceaff; --accent: #1556ce; }
-.shelf-item[data-piece="cap"] { --tint: #fff0c3; --accent: #97580a; }
-.shelf-item[data-piece="chat"] { --tint: #d5f5e4; --accent: #00734a; }
-.shelf-item[data-piece="key"] { --tint: #ffe1d5; --accent: #bc3919; }
 
 .shelf-item {
 	--pad: clamp(24px, 6cqi, 40px);
@@ -181,7 +130,7 @@
 
 .shelf-meta {
 	gap: 11px;
-	color: var(--shelf-secondary);
+	color: var(--hp-text);
 	letter-spacing: -.02em;
 }
 .shelf-index {
@@ -200,7 +149,7 @@
 }
 
 .shelf-item h2 {
-	font: 750 clamp(26px, 6.2cqi, 38px)/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+	font: 750 clamp(26px, 6.2cqi, 38px)/1.2 var(--space-font);
 	letter-spacing: -.045em;
 	margin: clamp(19px, 5.2cqi, 36px) 0 12px;
 }
@@ -208,7 +157,7 @@
 	max-width: 16em;
 	margin: 0;
 	font-size: clamp(14px, 2.75cqi, 16px);
-	color: var(--shelf-secondary);
+	color: var(--hp-text);
 	line-height: 1.68;
 	text-wrap: balance;
 }
@@ -283,16 +232,7 @@
 	grid-area: 1 / 4 / 3 / 5;
 }
 
-:root.dark #main-grid-wrapper:has(.project-shelf) {
-	--shelf-ink: #f5f7fb;
-	--shelf-secondary: #c5cdd8;
-	--shelf-blue: #86adff;
-}
 :root.dark .shelf-item { background: linear-gradient(112deg, #1a1c20 3%,var(--tint)); }
-:root.dark .shelf-item[data-piece="player"] { --tint: #183362; --accent: #98bfff; }
-:root.dark .shelf-item[data-piece="cap"] { --tint: #443418; --accent: #ffcf67; }
-:root.dark .shelf-item[data-piece="chat"] { --tint: #103e32; --accent: #72eabc; }
-:root.dark .shelf-item[data-piece="key"] { --tint: #51241e; --accent: #ff9876; }
 
 @media (max-width: 740px) {
 	.shelf-grid { grid-template-columns: minmax(0, 1fr); }
@@ -307,12 +247,10 @@
 	.project-shelf:has([value="list"]:checked) h2 { font-size: 20px; }
 }
 @media (max-width: 560px) {
-	.project-shelf { padding-top: 32px; }
 	.shelf-modes { margin: 0; padding: 3px; }
 	.shelf-modes label { padding: 0; }
 	.shelf-modes span { position: absolute; clip-path: inset(50%); }
-	.shelf-head h1 { font-size: clamp(29px, 8.5vw, 38px); gap: 8px; }
-	.shelf-kicker { font-size: 11px; margin-bottom: 8px; }
+	.shelf-head h1 { gap: 8px; }
 }
 @container (max-width: 440px) {
 	.shelf-item {

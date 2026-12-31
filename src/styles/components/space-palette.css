@@ -1,0 +1,96 @@
+/* 首页与项目页的配色是公共页面的基础，主题切换只替换颜色。 */
+:root {
+	--hp-ink: #13171e;
+	--hp-text: #3c4859;
+	--hp-muted: #526075;
+	--hp-action: #215def;
+	--hp-bar: #f2f3f5;
+	--hp-mono: var(--font-code, ui-monospace), Consolas, monospace;
+	--space-font: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+	--space-width: 77rem;
+	--space-gap: clamp(16px, 1.65vw, 26px);
+	--space-radius: clamp(22px, 2.25vw, 30px);
+	--space-pad: clamp(20px, 2.2vw, 32px);
+	--space-section-gap: clamp(24px, 2.3vw, 36px);
+	--space-top: clamp(40px, 6.2vh, 88px);
+	--space-blue: #dceaff;
+	--space-blue-ink: #1556ce;
+	--space-yellow: #fff0c3;
+	--space-yellow-ink: #97580a;
+	--space-green: #d5f5e4;
+	--space-green-ink: #00734a;
+	--space-coral: #ffe1d5;
+	--space-coral-ink: #bc3919;
+}
+:root.dark {
+	--hp-ink: #f5f7fb;
+	--hp-text: #c5cdd8;
+	--hp-muted: #adb9cc;
+	--hp-action: #86adff;
+	--hp-bar: #24262b;
+	--space-blue: #183362;
+	--space-blue-ink: #98bfff;
+	--space-yellow: #443418;
+	--space-yellow-ink: #ffcf67;
+	--space-green: #103e32;
+	--space-green-ink: #72eabc;
+	--space-coral: #51241e;
+	--space-coral-ink: #ff9876;
+}
+@media (max-width: 560px) {
+	:root { --space-top: 32px; --space-gap: 14px; }
+}
+
+.home-page, .space-page {
+	color: var(--hp-ink);
+	font-family: var(--space-font);
+}
+
+/* 项目按标识固定颜色。其他卡片按同级同类元素轮换，忽略列表的悬停指示器。 */
+:is(.home-page, .project-shelf) [data-piece="player"], .space-paper {
+	--tint: var(--space-blue);
+	--accent: var(--space-blue-ink);
+}
+:is(.home-page, .project-shelf) [data-piece="cap"], .space-series > .space-paper:nth-of-type(4n+2) {
+	--tint: var(--space-yellow);
+	--accent: var(--space-yellow-ink);
+}
+:is(.home-page, .project-shelf) [data-piece="chat"], .space-series > .space-paper:nth-of-type(4n+3) {
+	--tint: var(--space-green);
+	--accent: var(--space-green-ink);
+}
+:is(.home-page, .project-shelf) [data-piece="key"], .space-series > .space-paper:nth-of-type(4n) {
+	--tint: var(--space-coral);
+	--accent: var(--space-coral-ink);
+}
+
+.space-paper { border-radius: var(--space-radius); }
+.home-paper, .space-paper {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	background: linear-gradient(114deg, color-mix(in srgb, var(--tint), white 33%), var(--tint) 85%);
+}
+.home-paper::before, .space-paper::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	border-radius: inherit;
+	background: radial-gradient(circle, var(--accent) .85px, transparent 1.15px) 0 0/13px 13px;
+	mask-image: linear-gradient(110deg, transparent 31%, rgb(0 0 0 / .22));
+	pointer-events: none;
+}
+:root.dark :is(.home-paper, .space-paper) {
+	background: linear-gradient(112deg, #1a1c20 3%, var(--tint));
+}
+.space-empty {
+	padding: clamp(44px, 7vw, 90px) var(--space-pad);
+	color: var(--hp-text);
+	text-align: center;
+	line-height: 1.8;
+}
+:where(.space-page) :where(a, button, input):focus-visible {
+	outline: 3px solid var(--hp-action);
+	outline-offset: 3px;
+}

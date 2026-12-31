@@ -7,26 +7,10 @@ import HomeProjectShowcase from "@components/layout/HomeProjectShowcase.astro";
 import SiteStructuredData from "@/components/seo/SiteStructuredData.astro";
 import { siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { registerPageIcon } from "@/utils/icon-sprite";
 import "@/styles/components/home-data-layer.css";
 import "@/styles/components/home-hero.css";
 import "@/styles/components/home-section.css";
 import "@/styles/components/home-blinds.css";
-
-// 在布局输出图标精灵前登记首页导航使用的图标。
-function isIconContext(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null;
-}
-const locals = Astro.locals;
-if (isIconContext(locals)) {
-	for (const name of [
-		"material-symbols:tune-rounded",
-		"mdi:monitor",
-		"fa7-solid:arrow-up-right-from-square",
-	]) {
-		registerPageIcon(locals, name);
-	}
-}
 ---
 
 <MainGridLayout

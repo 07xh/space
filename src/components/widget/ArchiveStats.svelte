@@ -210,9 +210,9 @@ $: evaluationText = getEvaluation();
 </script>
 
 <section class="archive-stats">
-	<div class="archive-stats__grid">
+	<div class="archive-stats__grid space-series">
 		<div
-			class="archive-stats__metric"
+			class="archive-stats__metric space-paper"
 			role="group"
 			aria-label={`${scopePostsLabel}: ${formatNumber(displayedScopePosts)}`}
 		>
@@ -221,7 +221,7 @@ $: evaluationText = getEvaluation();
 		</div>
 		{#if displayedWritingSpanDays !== null}
 			<div
-				class="archive-stats__metric"
+				class="archive-stats__metric space-paper"
 				role="group"
 				aria-label={`${writingSpanLabel}: ${formatNumber(displayedWritingSpanDays)}`}
 			>
@@ -230,7 +230,7 @@ $: evaluationText = getEvaluation();
 			</div>
 		{/if}
 		<div
-			class="archive-stats__metric"
+			class="archive-stats__metric space-paper"
 			role="group"
 			aria-label={`${monthPostsLabel}: ${formatNumber(displayedMonthPosts)}`}
 		>
@@ -238,7 +238,7 @@ $: evaluationText = getEvaluation();
 			<span class="archive-stats__label">{monthPostsLabel}</span>
 		</div>
 		<div
-			class="archive-stats__metric"
+			class="archive-stats__metric space-paper"
 			role="group"
 			aria-label={`${progressLabel}: ${progressValue}`}
 		>
