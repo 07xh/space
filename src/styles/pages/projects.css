@@ -1,15 +1,36 @@
-/* 只为项目目录放宽内容区，Swup 离开页面时跟随 DOM 恢复。 */
-#main-grid:has(.project-shelf) {
-	max-width: 77rem;
-}
-
-.project-shelf {
+/* 页脚在 Swup 容器外，只在项目目录存在时与卡片共享配色和宽度。 */
+#main-grid-wrapper:has(.project-shelf) {
 	--shelf-ink: #13171e;
 	--shelf-secondary: #3c4859;
 	--shelf-blue: #215def;
 	--shelf-space: clamp(16px, 1.65vw, 26px);
+
+	#main-grid, .site-footer__inner {
+		max-width: 77rem;
+	}
+
+	/* 跟随正文的 md:px-6，底部给右下角的返回顶部按钮留位。 */
+	@media (min-width: 48rem) {
+		.site-footer__inner {
+			padding-inline: var(--space-6);
+			padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+		}
+	}
+
+	.site-footer {
+		--deep-text: var(--shelf-ink);
+		--content-meta: var(--shelf-secondary);
+		--primary: var(--shelf-blue);
+		--link-color: var(--shelf-ink);
+		--line-divider: var(--card-border);
+		margin-top: var(--shelf-space);
+		background: transparent;
+	}
+}
+
+.project-shelf {
 	color: var(--shelf-ink);
-	padding-block: clamp(40px, 6.2vh, 88px) clamp(50px, 7vw, 110px);
+	padding-top: clamp(40px, 6.2vh, 88px);
 }
 
 .shelf-head {
@@ -262,7 +283,7 @@
 	grid-area: 1 / 4 / 3 / 5;
 }
 
-:root.dark .project-shelf {
+:root.dark #main-grid-wrapper:has(.project-shelf) {
 	--shelf-ink: #f5f7fb;
 	--shelf-secondary: #c5cdd8;
 	--shelf-blue: #86adff;
@@ -286,7 +307,7 @@
 	.project-shelf:has([value="list"]:checked) h2 { font-size: 20px; }
 }
 @media (max-width: 560px) {
-	.project-shelf { padding-block: 32px 64px; }
+	.project-shelf { padding-top: 32px; }
 	.shelf-modes { margin: 0; padding: 3px; }
 	.shelf-modes label { padding: 0; }
 	.shelf-modes span { position: absolute; clip-path: inset(50%); }
