@@ -56,7 +56,13 @@
 }
 
 .related-posts--bottom .related-card {
+	min-width: 0;
 	flex: 1 1 auto;
+	border-radius: var(--space-radius);
+}
+.related-posts--bottom .related-card--text {
+	padding: clamp(14px, 2vw, 22px);
+	overflow-wrap: anywhere;
 }
 
 /* 底部横向布局：统一 16/10 裁切（压过内联的自然宽高比），整行高度一致 */
@@ -126,7 +132,7 @@
 
 /* 无封面：纯色文字卡（dark 由变量自动适配） */
 .related-card--text {
-	background: var(--article-surface-bg);
+	background: var(--hp-bar);
 	padding: 0.6rem 0.75rem;
 }
 
@@ -138,16 +144,19 @@
 
 .related-card--text .related-card__title {
 	font-size: 0.92rem;
-	font-weight: 500;
+	font-weight: 650;
 	color: var(--deep-text);
 	line-height: 1.4;
 }
 
 .related-card--text .related-card__meta {
 	font-size: 0.74rem;
-	color: var(--meta-divider);
+	color: var(--content-meta);
 }
 
+.related-card--text:is(:hover, :focus-visible) .related-card__title {
+	color: var(--hp-action);
+}
 .related-card:hover .related-card__title {
 	text-decoration: underline;
 }

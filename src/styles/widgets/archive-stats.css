@@ -1,83 +1,62 @@
 .archive-stats {
-	margin: 0 0 1.25rem;
-	padding: 0 0.25rem;
-	color: var(--deep-text);
+	margin-bottom: var(--space-section-gap);
+	color: var(--hp-ink);
 }
 
 .archive-stats__grid {
-	display: flex;
-	width: max-content;
-	max-width: 100%;
-	gap: 1.5rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: var(--space-gap);
 }
 
 .archive-stats__metric {
-	flex: 0 0 6rem;
 	min-width: 0;
+	padding: clamp(18px, 2vw, 28px);
 }
 
 .archive-stats__value {
 	display: block;
-	min-height: 2.2rem;
-	font-size: 2rem;
-	font-weight: 400;
+	font-size: clamp(30px, 3.4vw, 48px);
+	font-weight: 800;
 	line-height: 1.1;
-	letter-spacing: 0;
+	letter-spacing: -.04em;
 	font-variant-numeric: tabular-nums;
+	color: var(--accent);
+	overflow-wrap: anywhere;
 }
 
 .archive-stats__label,
 .archive-stats__goal {
 	display: block;
-	line-height: 1.45;
-	text-wrap: balance;
+	line-height: 1.5;
 	overflow-wrap: anywhere;
 }
 
 .archive-stats__label {
-	margin-top: 0.55rem;
-	font-size: 0.85rem;
-	color: color-mix(in oklch, var(--deep-text) 58%, transparent);
+	margin-top: .625rem;
+	font-size: .9375rem;
+	font-weight: 600;
 }
 
 .archive-stats__goal {
-	margin-top: 0.15rem;
-	font-size: 0.72rem;
-	color: color-mix(in oklch, var(--deep-text) 42%, transparent);
+	margin-top: .125rem;
+	font-size: .8125rem;
+	color: var(--hp-text);
 }
 
 .archive-stats__evaluation {
 	margin: 1rem 0 0;
-	font-size: 0.82rem;
-	line-height: 1.7;
-	color: color-mix(in oklch, var(--deep-text) 52%, transparent);
+	font-size: .9375rem;
+	line-height: 1.75;
+	color: var(--hp-text);
 }
 
-@media (max-width: 768px) {
-	.archive-stats {
-		margin-bottom: 1rem;
-		padding-inline: 0;
-	}
-
-	.archive-stats__grid {
-		gap: 0.75rem;
-	}
-
-	.archive-stats__metric {
-		flex-basis: 5rem;
-	}
-
-	.archive-stats__value {
-		font-size: 1.45rem;
-	}
-
-	.archive-stats__label {
-		font-size: 0.75rem;
-	}
+@media (max-width: 740px) {
+	.archive-stats__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.archive-stats__metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
+	.archive-stats__label, .archive-stats__evaluation { font-size: .875rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.archive-stats__value {
-		transition: none;
-	}
+	.archive-stats__value { transition: none; }
 }

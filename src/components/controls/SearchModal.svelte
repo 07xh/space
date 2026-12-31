@@ -481,7 +481,7 @@ $effect(() => {
 		height: 3.5rem;
 		border-radius: 9999px;
 		overflow: hidden;
-		background: #fff;
+		background: var(--page-bg);
 		box-shadow:
 			0px 2px 3px -1px rgba(0, 0, 0, 0.1),
 			0px 1px 0px 0px rgba(25, 28, 33, 0.02),
@@ -489,8 +489,8 @@ $effect(() => {
 		transition: background-color 0.2s;
 	}
 
-	:root.dark .search-input-wrapper {
-		background: #282828;
+	.search-input-wrapper:focus-within {
+		outline: 3px solid var(--hp-action);
 	}
 
 	.search-canvas {
@@ -521,13 +521,9 @@ $effect(() => {
 		border: none;
 		background: transparent;
 		font-size: 1rem;
-		color: #000;
+		color: var(--hp-ink);
 		padding: 0 3rem 0 1.5rem;
 		outline: none;
-	}
-
-	:root.dark .search-input {
-		color: #dadada;
 	}
 
 	.search-input.text-transparent {
@@ -550,27 +546,17 @@ $effect(() => {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: #000;
-		color: #fff;
+		background: var(--hp-ink);
+		color: var(--page-bg);
 		border: none;
 		cursor: pointer;
 		transition: background-color 0.2s, opacity 0.2s;
 	}
 
 	.search-submit-btn:disabled {
-		background: #e5e5e5;
-		color: #a3a3a3;
+		background: var(--hp-bar);
+		color: var(--hp-muted);
 		cursor: default;
-	}
-
-	:root.dark .search-submit-btn {
-		background: #1c1c1c;
-		color: #b3b3b3;
-	}
-
-	:root.dark .search-submit-btn:disabled {
-		background: #282828;
-		color: #555555;
 	}
 
 	.search-placeholder {
@@ -580,7 +566,7 @@ $effect(() => {
 		align-items: center;
 		pointer-events: none;
 		padding-left: 1.5rem;
-		color: #a3a3a3;
+		color: var(--hp-muted);
 		font-size: 1rem;
 		overflow: hidden;
 		white-space: nowrap;
@@ -596,8 +582,8 @@ $effect(() => {
 	/* ── Search Results ── */
 	.search-results {
 		margin-top: 0.75rem;
-		background: #fff;
-		border-radius: 1rem;
+		background: var(--page-bg);
+		border-radius: var(--space-radius);
 		padding: 0.5rem;
 		max-height: 50vh;
 		overflow-y: auto;
@@ -608,7 +594,6 @@ $effect(() => {
 	}
 
 	:root.dark .search-results {
-		background: #161616;
 		box-shadow:
 			0 8px 32px -4px rgba(0, 0, 0, 0.5),
 			0 2px 8px rgba(0, 0, 0, 0.3);
@@ -617,31 +602,23 @@ $effect(() => {
 	.search-result-item {
 		display: block;
 		padding: 0.625rem 0.875rem;
-		border-radius: 0.75rem;
+		border-radius: calc(var(--space-radius) - .5rem);
 		text-decoration: none;
 		color: inherit;
 		transition: background-color 0.15s;
 	}
 
 	.search-result-item:hover {
-		background: rgba(0, 0, 0, 0.04);
-	}
-
-	:root.dark .search-result-item:hover {
-		background: rgba(255, 255, 255, 0.06);
+		background: var(--hp-bar);
 	}
 
 	.search-result-title {
 		font-size: 1rem;
 		font-weight: 700;
-		color: #171717;
+		color: var(--hp-ink);
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
-	}
-
-	:root.dark .search-result-title {
-		color: #dadada;
 	}
 
 	.search-result-item:hover .search-result-title {
@@ -660,13 +637,9 @@ $effect(() => {
 
 	.search-result-excerpt {
 		font-size: 0.875rem;
-		color: #737373;
+		color: var(--hp-muted);
 		margin-top: 0.25rem;
 		line-height: 1.5;
-	}
-
-	:root.dark .search-result-excerpt {
-		color: #b3b3b3;
 	}
 
 	.search-result-excerpt :global(mark) {
@@ -683,22 +656,18 @@ $effect(() => {
 		font-weight: 600;
 		color: var(--primary, #3b82f6);
 		text-decoration: none;
-		border-radius: 0.75rem;
+		border-radius: calc(var(--space-radius) - .5rem);
 		transition: background-color 0.15s;
 	}
 
 	.search-result-more:hover {
-		background: rgba(0, 0, 0, 0.04);
-	}
-
-	:root.dark .search-result-more:hover {
-		background: rgba(255, 255, 255, 0.06);
+		background: var(--hp-bar);
 	}
 
 	.search-result-empty {
 		padding: 1rem;
 		text-align: center;
-		color: #a3a3a3;
+		color: var(--hp-muted);
 		font-size: 0.875rem;
 	}
 

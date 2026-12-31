@@ -130,8 +130,12 @@ html:has(.page-404) .site-footer {
 .page-404__home {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.25rem;
-	color: var(--deep-text);
+	gap: .5rem;
+	min-height: var(--control-size);
+	padding: 0 20px;
+	border-radius: 999px;
+	background: var(--hp-ink);
+	color: var(--page-bg);
 	font-size: 0.9375rem;
 	font-weight: 700;
 	line-height: 1;

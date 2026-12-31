@@ -1,46 +1,26 @@
 .post-hero {
   position: relative;
-  width: 100%;
 }
 
 .post-hero__content {
-  --post-hero-inline-pad: 1.25rem;
   display: flex;
   flex-direction: column;
-  /* 返回行靠左贴正文左缘，标题单独占行并居中 */
   align-items: flex-start;
-  text-align: start;
-  /* 导航栏与返回行之间留出一段明显空白，避免标题区顶在导航条下沿 */
-  padding: 2.5rem var(--post-hero-inline-pad) 0.5rem;
-}
-
-@media (min-width: 768px) {
-  .post-hero__content {
-    --post-hero-inline-pad: 2rem;
-    padding: 4rem var(--post-hero-inline-pad) 0.75rem;
-  }
+  padding-block: var(--space-top) .75rem;
+  font-family: var(--space-font);
 }
 
 .post-hero__title {
   width: 100%;
-  font-weight: 700;
-  font-size: 1.5rem;
+  font-size: clamp(24px, 3.2vw, 42px);
+  font-weight: 800;
   line-height: 1.3;
-  color: var(--deep-text);
+  letter-spacing: -.04em;
+  color: var(--hp-ink);
   text-align: center;
-  /* 居中排版本身不带侧向呼吸，标题文字要离开发卡左右缘（窄屏留 0.5rem） */
-  padding-inline: 0.5rem;
-  margin-bottom: 0.75rem;
-  word-break: break-word;
-}
-
-@media (min-width: 768px) {
-  .post-hero__title {
-    font-size: 2.25rem;
-    line-height: 2.75rem;
-    /* 叠加 hero 自身的 2rem 内边距，标题左右各离卡缘约 4.5rem */
-    padding-inline: 2.5rem;
-  }
+  text-wrap: balance;
+  margin-bottom: .75rem;
+  overflow-wrap: anywhere;
 }
 
 /* 元信息已整体下沉到 post-accordion，这里只留分享弹窗的宿主与内部样式。
@@ -282,10 +262,7 @@
 }
 
 /* ============================================
-   许可协议卡：撕纸毛边面板。描边和底色都挪到 __surface 这一层，
-   由共用的 --paper-deckle-filter 推出凹凸纸口 —— 所以这里既没有 border 也没有圆角。
-   __body / __actions 各带一层 surface，父级 isolation 兜住负 z-index；
-   滤镜只吃 surface，文字层不参与，否则正文会跟着抖。
+   许可协议卡与正文信息面板共用圆角，底部操作条单独保留。
    ============================================ */
 .license-card {
   position: relative;
@@ -301,13 +278,14 @@
   position: absolute;
   inset: 0;
   z-index: -10;
-  background: var(--card-surface);
+  background: var(--hp-bar);
+  border-radius: var(--space-radius);
   pointer-events: none;
-  filter: var(--paper-deckle-filter);
 }
 
 .license-card__surface--actions {
-  background: var(--article-surface-bg);
+  border-radius: 0 0 var(--radius-large) var(--radius-large);
+  background: var(--space-blue);
 }
 
 /* CC 水印要溢出裁切，所以单独包这一层；surface 在它外面，不受 overflow 影响 */
@@ -315,7 +293,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 1.25rem;
+  border-radius: var(--space-radius);
+  padding: var(--space-pad);
 }
 
 .license-card__title {
@@ -496,7 +475,7 @@
 }
 
 /* ============================================
-   底部上一篇 / 下一篇：分隔线之下的两条无边框文字链
+   底部上一篇 / 下一篇
    ============================================ */
 .post-pager {
   display: flex;
@@ -516,7 +495,11 @@
   gap: 0.4rem;
   min-width: 0;
   max-width: 100%;
-  color: var(--content-meta);
+  min-height: var(--control-size);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--hp-bar);
+  color: var(--hp-text);
   text-decoration: none;
   transition: color 160ms ease-out;
 }
@@ -533,7 +516,6 @@
 .post-pager__link:focus-visible {
   outline: 2px solid var(--link-color);
   outline-offset: 3px;
-  border-radius: var(--radius-small);
 }
 
 .post-pager__icon {

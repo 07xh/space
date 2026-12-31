@@ -15,18 +15,20 @@
   --pa-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --pa-content-lift: -0.375rem;
   --pa-content-blur: 2px;
-  --pa-inline-pad: 1.125rem;
+  --pa-inline-pad: var(--space-pad);
+  font-family: var(--space-font);
+  color: var(--hp-text);
+  --content-meta: var(--hp-text);
+  --line-divider: var(--card-border);
 }
 
-/* 整组一张纸：底色与毛边画在 .post-accordion 的 ::before 上，五段同宽同内缩。
-   段与段之间只留一条行内细线，两端收进内边距里 —— 细线不顶到纸边，
-   免得被撕口咬断后露出线头。外框的顶边与末段底边不再画线，那是纸自己的边 */
-.post-accordion {
+/* 相册详情也复用折叠面板，保留其原来的纸张背景。 */
+.post-accordion:not(.space-paper) {
   position: relative;
   isolation: isolate;
 }
 
-.post-accordion::before {
+.post-accordion:not(.space-paper)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -266,7 +268,7 @@
   outline-offset: 2px;
 }
 
-/* 分类芯片：与归档面板、文章列表卡同一套 oklch 派生（hue 由 getCategoryHue 给到） */
+/* 分类芯片：与归档面板同一套 oklch 派生（hue 由 getCategoryHue 给到） */
 .post-accordion__term-link--category {
   border-color: color-mix(
     in oklch,

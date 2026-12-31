@@ -1,4 +1,5 @@
 ---
+import PageTitle from "@components/common/PageTitle.astro";
 import AdvancedSearch from "@components/pages/AdvancedSearch.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -12,8 +13,11 @@ const description = i18n(I18nKey.searchDescription);
 ---
 
 <MainGridLayout title={title} description={description} hasOwnH1={true} robots="noindex,follow">
-    <div class="min-h-[80vh]">
-        <AdvancedSearch client:load title={title} description={motto} />
+    <div class="space-page min-h-[80vh]">
+        <header>
+            <PageTitle title={title} eyebrow="Search" description={motto} variant="stacked" />
+        </header>
+        <AdvancedSearch client:load />
     </div>
 </MainGridLayout>
 
@@ -32,7 +36,8 @@ const description = i18n(I18nKey.searchDescription);
                     "excerptLength": 20
                 });
                 window.pagefind = pagefind;
-                window.dispatchEvent(new Event('pagefindready'));
+                // 与导航搜索共用 document 事件，确保组件先挂载时也能收到通知。
+                document.dispatchEvent(new Event('pagefindready', { bubbles: true }));
             } catch (error) {
                 console.warn("Pagefind script not found or failed to load.");
                 window.dispatchEvent(new Event('pagefindloaderror'));

@@ -6,15 +6,6 @@
 	scroll-margin-top: 0;
 	isolation: isolate;
 }
-.home-page {
-	--hp-ink: #13171e;
-	--hp-text: #3c4859;
-	--hp-action: #215def;
-	--hp-bar: #f2f3f5;
-	--hp-mono: var(--font-code, ui-monospace), Consolas, monospace;
-	color: var(--hp-ink);
-	font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-}
 .home-projects {
 	position: relative;
 	display: grid;
@@ -22,20 +13,6 @@
 	place-items: center;
 	padding: 56px 24px 76px;
 }
-.home-page [data-piece="player"] { --tint: #dceaff; --accent: #1556ce; }
-.home-page [data-piece="cap"] { --tint: #fff0c3; --accent: #97580a; }
-.home-page [data-piece="chat"] { --tint: #d5f5e4; --accent: #00734a; }
-.home-page [data-piece="key"] { --tint: #ffe1d5; --accent: #bc3919; }
-:root.dark .home-page {
-	--hp-ink: #f5f7fb;
-	--hp-text: #c5cdd8;
-	--hp-action: #86adff;
-	--hp-bar: #24262b;
-}
-:root.dark .home-page [data-piece="player"] { --tint: #183362; --accent: #98bfff; }
-:root.dark .home-page [data-piece="cap"] { --tint: #443418; --accent: #ffcf67; }
-:root.dark .home-page [data-piece="chat"] { --tint: #103e32; --accent: #72eabc; }
-:root.dark .home-page [data-piece="key"] { --tint: #51241e; --accent: #ff9876; }
 .home-projects__inner {
 	width: min(100%, 1184px);
 	min-width: 0;

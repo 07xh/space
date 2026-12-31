@@ -2,14 +2,6 @@
    Article list page
    ========================================================================== */
 
-.article-list-page {
-	width: 100%;
-}
-
-.article-list-page__header {
-	margin-bottom: var(--space-6);
-}
-
 .article-list {
 	width: 100%;
 	scroll-margin-top: 6rem;
@@ -25,8 +17,6 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-4);
-	padding-bottom: var(--space-3);
-	border-bottom: 1px solid var(--line-divider);
 }
 
 .article-list-toolbar__summary {
@@ -252,7 +242,6 @@
 	align-items: flex-start;
 	gap: 0.4rem;
 	margin: 0;
-	padding-left: 0.625rem;
 	color: var(--deep-text);
 	font-weight: 800;
 	line-height: 1.4;
@@ -261,15 +250,18 @@
 
 .article-list-pinned-item__title {
 	align-items: baseline;
+	padding-left: 0.625rem;
 	font-size: 1.25rem;
 }
 
 .article-list-card__title {
-	font-size: 1.125rem;
+	font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+	line-height: 1.4;
+	letter-spacing: -.035em;
+	text-wrap: pretty;
 }
 
-.article-list-pinned-item__title::before,
-.article-list-card__title::before {
+.article-list-pinned-item__title::before {
 	position: absolute;
 	top: 0.18em;
 	left: 0;
@@ -279,24 +271,11 @@
 	content: "";
 	transform-origin: center;
 	transition: transform 180ms ease;
-}
-
-.article-list-pinned-item__title::before {
 	background: var(--article-pinned-accent);
 }
 
-.article-list-card__title::before {
-	background: oklch(
-		var(--article-category-lightness)
-		var(--article-category-chroma)
-		var(--article-category-hue)
-	);
-}
-
 .article-list-pinned-item:hover .article-list-pinned-item__title::before,
-.article-list-pinned-item:focus-within .article-list-pinned-item__title::before,
-.article-list-card:hover .article-list-card__title::before,
-.article-list-card:focus-within .article-list-card__title::before {
+.article-list-pinned-item:focus-within .article-list-pinned-item__title::before {
 	transform: scaleY(1.12);
 }
 
@@ -305,18 +284,15 @@
 	display: block;
 	min-width: 0;
 	flex: 1 1 auto;
-	overflow: hidden;
 	color: inherit;
-	text-overflow: ellipsis;
 	text-decoration: none;
 	text-decoration-color: transparent;
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.2em;
-	white-space: nowrap;
 	transition: color 180ms ease, text-decoration-color 180ms ease;
 }
 
-/* 卡片的悬停指示已经交给背景胶囊，标题不再叠一层下划线；键盘聚焦仍保留。 */
+.article-list-card:hover .article-list-card__title-text { color: var(--accent); }
 .article-list-pinned-item:hover .article-list-pinned-item__title-text,
 .article-list-pinned-item:focus-within .article-list-pinned-item__title-text,
 .article-list-card:focus-within .article-list-card__title-text {
@@ -344,7 +320,9 @@
 }
 
 .article-list-card__surface-link:focus-visible {
-	outline-offset: 2px;
+	border-radius: inherit;
+	outline: 3px solid var(--accent);
+	outline-offset: -3px;
 }
 
 .article-list-pinned-item__lock,
@@ -369,19 +347,14 @@
 	white-space: nowrap;
 }
 
+[data-article-list-umami-enabled="false"] .article-list-card__views {
+	display: none;
+}
+
 .article-list-card__taxonomy {
-	display: inline-flex;
-	align-items: center;
-	flex: 0 0 auto;
-	color: oklch(
-		var(--article-category-lightness)
-		var(--article-category-chroma)
-		var(--article-category-hue)
-	);
-	font-size: 0.75rem;
 	font-weight: 800;
-	line-height: 1.45;
-	white-space: nowrap;
+	color: var(--accent);
+	overflow-wrap: anywhere;
 }
 
 .article-list-pinned-item__taxonomy {
@@ -453,33 +426,24 @@
    ========================================================================== */
 
 .article-list-regular {
-	/* 留出胶囊顶部外扩的空间，否则第一行悬停时高亮会压到工具栏的分隔线上。 */
-	margin-top: var(--space-5);
+	margin-top: var(--space-4);
 }
 
 .article-list-card-grid {
 	position: relative;
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	/* 行间距与工具栏到首行的 20px 对齐，否则首行上方显窄、行与行之间显宽。 */
-	gap: var(--space-5) var(--space-6);
+	gap: var(--space-gap);
 	isolation: isolate;
 }
 
-/* 悬停胶囊：单根浮层靠 transform 在卡片之间落位，绝对定位所以不占网格单元。
-   z-index 为负要配 isolation，否则会掉到页面底色下面。 */
+/* 让原有的滑动指示器沿卡片圆角移动。 */
 .article-list-highlight {
-	--article-list-highlight-gap: var(--space-3);
 	position: absolute;
 	inset: 0 auto auto 0;
 	z-index: -1;
-	/* JS 写进来的宽高就是卡片矩形本身。outset box-shadow 只画在边框盒之外、中间会漏底，
-	   所以改用 content-box + padding 四边等宽撑大，负 margin 补回起点偏移。 */
-	box-sizing: content-box;
-	padding: var(--article-list-highlight-gap);
-	margin: calc(var(--article-list-highlight-gap) * -1);
-	border-radius: calc(var(--radius-medium) + var(--article-list-highlight-gap));
-	background: var(--btn-plain-bg-active);
+	border-radius: var(--space-radius);
+	box-shadow: 0 0 0 4px var(--hp-bar);
 	opacity: 0;
 	pointer-events: none;
 	transition: transform 280ms ease, width 280ms ease, height 280ms ease, opacity 160ms ease;
@@ -487,13 +451,9 @@
 .article-list-card-grid[data-highlighted] > .article-list-highlight { opacity: 1; }
 
 .article-list-card {
-	position: relative;
 	display: flex;
 	min-width: 0;
 	flex-direction: column;
-	gap: var(--space-3);
-	background: transparent;
-	border: 0;
 }
 
 .article-list-card__cover {
@@ -594,31 +554,33 @@
 	min-width: 0;
 	flex: 1 1 auto;
 	flex-direction: column;
+	padding: clamp(20px, 2vw, 30px);
 }
 
 .article-list-card__meta {
-	margin-top: var(--space-3);
+	order: -1;
+	margin-bottom: 1rem;
+	color: var(--hp-text);
+	font-size: .8125rem;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
 }
 
 .article-list-card__rule {
-	width: 100%;
-	margin: var(--space-3) 0;
-	border-top: 1px solid var(--line-divider);
+	margin: 1rem 0;
+	border-top: 1px solid var(--card-border);
 }
 
 .article-list-card__description {
 	display: -webkit-box;
-	height: 4.95em;
-	min-height: 4.95em;
-	max-height: 4.95em;
 	margin: 0;
 	overflow: hidden;
+	overflow-wrap: anywhere;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 3;
-	color: var(--content-meta);
-	font-size: 0.875rem;
-	font-weight: 500;
-	line-height: 1.65;
+	color: var(--hp-text);
+	font-size: .9375rem;
+	line-height: 1.7;
 }
 
 .article-list-empty {
@@ -649,7 +611,8 @@
 .article-list-pagination {
 	display: flex;
 	justify-content: center;
-	margin-top: var(--space-8);
+	margin-top: var(--space-section-gap);
+	--page-size: var(--control-size);
 }
 
 .article-list-pagination__inner,
@@ -661,6 +624,9 @@
 .article-list-pagination__inner {
 	position: relative;
 	max-width: 100%;
+	padding: 4px;
+	border-radius: 999px;
+	background: var(--hp-bar);
 	gap: 0.25rem;
 }
 
@@ -673,9 +639,9 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	height: 2.25rem;
+	height: var(--page-size);
 	border: 0;
-	border-radius: 0.375rem;
+	border-radius: 999px;
 	background: transparent;
 	color: var(--deep-text);
 	font-size: 0.875rem;
@@ -690,8 +656,8 @@
 }
 
 .article-list-pagination__page {
-	width: 2.25rem;
-	min-width: 2.25rem;
+	width: var(--page-size);
+	min-width: var(--page-size);
 	padding: 0;
 }
 
@@ -701,8 +667,8 @@
 
 .article-list-pagination__ellipsis {
 	display: inline-flex;
-	min-width: 2.25rem;
-	height: 2.25rem;
+	min-width: var(--page-size);
+	height: var(--page-size);
 	align-items: center;
 	justify-content: center;
 	color: var(--content-meta);
@@ -719,15 +685,9 @@
 }
 
 .article-list-pagination__page.is-active {
-	width: 2.25rem;
-	height: 2.25rem;
-	min-width: 2.25rem;
-	padding: 0;
-	border: 1px solid color-mix(in oklch, var(--deep-text) 28%, transparent);
-	border-radius: 0.375rem;
-	background: color-mix(in oklch, var(--deep-text) 12%, transparent);
-	font-size: 0.875rem;
-	font-weight: 600;
+	background: var(--hp-ink);
+	color: var(--page-bg);
+	font-weight: 700;
 	cursor: default;
 }
 
@@ -742,19 +702,18 @@
 	cursor: not-allowed;
 }
 
-@media (max-width: 520px) {
-	.article-list-pagination__label {
-		display: none;
-	}
+@media (max-width: 620px) {
+	.article-list-pagination { --page-size: clamp(26px, 9vw, 44px); }
+	.article-list-pagination__label { display: none; }
+	.article-list-pagination__btn { width: var(--page-size); padding: 0; }
+	.article-list-pagination__ellipsis { min-width: 1rem; }
+}
 
-	.article-list-pagination__btn {
-		padding-inline: 0.375rem;
-	}
-
-	.article-list-pagination__page {
-		min-width: 1.75rem;
-		padding-inline: 0.375rem;
-	}
+@media (max-width: 1023px) {
+	.article-list-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+	.article-list-card-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ==========================================================================
@@ -762,10 +721,6 @@
    ========================================================================== */
 
 @media (max-width: 768px) {
-	.article-list-page__header {
-		margin-bottom: var(--space-5);
-	}
-
 	.article-list-toolbar {
 		align-items: center;
 		gap: var(--space-2);
@@ -816,10 +771,6 @@
 		font-size: 1.125rem;
 	}
 
-	.article-list-card__title {
-		font-size: 1.0625rem;
-	}
-
 	.article-list-card__views,
 	.article-list-card__taxonomy {
 		font-size: 0.75rem;
@@ -829,14 +780,8 @@
 		font-size: 0.75rem;
 	}
 
-	.article-list-pinned-item__description,
-	.article-list-card__description {
+	.article-list-pinned-item__description {
 		font-size: 0.8125rem;
-	}
-
-	.article-list-card-grid {
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-6);
 	}
 
 	.article-list-pagination {
@@ -854,7 +799,6 @@
 	.article-list-toolbar__sort button,
 	.article-list-toolbar__sort button::after,
 	.article-list-pinned-item__title::before,
-	.article-list-card__title::before,
 	.article-list-pinned-item__title-text,
 	.article-list-card__title-text,
 	.article-list-pinned__dots button,

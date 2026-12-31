@@ -3,7 +3,7 @@
 	--archive-indent: var(--space-5);
 	--archive-chevron-size: 0.875rem;
 	--archive-tab-index: 0;
-	--archive-toolbar-size: calc(var(--control-size) - var(--space-4));
+	--archive-toolbar-size: var(--control-size);
 	--archive-tab-width: calc(var(--space-8) * 2 + var(--space-2));
 	--archive-panel-duration: 400ms;
 	--archive-enter-duration: 320ms;
@@ -11,7 +11,7 @@
 	--archive-stagger: 28ms;
 	--archive-ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--archive-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-	--archive-surface: var(--btn-plain-bg-hover);
+	--archive-surface: var(--hp-bar);
 	--archive-line: color-mix(in oklab, var(--line-divider) 65%, transparent);
 	position: relative;
 	container-type: inline-size;
@@ -101,7 +101,7 @@
 	z-index: -1;
 	width: var(--archive-tab-width);
 	border-radius: var(--radius-full);
-	background: var(--page-bg);
+	background: var(--hp-ink);
 	box-shadow: 0 1px var(--space-1) color-mix(in oklab, var(--deep-text) 6%, transparent);
 	transform: translateX(calc(var(--archive-tab-index) * 100%));
 	transition: transform var(--archive-panel-duration) var(--archive-spring);
@@ -121,8 +121,8 @@
 	background: transparent;
 	color: var(--content-meta);
 	font: inherit;
-	font-size: 0.75rem;
-	font-weight: 500;
+	font-size: .875rem;
+	font-weight: 600;
 	cursor: pointer;
 	text-decoration: none;
 	white-space: nowrap;
@@ -132,8 +132,8 @@
 .archive-panel__tab { gap: var(--space-1); min-width: 0; padding-inline: var(--space-2); }
 .archive-panel__tab > svg { flex-shrink: 0; }
 .archive-panel__tab > span { overflow: hidden; text-overflow: ellipsis; }
-.archive-panel__tab[aria-selected="true"] { color: var(--deep-text); }
 .archive-panel__tab:hover { color: var(--deep-text); }
+.archive-panel__tab[aria-selected="true"] { color: var(--page-bg); }
 .archive-panel__switch-trigger {
 	flex-shrink: 0;
 	min-width: var(--archive-toolbar-size);
@@ -372,9 +372,6 @@
 	.archive-panel__actions { --archive-tab-width: calc(var(--space-8) + var(--space-4)); }
 	.archive-panel__bulk { min-width: calc(var(--archive-toolbar-size) + var(--space-2)); padding-inline: var(--space-2); }
 	.archive-panel__bulk > span { display: none; }
-}
-@media (pointer: coarse) {
-	.archive-panel { --archive-toolbar-size: calc(var(--control-size) - var(--space-2)); }
 }
 @media (prefers-reduced-motion: reduce) {
 	.archive-panel *, .archive-panel *::before, .archive-panel *::after { animation: none !important; transition: none !important; }

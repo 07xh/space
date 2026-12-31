@@ -7,9 +7,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
-  padding: .65rem;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  border-radius: .8rem;
+  padding: 1rem;
+  background: var(--hp-bar);
+  border-radius: var(--space-radius);
   margin-block: .8rem;
 }
 [data-exam-solutions-root] .jnu-exam-toolbar[hidden] { display: none; }
@@ -19,18 +19,23 @@
   font-size: .88rem;
 }
 [data-exam-solutions-root] button[data-exam-batch] {
-  padding: .35rem .65rem;
-  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
-  border-radius: .55rem;
+  padding: .4rem .875rem;
+  background: var(--page-bg);
+  color: var(--hp-ink);
+  border-radius: 999px;
   cursor: pointer;
   min-height: 44px;
   font-weight: 650;
 }
+[data-exam-solutions-root] button[data-exam-batch]:is(:hover, :focus-visible) {
+  background: var(--hp-ink);
+  color: var(--page-bg);
+}
 [data-exam-solutions-root] .jnu-exam-card {
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  border-radius: .75rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--space-radius);
   margin-block: .45rem 1.25rem;
-  padding: .65rem clamp(.55rem, 2.5vw, 1rem);
+  padding: 1rem clamp(.75rem, 2.5vw, 1.5rem);
   min-width: 0;
 }
 [data-exam-solutions-root] .jnu-exam-question > p:first-child { margin-top: 0; }
@@ -55,7 +60,7 @@
 [data-exam-solutions-root] .jnu-exam-solution:not([open]) .jnu-show-open,
 [data-exam-solutions-root] .jnu-exam-solution[open] .jnu-show-closed { display: none; }
 [data-exam-solutions-root] :is(summary, button[data-exam-batch]):focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--hp-action);
   outline-offset: 2px;
 }
 [data-exam-solutions-root] .jnu-exam-key {
@@ -78,6 +83,14 @@
   width: max-content;
   min-width: 100%;
   display: block;
+}
+@media (max-width: 480px) {
+  [data-exam-solutions-root] .jnu-exam-toolbar { padding: .75rem; }
+  [data-exam-solutions-root] button[data-exam-batch] {
+    flex: 1 1 auto;
+    padding-inline: .5rem;
+    font-size: .875rem;
+  }
 }
 @media print {
   [data-exam-solutions-root] .jnu-exam-toolbar { display: none; }

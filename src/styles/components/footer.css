@@ -1,20 +1,18 @@
 .site-footer {
-	margin-top: 4rem;
-	background: color-mix(in oklch, var(--page-bg) 96%, var(--deep-text));
-	color: var(--deep-text);
-}
-
-:root.dark .site-footer {
-	background: #161616;
+	margin-top: var(--space-gap);
+	color: var(--hp-ink);
+	font-family: var(--space-font);
+	--link-color: var(--hp-ink);
+	--line-divider: var(--card-border);
 }
 
 .site-footer__inner {
 	box-sizing: border-box;
 	width: 100%;
-	max-width: 64rem;
+	max-width: var(--space-width);
 	min-height: 20rem;
 	margin-inline: auto;
-	padding: 3.5rem 1.5rem 2.5rem;
+	padding: 3.5rem 1.5rem calc(5rem + env(safe-area-inset-bottom));
 }
 
 .site-footer__primary,
@@ -295,10 +293,6 @@
 }
 
 @media (max-width: 768px) {
-	.site-footer {
-		margin-top: 3rem;
-	}
-
 	.site-footer__inner {
 		min-height: 0;
 		/* 底部内边距是移动端固定 Dock 的唯一滚动让位（mobile-dock.css 不再另留），

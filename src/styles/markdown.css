@@ -18,18 +18,13 @@
   width: min(calc(55rem + 1.5rem), 100%);
 }
 
-/* 文章正文使用柔和青瓷；站点其他区域的青色强调沿用原色 */
-#post-container .custom-md {
-  --link-color: #23786f;
-  --article-title-marker: #23786f;
-}
-
-:root.dark #post-container .custom-md {
-  --link-color: #7fcfc4;
-  --article-title-marker: #7fcfc4;
-}
-
+/* 保留正文独立的阅读宽度，文字层级与目录页一致。 */
 .custom-md {
+  --tw-prose-body: var(--hp-text);
+  --tw-prose-headings: var(--hp-ink);
+  --tw-prose-bold: var(--hp-ink);
+  --tw-prose-links: var(--hp-ink);
+  --tw-prose-quote-borders: var(--hp-action);
   overflow-wrap: break-word;
 
   /* 斜体波浪线（紫色） */

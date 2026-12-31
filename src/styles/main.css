@@ -13,6 +13,7 @@
 /* === 组件层 === */
 /* 页面专属样式不在这里引入（guestbook-chat / about-* / pages/*.css / widgets/archive-stats.css），
    由对应页面自行 import，Astro 会按页拆包，避免全体页面共享一个过大的渲染阻塞 CSS。 */
+@import './components/space-palette.css';
 @import './components/page-loader.css';
 @import './components/page-title.css';
 @import './components/footer.css';
@@ -57,8 +58,7 @@
   --card-border-hover: color-mix(in oklab, var(--deep-text) 30%, transparent);
 
   /* 撕纸毛边面板：feDisplacementMap 把矩形边缘推成凹凸纸口，链式 drop-shadow 的
-     第一层是撕口的极细亮边、后面才是纸的落影。手风琴与许可卡共用，
-     滤镜定义由 PaperDeckleDefs 在文章页渲染一份 */
+     第一层是撕口的极细亮边、后面才是纸的落影。由使用毛边的页面提供 PaperDeckleDefs */
   --paper-deckle-rim: color-mix(in srgb, var(--deep-text) 22%, transparent);
   --paper-deckle-filter: url("#paper-deckle")
     drop-shadow(0 0 0.5px var(--paper-deckle-rim))

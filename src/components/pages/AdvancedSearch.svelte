@@ -6,10 +6,6 @@ import Icon from "@/components/common/Icon.svelte";
 import type { SearchResult } from "@/global";
 import { url as formatUrl } from "@/utils/url-utils";
 
-// --- Props ---
-export let title = i18n(I18nKey.search);
-export let description = "";
-
 // --- State ---
 let keyword = "";
 let results: SearchResult[] = [];
@@ -111,34 +107,16 @@ const handleInput = () => {
 };
 </script>
 
-<div class="card-base px-6 py-6 md:px-9 md:py-6 mb-4 rounded-(--radius-large)">
-    <!-- Title Section -->
-    <div class="mb-4">
-        <!-- 结构与 PageTitle.astro 保持一致：SVG 双层标题 + 右侧渐变线 + 引号介绍 -->
-        <div class="page-title page-title--stacked">
-            <div class="page-title__body">
-                <span class="page-title__eyebrow">Search</span>
-                <div class="page-title__text">
-                    <h1 class="page-title__measure">{title}</h1>
-                    <svg class="page-title__svg" aria-hidden="true" focusable="false">
-                        <text class="page-title__ink" x="0" y="0" dominant-baseline="text-before-edge">{title}</text>
-                        <text class="page-title__solid" x="0" y="0" dominant-baseline="text-before-edge">{title}</text>
-                    </svg>
-                </div>
-                <p class="page-title__desc">{i18n(I18nKey.searchMotto)}</p>
-            </div>
-        </div>
-    </div>
-
+<div class="mb-4">
     <!-- Search Bar -->
     <div class="relative flex">
         <div class="relative flex-1">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <Icon icon="material-symbols:search" class="text-2xl text-50" />
+            <div class="absolute inset-y-0 left-0 flex items-center pl-5 pointer-events-none">
+                <Icon icon="material-symbols:search" class="text-2xl text-(--hp-action)" />
             </div>
             <input
                 type="text"
-                class="block w-full p-4 pl-10 text-sm bg-transparent border border-black/10 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-(--primary) focus:border-(--primary) hover:border-black/20 dark:hover:border-white/20 text-75 placeholder:opacity-50 transition-colors outline-hidden"
+                class="search-field"
                 placeholder={i18n(I18nKey.search)}
                 bind:value={keyword}
                 on:input={handleInput}
@@ -157,12 +135,12 @@ const handleInput = () => {
         {:else if results.length > 0}
             <div class="space-y-4">
                 {#each results as result}
-                    <div class="card-base p-6 block rounded-(--radius-large)">
+                    <div class="search-result">
                         <a href={result.url} class="block group">
-                            <h5 class="mb-2 text-2xl font-bold tracking-tight text-90 group-hover:text-(--primary) transition-colors">
+                            <h5 class="mb-2 text-xl font-bold tracking-tight text-(--hp-ink) group-hover:text-(--primary) transition-colors">
                                 {@html result.meta.title}
                             </h5>
-                            <p class="font-normal text-75">
+                            <p class="text-(--hp-text) leading-relaxed">
                                 {@html result.excerpt}
                             </p>
                         </a>
@@ -170,11 +148,11 @@ const handleInput = () => {
                 {/each}
             </div>
         {:else if keyword}
-            <div class="card-base p-10 text-center text-50 rounded-(--radius-large)">
+            <div class="space-empty space-paper">
                 {i18n(I18nKey.searchNoResults)}
             </div>
         {:else}
-             <div class="card-base p-10 text-center text-50 rounded-(--radius-large)">
+             <div class="space-empty space-paper">
                 {i18n(I18nKey.searchTypeSomething)}
             </div>
         {/if}
@@ -182,8 +160,25 @@ const handleInput = () => {
 </div>
 
 <style>
-    /* 关键字高亮效果 - 主题色 */
-    :global(mark) {
+    .search-field {
+        width: 100%;
+        min-height: 56px;
+        padding: 12px 24px 12px 54px;
+        border-radius: 999px;
+        border: 1px solid var(--card-border);
+        background: var(--hp-bar);
+        color: var(--hp-ink);
+        font-size: 16px;
+    }
+    .search-field::placeholder { color: var(--content-meta); }
+    .search-field:focus { background: var(--page-bg); outline: 2px solid var(--hp-action); }
+    .search-result {
+        padding: var(--space-pad);
+        border-radius: var(--space-radius);
+        background: var(--hp-bar);
+        overflow-wrap: anywhere;
+    }
+    .search-result :global(mark) {
         background: transparent;
         color: var(--primary);
         font-weight: 600;
