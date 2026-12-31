@@ -945,7 +945,11 @@ function setupScenes(context: SetupContext) {
 		syncStage();
 	};
 	// 指向项目区的直达链接跳过开场，其余访问仍走原来的实况动画。
-	if (location.hash === "#home-projects" && projects.length) showProject(1);
+	const openFromHash = () => {
+		if (location.hash === "#home-projects" && projects.length) showProject(1);
+	};
+	openFromHash();
+	window.addEventListener("hashchange", openFromHash, { signal });
 	for (const [index, button] of picks.entries()) {
 		button.addEventListener("click", () => showProject(index + 1), { signal });
 	}

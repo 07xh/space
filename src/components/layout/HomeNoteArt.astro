@@ -1,0 +1,56 @@
+---
+interface Props {
+	piece: "player" | "cap" | "chat";
+}
+const { piece } = Astro.props;
+---
+
+<svg class="home-note__art" aria-hidden="true" viewBox="0 0 300 144" fill="none">
+	{piece === "player" && (
+		<g stroke-linecap="round" stroke-linejoin="round">
+			<defs>
+				<linearGradient id="curve-area" x2="0" y2="1">
+					<stop stop-color="#2474ff"/><stop offset="1" stop-color="#79c9ff" stop-opacity=".35"/>
+				</linearGradient>
+			</defs>
+			<path d="M39 90H260M39 61H260M39 32H260M94 16V117M134 16V117M174 16V117M214 16V117M254 16V117" stroke="currentColor" stroke-opacity=".13"/>
+			<path d="M94 68C114 44 134 22 166 26C188 29 201 40 214 54V117H94Z" fill="url(#curve-area)"/>
+			<path d="M28 117H276l-7-5m7 5-7 5M54 130V9l-5 7m5-7 5 7" stroke="currentColor" stroke-width="1.8"/>
+			<path d="M94 68V117M214 54V117" stroke="currentColor" stroke-dasharray="4 5" stroke-width="1.6"/>
+			<path d="M42 101C61 101 78 87 94 68C114 44 134 22 166 26C188 29 201 40 214 54S247 90 268 83" stroke="#2263f9" stroke-width="5"/>
+			{[[94,68],[214,54]].map(([x,y]) => <circle cx={x} cy={y} r="5.5" fill="white" stroke="#2263f9" stroke-width="3"/>)}
+			<g font-family="Georgia,serif" font-style="italic" fill="currentColor" font-size="19">
+				<text x="89" y="136">a</text><text x="209" y="136">b</text><text x="221" y="35">f(x)</text>
+			</g>
+		</g>
+	)}
+	{piece === "cap" && (
+		<g font-family="Consolas,monospace" font-weight="700" text-anchor="middle" fill="currentColor">
+			<defs>
+				<linearGradient id="slice-range" x2=".3" y2="1"><stop stop-color="#fff7a0"/><stop offset="1" stop-color="#ffba16"/></linearGradient>
+			</defs>
+			{Array.from("Python").map((letter,i) => (
+				<g transform={`translate(${22 + i * 43} 0)`}>
+					<text x="20" y="28" font-size="14" opacity=".8">{i}</text>
+					<rect y="43" width="38" height="47" rx="9" fill={i > 0 && i < 4 ? "#f39808" : "#9b793e"} fill-opacity=".65"/>
+					<rect y="38" width="38" height="47" rx="9" fill={i > 0 && i < 4 ? "url(#slice-range)" : "#fffdf4"} stroke={i > 0 && i < 4 ? "#ffab00" : "#dcc89a"} stroke-width="1.5"/>
+					<text x="19" y="69" font-size="22" fill="#392f19">{letter}</text>
+				</g>
+			))}
+			<path d="M65 97v6h124v-6M127 103v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+			<text x="127" y="131" font-size="20">[1:4]</text>
+		</g>
+	)}
+	{piece === "chat" && (
+		<g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+			<path d="M9 91 132 20M14 106 160 22M26 119 174 34M41 130 187 46M54 140 190 61M11 62 147 140M19 51 167 136M35 43 182 128M50 35 195 119M65 26 202 105" stroke-opacity=".2" stroke-width="1"/>
+			<path d="M36 44 97 10 128 27 67 62Z" fill="#a0ffdc"/>
+			<path d="M67 62 128 27V60L67 95Z" fill="#13b787"/>
+			<path d="M67 95 128 60 165 81 104 116Z" fill="#82f8ce"/>
+			<path d="M104 116 165 81V101L104 136Z" fill="#12ab80"/>
+			<path d="M36 44 67 62V95L104 116V136L36 97Z" fill="#50d99e"/>
+			<path d="M192 63V24H212V44H235V63ZM246 24H281V63H246ZM246 44H281M192 75H235V110H192ZM212 75V110"/>
+			<path d="M192 16V118M212 15V119M235 16V119M182 24H289M182 44H289M182 63H289M235 110 281 63M235 75 246 63" stroke-width="1" stroke-dasharray="3 3" opacity=".52"/>
+		</g>
+	)}
+</svg>

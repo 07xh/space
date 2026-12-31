@@ -14,18 +14,17 @@ async function checkHeroAutoplay(browser){
  const errors=[];
  page.on("pageerror",error=>errors.push(error.message));
  const isAssembled=()=>{
-  const picture=document.querySelector("[data-hero-mosaic-complete]");
-  const cards=[...document.querySelectorAll(".home-hero__intro-card")];
-  return picture&&getComputedStyle(picture).visibility==="visible"&&
-   Number(getComputedStyle(picture).opacity)>0.99&&cards.length===3&&
-   cards.every(card=>Number(getComputedStyle(card).opacity)>0.99);
+  const pictures=[...document.querySelectorAll(".home-shot")];
+  const links=[...document.querySelectorAll(".home-cover__links a")];
+  return pictures.length===2 && pictures.every(picture=>picture.querySelector("img")?.naturalWidth>0&&
+   getComputedStyle(picture).visibility==="visible"&&Number(getComputedStyle(picture).opacity)>0.99)&&
+   links.length===2&&links.every(link=>link.offsetWidth>0&&document.querySelector(link.hash));
  };
  try{
   await page.goto(base+"/",{waitUntil:"domcontentloaded",timeout:60000});
-  await page.waitForFunction(()=>document.querySelector("[data-home-hero]")?.dataset.heroMounted==="true"&&document.querySelector("[data-hero-mosaic-complete] img")?.complete&&document.fonts.status==="loaded",null,{timeout:20000});
-  await page.waitForTimeout(3300);
-  assert(!(await page.evaluate(isAssembled)),"hero should leave time to see the assembly and picture before the final cards");
   await page.waitForFunction(isAssembled,null,{timeout:20000});
+  assert.equal(await page.locator(".home-figure").count(),4,"all four site metrics should be directly available");
+  assert.equal(await page.locator(".home-note").count(),3,"three illustrated posts should be available");
   assert.equal(await page.evaluate(()=>window.scrollY),0,"hero must assemble without scrolling the page");
   await page.evaluate(()=>window.scrollTo(0,window.innerHeight+100));
   await page.waitForTimeout(300);
@@ -37,11 +36,11 @@ async function checkHeroAutoplay(browser){
   await page.waitForTimeout(700);
   assert.equal(await page.evaluate(()=>window.scrollY),0,"resizing must keep the hero at the top of the page");
   assert(await page.evaluate(isAssembled),"resizing must preserve the assembled picture");
-  const heroPhoto=await page.locator("[data-hero-mosaic-complete]").boundingBox();
+  const heroPhoto=await page.locator(".home-shot--main").boundingBox();
   await page.screenshot({path:output+"/desktop-hero-autoplay.png",fullPage:false});
   assert(heroPhoto&&heroPhoto.width>100&&heroPhoto.y+heroPhoto.height>0&&heroPhoto.y<800,"the assembled hero photo must remain inside the viewport after resize: "+JSON.stringify(heroPhoto));
-  assert((await page.locator("[data-hero-mosaic-complete] img").getAttribute("src")).includes("home-main-poster.webp"),"hero must use the supplied main picture");
-  assert((await page.locator(".home-hero__photo-overlay-image").getAttribute("src")).includes("home-overlay-poster.webp"),"hero overlay must use the supplied second picture");
+  assert((await page.locator(".home-shot--main img").getAttribute("src")).includes("home-main-poster.webp"),"hero must use the supplied main picture");
+  assert((await page.locator(".home-shot--overlay img").getAttribute("src")).includes("home-overlay-poster.webp"),"hero overlay must use the supplied second picture");
   // Verify both restored Live Photos actually play, not merely reference MP4 paths.
   for (const [slot, path] of [["main", "/brand/home-main-live.mp4"], ["overlay", "/brand/home-overlay-live.mp4"]]) {
    const selector = `video[data-hero-live="${slot}"]`;
@@ -74,6 +73,10 @@ async function checkHeroAutoplay(browser){
    const after = await video.evaluate(v => v.currentTime);
    assert(Math.abs(after - before) > 0.08, slot + ": video frames must advance");
   }
+  await page.locator("[data-live-toggle]").click();
+  assert(await page.locator("video[data-hero-live]").evaluateAll(videos=>videos.every(v=>v.paused)),"hero pause must stop both videos");
+  await page.locator("[data-live-toggle]").click();
+  await page.waitForFunction(()=>[...document.querySelectorAll("video[data-hero-live]")].every(v=>!v.paused));
   await page.emulateMedia({reducedMotion: "reduce"});
   for (const slot of ["main", "overlay"]) {
    assert.equal(await page.locator(`video[data-hero-live="${slot}"]`).evaluate(v => getComputedStyle(v).display), "none", slot + ": honor reduced motion and show poster fallback");
@@ -87,8 +90,11 @@ async function checkHeroAutoplay(browser){
   assert(await page.evaluate(()=>document.querySelector("#home-blinds").getBoundingClientRect().height<=innerHeight+2),"the complete lower animation must share one screen without empty scroll placeholders");
   await page.waitForFunction(()=>[...document.querySelectorAll("img.home-blinds-scene__image")].every(image=>image.complete),null,{timeout:20000});
   await page.waitForFunction(()=>getComputedStyle(document.querySelector("[data-headline-window]")).visibility==="hidden"&&getComputedStyle(document.querySelector("[data-home-blinds-scene]")).visibility==="visible",null,{timeout:12000});
-  const promos=await page.locator("img.home-blinds-scene__image").evaluateAll(images=>images.map(image=>image.getAttribute("src")));
-  assert.deepEqual(promos, ["/brand/xiaohuang-live-poster.webp", "/project-media/promo-studyflow.svg", "/project-media/promo-campus-connect.svg", "/project-media/promo-wechat-task-sync.svg", "/project-media/promo-kingo-assistant.svg"], "homepage must show the opening artwork and all four public projects");
+  assert.equal(await page.locator("img.home-blinds-scene__image").getAttribute("src"),"/brand/xiaohuang-live-poster.webp","only the opening uses full-screen artwork");
+  const details=await page.locator("[data-home-project] .home-project__open").evaluateAll(links=>links.map(link=>link.getAttribute("href")));
+  assert.deepEqual(details,["/projects/studyflow/","/projects/campus-connect/","/projects/wechat-task-sync/","/projects/kingo-assistant/"],"each card must link directly to its project");
+  const artwork=await page.locator(".home-project__art img").evaluateAll(images=>images.map(img=>img.getAttribute("src")));
+  assert.deepEqual(artwork,["player","cap","chat","key"].map(name=>"/project-media/shelf/"+name+".webp"),"all four cards use the catalog illustrations");
   const livePhoto=page.locator("[data-scene-video]");
   assert.equal(await livePhoto.count(),1,"the original opening frame must contain its restored live video");
   assert.equal(await livePhoto.getAttribute("src"),"/brand/xiaohuang-live.webm","the opening frame must reuse the original WebM asset");
@@ -98,15 +104,15 @@ async function checkHeroAutoplay(browser){
   assert((await livePhoto.evaluate(video=>video.currentTime))>liveTime,"the live photo must advance video frames, not remain a static poster");
   await page.waitForTimeout(1500);
   assert(await page.locator("[data-scene-card-outline]").evaluateAll(outlines=>outlines.every(outline=>Number(outline.style.getPropertyValue("--outline-left"))>0.99)),"all five frames must finish drawing their borders");
-  assert.equal(await page.locator("a[data-scene-frame][target='_blank']").count(),5,"each image must open at full size");
-  assert.equal(await page.locator("a[data-scene-frame][href^='/project-media/promo-']").count(),4,"all four public project posters are visible");
+  assert.equal(await page.locator("a[data-scene-frame][target='_blank']").count(),1,"only the opening has a full-size photo");
+  assert.equal(await page.locator("[href^='/project-media/promo-'],[src^='/project-media/promo-']").count(),0,"no project posters should be linked or loaded");
   const popupPromise=page.waitForEvent("popup");
   await page.locator("a[data-scene-frame]").first().click();
   const posterPage=await popupPromise;
   await posterPage.waitForURL(/\/brand\/xiaohuang-live-poster\.webp(?:\?.*)?$/, {waitUntil:"commit", timeout:15000});
   assert(new URL(posterPage.url()).pathname.endsWith("xiaohuang-live-poster.webp"),"opening image click must open the retained full-size illustration");
   await posterPage.close();
-  await page.screenshot({path:output+"/desktop-project-promos.png",fullPage:false});
+  await page.screenshot({path:output+"/desktop-live-opening.png",fullPage:false});
   const scenePosition=()=>document.querySelector("[data-home-blinds-scene]").style.transform;
   const firstPosition=await page.evaluate(scenePosition);
   const stationaryScroll=await page.evaluate(()=>window.scrollY);
@@ -119,7 +125,7 @@ async function checkHeroAutoplay(browser){
   await page.waitForTimeout(1800);
   assert.equal(await page.evaluate(scenePosition),pausedPosition,"lower picture playback should pause outside the viewport");
   assert(await livePhoto.evaluate(video=>video.paused),"the live video must pause outside the viewport");
-  await page.route("**/project-media/promo-campus-connect.svg",route=>route.abort());
+  await page.route("**/project-media/shelf/cap.webp",route=>route.abort());
   await page.reload({waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>document.querySelector("#home-blinds")?.dataset.homeBlindsReady==="ready",null,{timeout:20000});
   await page.evaluate(scrollToOpening);
@@ -226,12 +232,12 @@ async function main(){
     }
     if(device.name==="tablet"&&path==="/"){
      const layout=await page.evaluate(()=>({
-      mobile:getComputedStyle(document.querySelector("#home-mobile")).display,
       hero:getComputedStyle(document.querySelector("#home-hero")).display,
+      album:getComputedStyle(document.querySelector(".home-shot video")).display,
       blinds:getComputedStyle(document.querySelector("#home-blinds")).display
      }));
-     assert.notEqual(layout.mobile,"none","tablet portrait must use the responsive homepage");
-     assert.equal(layout.hero,"none","desktop hero must be hidden on tablet portrait");
+     assert.notEqual(layout.hero,"none","tablet portrait must use the responsive homepage");
+     assert.equal(layout.album,"none","tablet portrait must show still images");
      assert.equal(layout.blinds,"none","desktop animation must be hidden on tablet portrait");
     }
     if(path==="/projects/campus-connect/"){

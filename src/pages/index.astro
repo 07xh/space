@@ -1,21 +1,32 @@
 ---
-import HeroDialogue from "@components/layout/HeroDialogue.astro";
 import HomeBlinds from "@components/layout/HomeBlinds.astro";
 import HomeCompass from "@components/layout/HomeCompass.astro";
 import HomeDataLayer from "@components/layout/HomeDataLayer.astro";
 import HomeHero from "@components/layout/HomeHero.astro";
-import HomeMobile from "@components/layout/HomeMobile.astro";
 import HomeProjectShowcase from "@components/layout/HomeProjectShowcase.astro";
-import HomeTicker from "@components/layout/HomeTicker.astro";
 import SiteStructuredData from "@/components/seo/SiteStructuredData.astro";
 import { siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { registerPageIcon } from "@/utils/icon-sprite";
 import "@/styles/components/home-data-layer.css";
-import "@/styles/components/home-hero-dialogue.css";
 import "@/styles/components/home-hero.css";
 import "@/styles/components/home-section.css";
-import "@/styles/components/home-mobile.css";
 import "@/styles/components/home-blinds.css";
+
+// 在布局输出图标精灵前登记首页导航使用的图标。
+function isIconContext(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null;
+}
+const locals = Astro.locals;
+if (isIconContext(locals)) {
+	for (const name of [
+		"material-symbols:tune-rounded",
+		"mdi:monitor",
+		"fa7-solid:arrow-up-right-from-square",
+	]) {
+		registerPageIcon(locals, name);
+	}
+}
 ---
 
 <MainGridLayout
@@ -24,17 +35,13 @@ import "@/styles/components/home-blinds.css";
 	hasOwnH1={true}
 >
 	<SiteStructuredData slot="head" />
-	<div class="home-page home-page--motion-pending">
+	<div class="home-page">
 		<HomeHero />
 		<HomeDataLayer />
-		{/* 左下角角色是 sticky 的，必须排在第二层之后，才会一路停到第二层底部 */}
-		<HeroDialogue />
-		<HomeMobile />
 		<div class="home-portfolio" id="home-projects">
 			<HomeBlinds />
 			<HomeProjectShowcase />
 		</div>
+		<HomeCompass />
 	</div>
-	<HomeTicker />
-	<HomeCompass />
 </MainGridLayout>

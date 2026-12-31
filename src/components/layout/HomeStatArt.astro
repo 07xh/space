@@ -1,0 +1,88 @@
+---
+interface Props {
+	piece: "player" | "cap" | "chat" | "key";
+}
+const { piece } = Astro.props;
+const id = `stat-${piece}`;
+const paint = (part: string) => `url(#${id}-${part})`;
+---
+
+<svg class="home-figure__art" viewBox="0 0 112 112" aria-hidden="true" fill="none">
+	<defs>
+		<linearGradient id={id+"-surface"} x1=".2" y1="0" x2=".6" y2="1">
+			<stop stop-color="var(--glint)"/>
+			<stop offset=".45" stop-color="var(--mid)"/>
+			<stop offset=".82" stop-color="var(--edge)"/>
+			<stop offset="1" stop-color="var(--mid)"/>
+		</linearGradient>
+		<linearGradient id={id+"-body"}>
+			<stop stop-color="var(--edge)"/>
+			<stop offset=".08" stop-color="var(--mid)"/>
+			<stop offset=".21" stop-color="var(--deep)"/>
+			<stop offset=".64" stop-color="var(--edge)"/>
+			<stop offset=".91" stop-color="var(--mid)"/>
+			<stop offset="1" stop-color="var(--deep)"/>
+		</linearGradient>
+		<linearGradient id={id+"-shine"} x2=".42" y2=".92">
+			<stop stop-color="white"/>
+			<stop offset=".43" stop-color="white" stop-opacity=".25"/>
+			<stop offset=".7" stop-color="white" stop-opacity="0"/>
+			<stop offset="1" stop-color="white" stop-opacity=".52"/>
+		</linearGradient>
+		<linearGradient id={id+"-paper"}>
+			<stop stop-color="#e8efff"/>
+			<stop offset=".18" stop-color="#fff"/>
+			<stop offset=".8" stop-color="#fff"/>
+			<stop offset=".96" stop-color="#dbe3f4"/>
+			<stop offset="1" stop-color="#bacde3"/>
+		</linearGradient>
+	</defs>
+	{piece === "player" && (
+		<g transform="translate(54 55) rotate(-14) skewY(5) skewX(4) translate(-54 -55)">
+			<rect x="23" y="19" width="69" height="81" rx="10" fill={paint("body")} stroke="var(--deep)" stroke-width="2"/>
+			<rect x="27" y="26" width="64" height="68" rx="6" fill={paint("paper")}/>
+			<path stroke="#cbdaf2" stroke-width="1.2" d="M33 90H85M33 87H85"/>
+			<path d="M61 86h13v17l-6-4-7 4Z" fill="#ffb216"/>
+			<rect x="22" y="10" width="70" height="75" rx="10" fill={paint("surface")} stroke="var(--edge)" stroke-width="2"/>
+			<rect x="24.5" y="12.5" width="65" height="70" rx="8" stroke={paint("shine")} stroke-width="2.5"/>
+			<path d="M36 11V84" stroke="var(--deep)" opacity=".45" stroke-width="2"/>
+			<path d="M38 12V84" stroke="white" opacity=".4"/>
+			<path d="M50 34H78M50 44H69" stroke="var(--deep)" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+			<path d="M50 32H78M50 42H69" stroke="white" stroke-width="5" stroke-linecap="round"/>
+		</g>
+	)}
+	{piece === "cap" && (
+		<g transform="rotate(-9 56 56) skewY(2)">
+			<path d="M11 78V26Q11 16 21 16H41Q46 16 50 22L55 28H88Q98 28 98 38V78Q98 90 87 90H23Q11 90 11 78Z" fill={paint("body")} stroke="var(--edge)" stroke-width="2"/>
+			<rect x="20" y="32" width="72" height="42" rx="6" transform="rotate(-6 56 56)" fill={paint("paper")} stroke="#ffc44b"/>
+			<rect x="21" y="35" width="69" height="40" rx="5" fill={paint("paper")}/>
+			<path d="M12 78L17 52Q18 42 28 42H94Q105 42 103 52L98 80Q96 92 85 92H25Q9 92 12 78Z" stroke="var(--edge)" stroke-width="2" fill={paint("surface")}/>
+			<path d="M15 77L20 52Q21 45 28 45H95Q102 45 100 53L95 79Q93 89 86 89H25Q13 89 15 77Z" stroke={paint("shine")} stroke-width="3"/>
+			<path d="M28 55H49" stroke="#fffbe7" stroke-width="5" stroke-linecap="round"/>
+		</g>
+	)}
+	{piece === "chat" && (
+		<g transform="rotate(10 56 56)">
+			<path d="M44 24Q50 18 60 18H86Q97 18 97 30V57Q97 65 91 71L57 102Q50 108 43 102L14 74Q8 66 15 59Z" fill={paint("body")} stroke="var(--deep)" stroke-width="2"/>
+			<path d="M44 17Q50 11 60 11H86Q97 11 97 23V50Q97 58 91 64L57 95Q50 101 43 95L14 67Q8 59 15 52Z" fill={paint("surface")} stroke="var(--edge)" stroke-width="2"/>
+			<path d="M46 19Q51 14 60 14H86Q94 14 94 23V50Q94 57 88 63L55 93Q50 98 45 93L16 65Q12 59 18 53Z" stroke={paint("shine")} stroke-width="2.5"/>
+			<circle cx="75" cy="33" r="10" fill="var(--deep)" stroke="var(--glint)" stroke-width="3"/>
+			<circle cx="75" cy="35" r="6.8" fill="var(--tint)"/>
+			<path d="M77 34C95 33 108 2 85 4Q74 5 72 11" stroke="#8ca2bb" stroke-width="6" stroke-linecap="round"/>
+			<path d="M77 33C95 30 105 2 85 3Q74 4 72 10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+			<path d="M35 53L55 73M44 46L64 66" stroke="white" stroke-width="5" stroke-linecap="round"/>
+		</g>
+	)}
+	{piece === "key" && (
+		<g transform="rotate(39 56 56)">
+			<path d="M39 79L56 108L73 79Z" fill="#ffcb90" stroke="#eea565" stroke-width="2" stroke-linejoin="round"/>
+			<path d="M49 96L56 108L63 96Q56 93 49 96Z" fill="#333953"/>
+			<path d="M39 80V20Q39 7 56 7Q73 7 73 20V80Q56 88 39 80Z" fill={paint("body")} stroke="var(--edge)" stroke-width="2"/>
+			<path d="M40 22Q39 7 56 7Q73 7 72 22Z" fill={paint("surface")}/>
+			<path d="M44 78V23Q44 11 53 11" stroke="white" stroke-width="3" opacity=".7" stroke-linecap="round"/>
+			<path d="M49 32H63V82Q56 85 49 82Z" fill={paint("surface")}/>
+			<rect x="37" y="22" width="38" height="14" rx="4" stroke="#b9c4d7" fill={paint("paper")}/>
+			<path stroke="#adbfd7" d="M39 26H73M39 32H73"/>
+		</g>
+	)}
+</svg>

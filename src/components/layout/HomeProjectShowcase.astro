@@ -35,7 +35,7 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 			</div>
 		</header>
 		<div class="home-projects__cards">
-			{projects.map(({title, status, href, image, alt, description, highlights, catalog}, index) => (
+			{projects.map(({title, status, href, description, highlights, catalog}, index) => (
 				<article class="home-project" data-home-project data-piece={catalog.illustration} id={`home-project-${catalog.illustration}`} aria-label={title}>
 					<span class="home-project__outline" data-scene-card-outline aria-hidden="true"></span>
 					<div class="home-project__art">
@@ -58,10 +58,6 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 						<a class="home-project__open" href={url(href)} data-no-swup aria-label={`查看${title}项目详情`}>
 							查看项目
 							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
-						</a>
-						<a class="home-project__poster" data-scene-frame href={image} target="_blank" rel="noopener noreferrer" aria-label={`新窗口查看${title}完整海报`}>
-							<img class="home-blinds-scene__image" src={image} alt={alt} width="1600" height="1200" loading="lazy" decoding="async"/>
-							查看海报
 						</a>
 					</div>
 				</article>

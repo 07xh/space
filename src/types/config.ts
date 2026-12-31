@@ -317,8 +317,8 @@ export type HomeBlindsConfig = {
 		};
 		/** 由揭示层背景合成的首幕文案（序幕） */
 		composite: Omit<HomeBlindsSceneItem, "image" | "alt"> & { alt: string };
-		/** 首页项目共用目录插画，另附完整介绍、要点和原始宣传图。 */
-		items: (HomeBlindsSceneItem & {
+		/** 首页项目和目录共用插画，另附完整介绍与要点。 */
+		items: (Pick<HomeBlindsSceneItem, "title" | "description"> & {
 			href: string;
 			status: string;
 			highlights: string[];
